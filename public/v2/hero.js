@@ -14,7 +14,7 @@
 
   const META = {
     W: 2880, H: 3840,
-    planes: { far: [1278, 1760], ranges: [1310, 1760], valley: [1472, 2276], near: [1595, 3088], fern: [2247, 3840] },
+    planes: { far: [1278, 1760], ranges: [1310, 1760], valley: [1472, 2287], near: [1586, 3474], fern: [2998, 3840] },
     sky: { h: 1804, horizon: 1399 },
   };
   const ORDER = ['far', 'ranges', 'valley', 'near', 'fern'];
