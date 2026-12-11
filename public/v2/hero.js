@@ -114,7 +114,13 @@
       (y1 - y0) * scale,
     ];
   }
-  const cloudEdge = () => Hh * (1.36 - (1.36 - cfg.cloud) * ss((p - .62) / .38) - .95 * e);
+  // The cloud bank follows its own timing, but never lets the bottom edge of the nearest plane show:
+  // on tall, narrow windows the ferns lift clear of the frame before the pin ends, and the cloud is what is under them.
+  const cloudEdge = () => {
+    const [, fy, , fh] = rect('fern');
+    const timed = Hh * (1.36 - (1.36 - cfg.cloud) * ss((p - .62) / .38) - .95 * e);
+    return Math.min(timed, fy + fh - (cfg.ragged / 2 + .05) * Hh);
+  };
 
   // ── drawing: WebGL, with a plain 2-D fallback ─────────────────────
   let gl = null, ctx2d = null, isGL2 = false, progPlane, progAir, quad, tex = {}, noiseTex = null, imgs = {};
@@ -235,10 +241,10 @@
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx2d.clearRect(0, 0, W, Hh);
       for (const k of ORDER) { const r = rect(k); ctx2d.drawImage(imgs[k], r[0], r[1], r[2], r[3]); }
-      if (edge < Hh) {
-        const g = ctx2d.createLinearGradient(0, edge - .12 * Hh, 0, edge + .08 * Hh);
+      if (edge < Hh * 1.16) {
+        const g = ctx2d.createLinearGradient(0, edge - .16 * Hh, 0, edge);
         g.addColorStop(0, 'rgba(241,245,250,0)'); g.addColorStop(1, 'rgba(241,245,250,1)');
-        ctx2d.fillStyle = g; ctx2d.fillRect(0, edge - .12 * Hh, W, Hh);
+        ctx2d.fillStyle = g; ctx2d.fillRect(0, edge - .16 * Hh, W, Hh);
       }
     }
   }
