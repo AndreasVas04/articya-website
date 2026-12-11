@@ -21,6 +21,7 @@
   --ink-soft: #3C5249;
   --sun: #F4D35E;
   --space: #05080C;
+  --pine: #22301C;
 
   --display: "Archivo", system-ui, sans-serif;
   --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
@@ -71,17 +72,20 @@ img { display: block; }
 html.is-leaving-hero:not(.is-past-hero) .nav, html.is-under-land:not(.is-past-hero) .nav { transform: translateY(-110%); visibility: hidden; transition: transform .3s ease-in, visibility 0s .3s; }
 /* below the hero the bar stands on the cloud ground it has just arrived on, and tightens */
 .is-past-hero .nav { background: var(--cloud); height: calc(var(--nav-h) - 16px); }
-.is-past-hero .logo { width: 48px; }
-.nav__logo { display: block; border-radius: 50%; }
-.logo {
-  display: block;
-  width: 56px;
-  aspect-ratio: 358 / 309;
-  background: var(--ink);
-  -webkit-mask: url(logo.png) center / contain no-repeat;
-  mask: url(logo.png) center / contain no-repeat;
-  transition: width .3s var(--ease-out);
+.is-past-hero .nav__logo { width: 54px; height: 54px; }
+.is-past-hero .logo { height: 36px; }
+/* The organisation's own logo, in its own colours. They were drawn for a dark ground (the ring is 1.3:1 on this sky),
+   so the logo keeps a disc of the pine it has always stood on, wherever the page takes it. */
+.nav__logo {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--pine);
+  transition: width .3s var(--ease-out), height .3s var(--ease-out);
 }
+.logo { display: block; height: 42px; width: auto; transition: height .3s var(--ease-out); }
 .nav ul {
   display: flex;
   gap: clamp(14px, 2.6vw, 40px);
@@ -110,7 +114,8 @@ html.is-leaving-hero:not(.is-past-hero) .nav, html.is-under-land:not(.is-past-he
 .nav ul a[aria-current]::after { transform: scaleX(1); }
 @media (hover: hover) and (pointer: fine) { .nav ul a:hover::after { transform: scaleX(1); } }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
-  .logo { width: 76px; }
+  .nav__logo { width: 78px; height: 78px; }
+  .logo { height: 53px; }
   .nav ul { font-size: 16px; }
 }
 
@@ -242,7 +247,8 @@ html.is-leaving-hero:not(.is-past-hero) .nav, html.is-under-land:not(.is-past-he
 /* short phone windows: one step down so the reading matter and the title both fit above the ridge */
 @media (max-height: 600px) and (max-width: 719px) {
   :root { --nav-h: 64px; }
-  .logo { width: 48px; }
+  .nav__logo { width: 54px; height: 54px; }
+  .logo { height: 36px; }
   .hero__eyebrow { margin-bottom: 6px; font-size: 13px; }
   .hero__title { margin-bottom: 10px; }
   .hero__deck { font-size: 16px; }
@@ -385,7 +391,7 @@ html.is-leaving-hero:not(.is-past-hero) .nav, html.is-under-land:not(.is-past-he
 /* The bar over the act: out of the way while the cloud parts, then light on dark. */
 html.is-orbit-rise .nav { transform: translateY(-110%); visibility: hidden; transition: transform .3s ease-in, visibility 0s .3s; }
 html.is-orbit-dark .nav { background: transparent; color: var(--cloud); }
-html.is-orbit-dark .logo, html.is-orbit-dark .nav ul a::after { background: var(--cloud); }
+html.is-orbit-dark .nav ul a::after { background: var(--cloud); }
 html.is-orbit-dark .nav :focus-visible { outline-color: var(--cloud); }
 
 /* ?orbit=0.72: one moment of the act, held in the window. */
