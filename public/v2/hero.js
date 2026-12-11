@@ -323,26 +323,4 @@
   document.addEventListener('visibilitychange', wake);
   canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); ready = false; });
   canvas.addEventListener('webglcontextrestored', () => { if (initGL()) { ready = true; wake(); } });
-
-  // ── the section below: arrive once, count once ────────────────────
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (!en.isIntersecting) continue;
-      io.unobserve(en.target);
-      en.target.classList.add('is-in');
-      en.target.querySelectorAll('[data-count]').forEach((el) => {
-        const to = +el.dataset.count, suffix = el.dataset.suffix || '';
-        if (reduce) return;
-        const start = performance.now() + 140, dur = 1400;
-        const run = (now) => {
-          const x = clamp((now - start) / dur, 0, 1);
-          el.textContent = Math.round(to * (1 - Math.pow(1 - x, 3))) + suffix;
-          if (x < 1) requestAnimationFrame(run);
-        };
-        el.textContent = '0' + suffix;
-        requestAnimationFrame(run);
-      });
-    }
-  }, { rootMargin: '0px 0px -12% 0px', threshold: .15 });
-  document.querySelectorAll('[data-in]').forEach((el) => io.observe(el));
 })();
