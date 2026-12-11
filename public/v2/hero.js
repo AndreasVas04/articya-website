@@ -118,7 +118,9 @@
   // on tall, narrow windows the ferns lift clear of the frame before the pin ends, and the cloud is what is under them.
   const cloudEdge = () => {
     const [, fy, , fh] = rect('fern');
-    const timed = Hh * (1.36 - (1.36 - cfg.cloud) * ss((p - .62) / .38) - .95 * e);
+    // On the way out the bank reaches the top of the window when four fifths of the stage has gone: the frame is
+    // all cloud only for the last stretch before the next act starts to open it.
+    const timed = Hh * (1.36 - (1.36 - cfg.cloud) * ss((p - .62) / .38) - (cfg.cloud - .78) / .78 * e);
     return Math.min(timed, fy + fh - (cfg.ragged / 2 + .05) * Hh);
   };
 
