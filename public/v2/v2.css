@@ -1,0 +1,333 @@
+/* ArtiCYa v2 — hero proof. The ground is the sky of the photograph; ink is forest; the sun is a mark. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url(fonts/archivo.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url(fonts/atkinson.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --sky: #A9BEE3;
+  --cloud: #F1F5FA;
+  --ink: #0F211B;
+  --ink-soft: #3C5249;
+  --sun: #F4D35E;
+
+  --display: "Archivo", system-ui, sans-serif;
+  --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+
+  --gutter: clamp(20px, 3.9vw, 56px);
+  --body: 17px;
+  --nav-h: 76px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+
+  /* where the skyline rests, as a share of the stage height. hero.js reads this same value. */
+  --ridge: .74;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+  :root { --ridge: .68; --nav-h: 104px; }
+}
+@media (min-width: 1440px) { :root { --body: 19px; } }
+@media (min-width: 1920px) { :root { --body: 20px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--cloud);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: var(--body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--sun); color: var(--ink); }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
+img { display: block; }
+
+/* ── nav ─────────────────────────────────────────────────────────── */
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 5;
+  height: var(--nav-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--gutter);
+  transition: background-color .3s ease, height .3s var(--ease-out), transform .35s var(--ease-out), visibility 0s;
+}
+html.is-leaving-hero:not(.is-past-hero) .nav, html.is-under-land:not(.is-past-hero) .nav { transform: translateY(-110%); visibility: hidden; transition: transform .3s ease-in, visibility 0s .3s; }
+/* below the hero the bar stands on the cloud ground it has just arrived on, and tightens */
+.is-past-hero .nav { background: var(--cloud); height: calc(var(--nav-h) - 16px); }
+.is-past-hero .logo { width: 48px; }
+.nav__logo { display: block; border-radius: 50%; }
+.logo {
+  display: block;
+  width: 56px;
+  aspect-ratio: 358 / 309;
+  background: var(--ink);
+  -webkit-mask: url(logo.png) center / contain no-repeat;
+  mask: url(logo.png) center / contain no-repeat;
+  transition: width .3s var(--ease-out);
+}
+.nav ul {
+  display: flex;
+  gap: clamp(14px, 2.6vw, 40px);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 580;
+}
+.nav ul a {
+  position: relative;
+  display: block;
+  padding: 12px 2px;
+  text-decoration: none;
+}
+.nav ul a::after {
+  content: "";
+  position: absolute;
+  left: 2px; right: 2px; bottom: 7px;
+  height: 2px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .28s var(--ease-out);
+}
+.nav ul a[aria-current]::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) { .nav ul a:hover::after { transform: scaleX(1); } }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+  .logo { width: 76px; }
+  .nav ul { font-size: 16px; }
+}
+
+/* ── hero ────────────────────────────────────────────────────────── */
+.hero {
+  position: relative;
+  height: 225svh;
+  background: var(--sky);
+}
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--sky);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  padding: calc(var(--nav-h) + 1svh) var(--gutter) 0;
+}
+.hero__sky {
+  position: absolute;
+  left: 0; top: 0;
+  z-index: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+  -webkit-user-select: none; user-select: none;
+}
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* the title comes first and lives in the sky, behind the land: the canvas above it is what hides it */
+.hero__title {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 14px -.045em;
+  font-family: var(--display);
+  font-weight: 740;
+  font-stretch: 114%;
+  letter-spacing: -.045em;
+  line-height: .86;
+  font-size: min(21vw, 13.4svh);
+}
+.hero__title .ln { display: block; overflow: hidden; padding-top: .08em; margin-top: -.08em; }
+.hero__title .ln > span { display: block; }
+
+.hero__eyebrow,
+.hero__deck,
+.hero__cta {
+  position: relative;
+  z-index: 3;
+  transition: opacity .5s ease, transform .6s var(--ease-out), visibility 0s;
+}
+.hero__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: .04em;
+}
+.hero__eyebrow::before {
+  content: "";
+  width: 34px;
+  height: 2px;
+  background: var(--ink);
+}
+.hero__deck {
+  margin: 0;
+  max-width: 44ch;
+  font-weight: 460;
+  text-wrap: pretty;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 50px;
+  padding: 0 26px 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cloud);
+  font-weight: 640;
+  font-size: 16px;
+  text-decoration: none;
+  transition: background-color .16s ease, color .16s ease, transform .12s ease;
+}
+.cta::before {
+  content: "";
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  background: var(--sun);
+  transition: background-color .16s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cta:hover { background: var(--sun); color: var(--ink); }
+  .cta:hover::before { background: var(--ink); }
+}
+.cta:active { transform: scale(.97); }
+.hero__cta { margin-top: 18px; }
+
+/* past the middle of the act the mountains own the frame: the reading matter steps out */
+.is-deep .hero__eyebrow,
+.is-deep .hero__deck,
+.is-deep .hero__cta {
+  opacity: 0;
+  transform: translateY(-14px);
+  visibility: hidden;
+  transition: opacity .35s ease, transform .4s var(--ease-out), visibility 0s .4s;
+}
+
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+  .hero__stage { padding-top: calc(var(--nav-h) + 1.2svh); }
+  .hero__title { font-size: min(11.5vw, 24svh); margin-bottom: 22px; white-space: nowrap; }
+  .hero__title .ln { display: inline-block; vertical-align: bottom; }
+  .hero__eyebrow { margin-bottom: 14px; }
+  .hero__deck { max-width: 40ch; }
+  .hero__cta { margin-top: 24px; }
+}
+/* short phone windows: one step down so the reading matter and the title both fit above the ridge */
+@media (max-height: 600px) and (max-width: 719px) {
+  :root { --nav-h: 64px; }
+  .logo { width: 48px; }
+  .hero__eyebrow { margin-bottom: 6px; font-size: 13px; }
+  .hero__title { margin-bottom: 10px; }
+  .hero__deck { font-size: 16px; }
+  .cta { min-height: 46px; }
+  .hero__cta { margin-top: 12px; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__eyebrow, .js .hero__deck, .js .hero__cta { animation: rise .62s var(--ease-out) both; }
+  .js .hero__eyebrow { animation-delay: .05s; }
+  .js .hero__deck    { animation-delay: .42s; }
+  .js .hero__cta     { animation-delay: .50s; }
+  /* the title's lines come up from behind their own edge, one after the other */
+  .js .hero__title .ln > span { transform: translateY(110%); }
+  .js .is-live .hero__title .ln > span { transform: none; transition: transform .95s var(--ease-out) .08s; }
+  .js .is-live .hero__title .ln + .ln > span { transition-delay: .17s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero { height: 100svh; }
+}
+
+/* ── what we do ──────────────────────────────────────────────────── */
+.wwd {
+  position: relative;
+  background: var(--cloud);
+  padding: clamp(36px, 5svh, 72px) var(--gutter) clamp(72px, 13svh, 170px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 22px;
+}
+.wwd__title {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -.035em;
+  line-height: 1;
+  font-size: clamp(38px, 4.6vw, 88px);
+  text-wrap: balance;
+}
+.wwd__lead { margin: 0; max-width: 44ch; text-wrap: pretty; }
+.stats {
+  list-style: none;
+  margin: clamp(30px, 7svh, 96px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: clamp(10px, 3vw, 56px);
+}
+.stats li { border-top: 2px solid var(--ink); padding-top: clamp(12px, 1.6vw, 22px); }
+.stats b {
+  display: block;
+  font-family: var(--display);
+  font-weight: 720;
+  font-stretch: 116%;
+  letter-spacing: -.055em;
+  line-height: .9;
+  font-size: clamp(40px, 10.4vw, 200px);
+  font-variant-numeric: tabular-nums;
+}
+.stats span {
+  display: block;
+  margin-top: clamp(8px, 1vw, 16px);
+  font-size: clamp(11px, .8vw, 14px);
+  font-weight: 650;
+  letter-spacing: .2em;
+}
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+  .wwd { grid-template-columns: 5fr 7fr; column-gap: var(--gutter); align-items: start; }
+  .stats { grid-column: 1 / -1; }
+  .wwd__lead { padding-top: .5em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-in] { opacity: 0; transform: translateY(14px); transition: opacity .62s ease, transform .62s var(--ease-out); }
+  .js [data-in].is-in { opacity: 1; transform: none; }
+  .js .wwd__lead[data-in] { transition-delay: .07s; }
+  .js .stats[data-in] { transition-delay: .14s; }
+}
+
+.foot {
+  background: var(--cloud);
+  padding: 28px var(--gutter) 36px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
