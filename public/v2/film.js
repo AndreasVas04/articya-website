@@ -83,8 +83,8 @@
   // ── the hero's photograph ─────────────────────────────────────────
   const META = {
     W: 2880, H: 3840,
-    planes: { far: [1278, 1760], ranges: [1310, 1760], valley: [1472, 2287], near: [1586, 3474], fern: [2998, 3840] },
-    sky: { h: 1804, horizon: 1399 },
+    planes: { far: [1299, 1760], ranges: [1376, 1760], valley: [1472, 2287], near: [1586, 3474], fern: [2998, 3840] },
+    sky: { h: 1804, horizon: 1398.5 },
   };
   const ORDER = ['far', 'ranges', 'valley', 'near', 'fern'];
   // rise: how far each plane climbs over the hero's act, as a share of the stage height. tilt: in the second half the
