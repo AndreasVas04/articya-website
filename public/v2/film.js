@@ -68,14 +68,14 @@
   // ── the score, in screens of scroll from the top of the film (the stylesheet makes the film end + 1 screens tall) ──
   const T = {
     hero: 1.25,                                               // the hero's own act: the planes part, the view drops to the path
-    banks: [[.70, 1.40], [.95, 1.52], [1.18, 1.62], [1.30, 1.66]],   // the cloud, far to near
-    swap: [1.66, 1.76],                                       // the front bank gives way to the cloud the ascent starts on
-    ascent: [1.66, 2.36],                                     // up, and round to Europe
-    words: 2.29,                                              // the words come in, once the view has settled
-    night: [2.26, 3.62],                                      // the sun goes down across Europe
-    gold: [2.36, 3.56],                                       // Cyprus, then the routes (q -0.1 .. 1)
-    foot: [3.66, 3.80],                                       // the lower edge gives way to space as the film lets go
-    end: 3.80,
+    banks: [[.70, 1.32], [.92, 1.40], [1.02, 1.40]],          // the cloud: the far valley, over the village, over everything
+    open: [1.40, 1.68],                                       // the nearest bank breaks apart, thinnest first, as the view flies through it
+    ascent: [1.40, 1.98],                                     // up out of the cloud, and round to Europe
+    words: 1.93,                                              // the words come in as the view settles
+    night: [1.92, 2.92],                                      // the sun goes down across Europe
+    gold: [2.00, 2.88],                                       // Cyprus, then the routes (q -0.1 .. 1)
+    foot: [2.90, 3.05],                                       // the lower edge gives way to space as the film lets go
+    end: 3.05,
   };
 
   // ── the hero's photograph ─────────────────────────────────────────
@@ -111,9 +111,9 @@
   const BANKS = [
     { after: 'ranges', plate: 'sea',  h: [.26, .18], wide: false, haze: .30, exp: .97, flip: false },
     { after: 'valley', plate: 'sea',  h: [.36, .26], wide: false, haze: .16, exp: .99, flip: true },
-    { after: 'near',   plate: 'bank', h: [.56, .40], wide: true,  haze: .05, exp: 1.0, flip: false },
-    { after: 'fern',   plate: 'bank', h: [.84, .62], wide: true,  haze: 0,   exp: 1.0, flip: true },
+    { after: 'fern',   plate: 'bank', h: [.84, .62], wide: true,  haze: .04, exp: 1.0, flip: true },
   ];
+  const FRONT = BANKS.length - 1;
 
   // ── the Earth ─────────────────────────────────────────────────────
   const HOME = [35.13, 33.43];                            // Cyprus
@@ -128,7 +128,8 @@
   const REGION = [-30, 60, 20, 75];                       // the Europe tile: lon0, lon1, lat0, lat1
   const FOCAL = 1 / Math.tan(20 * DEG);                   // a 40° lens, measured top to bottom
   const SUN_LAT = 8;                                      // late summer: the north gets a night too
-  const SUN = { ascent: [-56, -62], night: [-62, -126] }; // the longitude the sun stands over
+  const SUN = { ascent: [-57, -68], night: [-68, -128] }; // the longitude the sun stands over: golden hour over Cyprus as the view
+                                                          // climbs, sunset on the eastern Mediterranean as it settles
   // the cloud the ascent starts on: a field of cumulus off Cyprus's south coast, lit from the west-north-west
   const DECK = { at: travel(HOME[0], HOME[1], 200, 70 / 6371), half: .0118, h: .0012, start: [.20, .76], up: 340 };
   const A0 = .0059;                                       // the ascent starts 30 km above that cloud
@@ -182,7 +183,7 @@
     let bottom = 0;
     for (const el of orbit.children) bottom = Math.max(bottom, el.offsetTop + el.offsetHeight);
     const alt = desk ? .46 : .78;
-    const head = desk ? 310 : 321;
+    const head = desk ? 316 : 321;
     // the limb, in half-heights from the centre: far enough under the words that the air's glow never reaches them
     const yl = clamp(1 - 2 * (bottom + (desk ? .095 : .10) * Hh) / Hh, -.5, .55);
     const yc = 1 - 2 * (desk ? .865 : .875);                                          // Cyprus
@@ -236,7 +237,6 @@
     // each rises from under the window, out of sight behind the planes in front of it, and shows only above their skylines
     if (i === 0) { from = Hh * 1.02; to = top('far') - .06 * Hh; }
     else if (i === 1) { from = Hh * 1.02; to = top('far') - .12 * Hh; }
-    else if (i === 2) { from = Hh * 1.02; to = -(P.body - P.crest + .04) * ph; }
     else {
       from = Hh * 1.01; to = -(P.body - P.crest + .05) * ph;
       // the nearest bank never lets the lower edge of the ferns show
@@ -248,8 +248,8 @@
   }
   // is the window wholly under the nearest bank?
   function covered(s) {
-    const P = PLATES.bank, [, ph] = plateSize(3);
-    return bankCrest(3, s) + (P.body - P.crest) * ph <= -2;
+    const P = PLATES.bank, [, ph] = plateSize(FRONT);
+    return bankCrest(FRONT, s) + (P.body - P.crest) * ph <= -2;
   }
 
   // ── the camera ────────────────────────────────────────────────────
@@ -272,7 +272,7 @@
     const u = span(s, T.ascent[0], T.ascent[1]);
     const n = span(s, T.night[0], T.night[1]);
     const P = settled;
-    const climb = 1 - Math.pow(1 - clamp(u / .97, 0, 1), 2.2);
+    const climb = ease(u / .97);
     const alt = Math.exp(mix(Math.log(A0), Math.log(P.alt), climb)) * (1 + .035 * n);
     const D = 1 + alt;
     const ga = ease(span(u, .08, .5));
@@ -304,7 +304,14 @@
 
   // ── GL ────────────────────────────────────────────────────────────
   const VS_RECT = 'attribute vec2 a;uniform vec4 r;varying vec2 v;void main(){v=a;gl_Position=vec4(r.xy+a*r.zw,0.,1.);}';
-  const FS_PLANE = 'precision mediump float;varying vec2 v;uniform sampler2D t;void main(){gl_FragColor=texture2D(t,v);}';
+  // fog: how far a plane has sunk into the air. choke: how much of the soft edge it keeps (the far ranges' edge carries
+  // the sky's own colour, which shows as a pale band once they rise over the dark title).
+  const FS_PLANE = [
+    'precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec3 haze;uniform float fog,choke;',
+    'void main(){vec4 c=texture2D(t,v);',
+    ' if(choke>0.){float a=max(c.a,1e-4);c*=mix(a,smoothstep(.32,.86,a),choke)/a;}',
+    ' c.rgb=mix(c.rgb,haze*c.a,fog);gl_FragColor=c;}',
+  ].join('\n');
   const FS_MIST = [
     'precision highp float;varying vec2 v;uniform sampler2D n;uniform vec2 res;uniform vec3 col;',
     'uniform float time,band,bandw,strength;',
@@ -317,16 +324,26 @@
   ].join('\n');
   // A cloud plate. The quad is the whole window; the plate is placed by geo, repeats mirrored across, and below its
   // last row the solid body is mirrored on down, so a bank has no bottom edge however far it rises.
+  // grade: the plates are cooler and harder than the photograph; they are brought to its haze and warmth.
+  // open: the bank breaks apart by its own density, the thinnest cloud first, never as a fade of the whole.
   const FS_BANK = [
-    'precision mediump float;varying vec2 v;uniform sampler2D t;uniform vec2 res;',
-    'uniform vec4 geo;uniform vec4 look;uniform vec3 haze;uniform float body;',
+    'precision mediump float;varying vec2 v;uniform sampler2D t,n;uniform vec2 res;',
+    'uniform vec4 geo;uniform vec4 look;uniform vec3 haze,warm;uniform float body,open,time;',
     'void main(){',
     ' vec2 q=(v*res-geo.xy)/geo.zw;',
     ' if(q.y<0.)discard;',
     ' q.x=1.-abs(mod(q.x,2.)-1.);if(look.w>.5)q.x=1.-q.x;',
     ' if(q.y>1.){float L=max(1.-body,.02);float m=mod(q.y-1.,2.*L);q.y=m<L?1.-m:1.-L+(m-L);}',
     ' vec4 c=texture2D(t,clamp(q,vec2(.0004),vec2(.9996)));',
+    ' c.rgb=mix(c.rgb,vec3(.87,.88,.89)*c.a,.12)*vec3(1.02,1.,.965);',
     ' c.rgb=mix(c.rgb*look.x,haze*c.a,look.y);',
+    ' float L=dot(c.rgb,vec3(.3,.59,.11))/max(c.a,.01);c.rgb*=mix(vec3(1.),warm,smoothstep(.62,.96,L));',
+    ' if(open>0.){',
+    '  vec2 w=v*vec2(res.x/res.y,1.);',
+    '  float d=texture2D(n,w*.42+vec2(time*.004,-time*.006)).g*.62+texture2D(n,w*1.3+vec2(.37,.11)).r*.38;',
+    '  float dens=c.a*(.30+.70*d)*(.86+.14*(c.r+c.g+c.b)/(3.*max(c.a,.01)));',
+    '  float k=smoothstep(open*1.02-.02,open*1.02+.16,dens);',
+    '  c*=k;}',
     ' gl_FragColor=c*look.z;}',
   ].join('\n');
 
@@ -451,7 +468,7 @@ void main() {
     vec3 cool = vec3(.82, .88, 1.) * (lamp * .56 + lamp * lamp * .30) + vec3(.70, .80, 1.) * glow * .20;
     vec3 warm = vec3(1., .68, .30) * (lamp * 3.3 + lamp * lamp * 2.4) + vec3(1., .52, .18) * glow * 1.9;
     g += mix(cool, warm, gold) * night * live * (1. - .45 * clA);
-    g += vec3(1., .60, .22) * (.007 * gold + .085 * wave) * night;
+    g += vec3(1., .66, .30) * lamp * 4.5 * wave * night + vec3(1., .60, .22) * .025 * wave * night;   // the wave: the lights flare as it passes
 
     vec3 cloudC = sunThrough(mu + .035) * sunC2 * 2.35 * (.70 + .30 * cl) + vec3(.20, .30, .56) * (.035 + .16 * smoothstep(-.20, .02, mu) * (1. - sunC2));
     g = mix(g, cloudC, clA * (.17 + .83 * sunC2));
@@ -688,7 +705,7 @@ void main() {
   // ── state the page reads ──────────────────────────────────────────
   const flags = {};
   const flag = (el, name, on) => { if (flags[name] === on) return; flags[name] = on; el.classList.toggle(name, on); };
-  let deep = false, under = false;
+  let deep = false, under = false, opened = 0, lastNow = 0;
 
   function step(now) {
     const k = fine && frozen == null ? .16 : 1;            // a wheel is smoothed; a finger is followed
@@ -706,18 +723,28 @@ void main() {
     under = rangesTop < navBottom + (under ? 30 : 8);
     flag(hero, 'is-deep', deep || S > T.hero);
 
-    const earth = S > T.swap[0] + .5 * (T.swap[1] - T.swap[0]);
-    flag(film, 'is-earth', earth);
+    // how far the nearest bank has opened: with the scroll, but never faster than 1.2 s from whole to gone, so an Earth
+    // that arrives late opens the cloud on a clock instead of in a jump
+    const openT = earthReady ? ss(span(S, T.open[0], T.open[1])) : 0;
+    const dt = lastNow ? Math.min(.1, (now - lastNow) / 1000) : 0;
+    opened = frozen != null || openT < opened ? openT : Math.min(openT, opened + dt / 1.2);
+    lastNow = now;
+
+    flag(film, 'is-earth', S > T.open[0] + .02 && earthReady);
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0));
-    // the bar: away while the land or the cloud would be under it, back light on dark with the words
-    flag(html, 'is-nav-away', (S < T.swap[0] && under) || (S >= T.banks[2][0] && S < T.words));
+    // The bar: away while the land or the cloud would be under it; back, light on dark, with the words; away again
+    // while the film lets go, so the words leaving under it never meet its links; and on a ground of its own only once
+    // the canvas has gone from under it (an opaque bar is never laid over the canvas).
+    const out = T.end + 1 - navBottom / Math.max(1, Hh);
+    flag(html, 'is-nav-away', (S < T.open[0] && under) || (S >= T.banks[FRONT][0] && S < T.words) || (S >= T.foot[0] && S < out));
     flag(html, 'is-orbit-dark', S >= T.words - .05);
+    flag(html, 'is-nav-ground', S >= out);
   }
 
   // ── draw ──────────────────────────────────────────────────────────
   const t0 = performance.now();
   const fly = new Float32Array(N * 3), toV = new Float32Array(N * 3);
-  places.forEach((pl, i) => { toV.set(pl.v, i * 3); fly[i * 3 + 1] = .004 + .034 * pl.w; });
+  places.forEach((pl, i) => { toV.set(pl.v, i * 3); fly[i * 3 + 1] = .0016 + .0065 * pl.w; });   // low: a path of light over the ground, not a flight
   const clipRect = (x, y, w, h) => [x / W * 2 - 1, 1 - y / Hh * 2, w / W * 2, -h / Hh * 2];
 
   function useRect(pr) {
@@ -727,14 +754,20 @@ void main() {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   }
 
+  // how far each plane sinks into the air as the cloud comes in: the distance goes first
+  const FOG = { far: .46, ranges: .40, valley: .26, near: 0, fern: 0 };
   function drawPlane(k, s) {
     const r = rect(k, s);
     if (!(r[1] < Hh && r[1] + r[3] > 0)) return;
-    useRect(prog.plane);
+    const pr = prog.plane;
+    useRect(pr);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex[k]);
     const c = clipRect(r[0], r[1], r[2], r[3]);
-    gl.uniform4f(prog.plane.u.r, c[0], c[1], c[2], c[3]);
+    gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
+    gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
+    gl.uniform1f(pr.u.fog, FOG[k] * ss(span(s, T.banks[0][0], T.banks[0][1])));
+    gl.uniform1f(pr.u.choke, k === 'far' || k === 'ranges' ? ss(heroP(s) / .3) : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -756,34 +789,50 @@ void main() {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  function drawBank(i, s, time, alpha) {
+  // The cloud takes on the sunset it is about to open onto, from a little before it covers the window.
+  const warmth = (s) => { const w = ss(span(s, 1.28, 1.56)); return [1, 1 - .07 * w, 1 - .17 * w]; };
+  // open: how far the nearest bank has broken apart (0 whole .. 1 gone); it is flown through as it breaks.
+  function drawBank(i, s, time, open) {
     const B = BANKS[i], P = PLATES[B.plate];
-    if (!tex[B.plate] || alpha <= 0) return;
-    const [pw, ph] = plateSize(i);
-    const crest = bankCrest(i, s);
-    const y = crest - P.crest * ph;
+    if (!tex[B.plate] || open >= 1) return;
+    let [pw, ph] = plateSize(i);
+    const crest = bankCrest(i, Math.min(s, T.open[0]));
+    let y = crest - P.crest * ph;
     if (y >= Hh) return;
     // drift: a slow sway of its own, and a little sideways travel as it rises
     const room = B.wide ? Math.max(0, pw - W) / 2 : pw;
-    let x = (W - pw) / 2 + room * .7 * Math.sin(time * .012 + i * 1.7) + (s - T.banks[i][0]) * W * .035 * (i % 2 ? 1 : -1);
+    let x = (W - pw) / 2 + room * .7 * Math.sin(time * .012 + i * 1.7) + (Math.min(s, T.open[0]) - T.banks[i][0]) * W * .035 * (i % 2 ? 1 : -1);
     if (B.wide) x = clamp(x, W - pw, 0);
+    if (i === FRONT && s > T.open[0]) {                   // through it: the bank grows about the middle of the window
+      const z = 1 + .65 * ease(span(s, T.open[0], T.open[1]));
+      x = W / 2 + (x - W / 2) * z; y = Hh / 2 + (y - Hh / 2) * z; pw *= z; ph *= z;
+    }
+    const w = warmth(s);
     const pr = prog.bank;
     useRect(pr);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex[B.plate]);
+    gl.uniform1i(pr.u.t, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tex.noise);
+    gl.uniform1i(pr.u.n, 1);
+    gl.activeTexture(gl.TEXTURE0);
     gl.uniform4f(pr.u.r, -1, 1, 2, -2);
     gl.uniform2f(pr.u.res, W, Hh);
     gl.uniform4f(pr.u.geo, x, y, pw, ph);
-    gl.uniform4f(pr.u.look, B.exp, B.haze, alpha, B.flip ? 1 : 0);
+    gl.uniform4f(pr.u.look, B.exp, B.haze, 1, B.flip ? 1 : 0);
     gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
+    gl.uniform3f(pr.u.warm, w[0], w[1], w[2]);
     gl.uniform1f(pr.u.body, P.body);
+    gl.uniform1f(pr.u.open, open);
+    gl.uniform1f(pr.u.time, time);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   // what is flown through between the bank and the deck: a veil of mist that grows as the view climbs through it
   function drawWisps(s, alpha) {
     if (!tex.wisps || alpha <= .002) return;
-    const z = 1 + 1.1 * span(s, 1.50, 2.0);
+    const z = 1 + 1.2 * span(s, 1.30, 1.80);
     const ph = Math.max(Hh, W / PLATES.wisps.aspect) * z, pw = ph * PLATES.wisps.aspect;
     const pr = prog.bank;
     useRect(pr);
@@ -794,7 +843,10 @@ void main() {
     gl.uniform4f(pr.u.geo, (W - pw) / 2, (Hh - ph) / 2, pw, ph);
     gl.uniform4f(pr.u.look, 1.12, 0, alpha, 0);
     gl.uniform3f(pr.u.haze, 1, 1, 1);
+    const w = warmth(s);
+    gl.uniform3f(pr.u.warm, w[0], w[1], w[2]);
     gl.uniform1f(pr.u.body, 1);
+    gl.uniform1f(pr.u.open, 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -817,7 +869,7 @@ void main() {
     gl.uniform3fv(pr.u.uDeckC, deckC);
     gl.uniform3fv(pr.u.uDeckR, deckR);
     gl.uniform3fv(pr.u.uDeckU, deckU);
-    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, 1 - ss(span(u, .30, .58)), 0);
+    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, 1 - ss(span(u, .46, .72)), 0);
     ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex[name]);
@@ -833,7 +885,7 @@ void main() {
     for (let i = 0; i < N; i++) {
       const x = (q - START[i]) / DUR;
       fly[i * 3] = ease(x);
-      fly[i * 3 + 2] = 1 - .93 * ss((q - START[i] - DUR) / .12);   // once landed, the light has gone into the country
+      fly[i * 3 + 2] = 1 - ss((q - START[i] - DUR) / .10);       // once landed, the light has gone into the land
     }
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);                          // light adds to what is under it
@@ -847,7 +899,7 @@ void main() {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     const thin = desk ? 1 : .8;
-    gl.uniform4f(pr.u.uW, 6 * dpr * thin, 1, 2.4, dpr * thin);
+    gl.uniform4f(pr.u.uW, 5 * dpr * thin, 1, 7, dpr * thin);
     gl.drawArrays(gl.TRIANGLES, 0, buf.arcN);
   }
 
@@ -864,31 +916,26 @@ void main() {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    // The swap happens only under cloud: the Earth goes in beneath the nearest bank once it covers the window, and
-    // if the Earth is not on the card yet the cloud simply holds, still moving.
-    const swapping = s >= T.swap[0] && earthReady;
-    const swapX = swapping ? ss(span(s, T.swap[0], T.swap[1])) : 0;
-    if (swapping) drawEarth(s, clock);
-    if (!swapping || swapX < 1) {
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const hs = Math.min(s, swapping ? T.swap[0] : s);
-      if (!swapping && heroReady && !covered(hs)) {
-        for (const k of ORDER) {
-          drawPlane(k, hs);
-          for (const m of MIST) if (m.after === k) drawMist(m, hs, clock);
-          BANKS.forEach((B, i) => { if (B.after === k && i < 3) drawBank(i, hs, clock, 1); });
-        }
-      }
-      drawBank(3, hs, clock, 1 - swapX);
-    }
+    // The change of scene happens only under cloud: once the nearest bank covers the window the Earth goes in beneath
+    // it and the bank breaks apart, thinnest cloud first, as the view flies up through it. If the Earth is not on the
+    // card yet the cloud holds, still moving, and opens on its own clock when it is.
+    const earthOn = s >= T.open[0] && earthReady;
+    if (earthOn) drawEarth(s, clock);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    drawWisps(s, .85 * ss(span(s, 1.50, 1.64)) * (1 - ss(span(s, 1.72, 1.96))));
+    if (!earthOn && heroReady && !covered(s)) {
+      for (const k of ORDER) {
+        drawPlane(k, s);
+        for (const m of MIST) if (m.after === k) drawMist(m, s, clock);
+        BANKS.forEach((B, i) => { if (B.after === k && i < FRONT) drawBank(i, s, clock, 0); });
+      }
+    }
+    drawBank(FRONT, s, clock, earthOn ? opened : 0);
+    drawWisps(s, .80 * ss(span(s, 1.30, 1.42)) * (1 - ss(span(s, 1.52, 1.80))));
   }
 
   // ── the loop ──────────────────────────────────────────────────────
-  let raf = 0, visible = true, last = 0;
+  let raf = 0, visible = true, last = 0, tail = 3;
   const pace = [];
   function tick(now) {
     raf = 0;
@@ -906,7 +953,8 @@ void main() {
     } else if (!moved) pace.length = 0;
     last = now;
     if (heroReady) draw(now);
-    if (visible && (frozen == null || queue.length || !earthReady)) raf = requestAnimationFrame(tick);
+    if (frozen != null && (queue.length || !earthReady)) tail = 3;   // a held frame runs on a few frames past its last upload
+    if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
 
