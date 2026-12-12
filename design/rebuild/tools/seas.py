@@ -73,8 +73,10 @@ def land_mask(polys, w, h, lon0, lon1, lat0, lat1, k):
     return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.
 
 
-def desea(im, a, sigma):
-    """The sea of a BGR map made water again, given its land cover a (0..1) and the field's reach sigma in px."""
+def desea(im, a, sigma, dark=False):
+    """The sea of a BGR map made water again, given its land cover a (0..1) and the field's reach sigma in px.
+    With dark, near-black pixels under Natural Earth's ocean are water too: at 500 m the seabed's shaded relief is
+    black in the deepest troughs, not blue (south of Larnaca, off Antalya)."""
     # Only what the picture itself shows as water is touched: Natural Earth says ocean AND the pixel is dark and blue.
     # Ice shelves and sea ice (white, which Natural Earth counts as sea) and any coast drawn a pixel apart in the two
     # sources keep the picture's own colour. The field is built from pixels that are surely sea, so it can never pull
@@ -82,8 +84,9 @@ def desea(im, a, sigma):
     f = im.astype(np.float32)
     b, g, r = f[..., 0], f[..., 1], f[..., 2]
     sm = lambda e0, e1, x: np.clip((x - e0) / (e1 - e0), 0, 1) ** 2 * (3 - 2 * np.clip((x - e0) / (e1 - e0), 0, 1))
-    water = sm(2., 10., b - np.maximum(r, g)) * (1. - sm(150., 200., np.maximum(np.maximum(r, g), b)))
-    sure = ((a < .02) & (water > .95)).astype(np.float32)
+    blue = sm(2., 10., b - np.maximum(r, g)) * (1. - sm(150., 200., np.maximum(np.maximum(r, g), b)))
+    water = np.maximum(blue, 1. - sm(45., 90., np.maximum(np.maximum(r, g), b))) if dark else blue
+    sure = ((a < .02) & (blue > .95)).astype(np.float32)   # the field only from blue sea, never from the black
     sure = cv2.erode(sure, np.ones((3, 3), np.uint8))
     den = cv2.GaussianBlur(sure, (0, 0), sigma, borderType=cv2.BORDER_REFLECT)
     num = cv2.GaussianBlur(f * sure[..., None], (0, 0), sigma, borderType=cv2.BORDER_REFLECT)

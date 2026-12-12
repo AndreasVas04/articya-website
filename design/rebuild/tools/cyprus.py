@@ -61,7 +61,7 @@ out = np.clip(out + .5, 0, 255).astype(np.uint8)
 
 a = land_mask(land_rings(ATLAS), W, H, LON0, LON1, LAT0, LAT1, 4)
 sigma = 25. / ((LON1 - LON0) / W * 111.32 * np.cos(np.radians(35)))   # ~25 km, as the tiles have it
-out = desea(out, a, sigma)
+out = desea(out, a, sigma, dark=True)
 path = os.path.join(OUT, 'cy-day.webp')
 cv2.imwrite(path, out, [cv2.IMWRITE_WEBP_QUALITY, 90])
 print(f'cy-day.webp: {W}x{H}, land {a.mean():.3f}, {os.path.getsize(path) // 1024} KB')
