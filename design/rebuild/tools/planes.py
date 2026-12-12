@@ -1,10 +1,14 @@
 # Cuts IMG_4585 into depth planes and writes them as WebP at two widths + meta.json.
-# The far, range and valley planes are cut along one silhouette height per column (seams.py). The near and fern layers
-# come from layers.py: their edges are two-dimensional mattes, so nothing behind a bough rides up with it.
-# Colour is the photograph's own everywhere except two places, neither visible at rest: the near layer's edge pixels,
-# which keep the leaf and drop what showed through it, and the rim of the valley plane that sits under those edges,
-# which is continued from the valley beside it so the tree leaves no second outline behind as it lifts.
+# The sky, the far mountains and the nearer hills part where back.py found them: on the photograph's own skyline and
+# on the hills' own silhouette, each matted. The valley is cut along one silhouette height per column (seams.py) with
+# a guided matte. The near and fern layers come from layers.py: their edges are two-dimensional mattes, so nothing
+# behind a bough rides up with it.
+# Colour is the photograph's own everywhere except at the edges, and nowhere visible at rest: each layer's edge pixels
+# keep only that layer's colour (what showed through them is taken out), and the layer behind is given what was behind
+# the edge, so the photograph recomposes exactly and no colour of one layer travels with another. The valley plane's
+# rim under the near layer is continued from the valley beside it, so the tree leaves no second outline as it lifts.
 import sys, json, cv2, numpy as np
+from pymatting import estimate_foreground_ml
 OUT = sys.argv[1]; DST = sys.argv[2]
 im = cv2.imread(f'{OUT}/work.png', cv2.IMREAD_COLOR); H, W = im.shape[:2]
 S = dict(np.load(f'{OUT}/seams.npz'))
@@ -13,11 +17,9 @@ def med(v, k):
     v = v.astype(np.float32); out = v.copy(); r = k // 2
     for i in range(len(v)): out[i] = np.median(v[max(0, i - r):i + r + 1])
     return out
-def erode1(v, k): return cv2.erode(v.reshape(1, -1).astype(np.float32), np.ones((1, k), np.uint8)).ravel()
-sky_true = med(S['sky'], 9)
-sky = g1(erode1(sky_true, 41), 5) - 5          # always above the real mountain tops, so the far plane's feather only ever blends sky with sky
-rng = np.maximum(g1(med(S['ranges'], 15), 5), sky)
-val = np.maximum(g1(med(S['valley'], 9), 2.5), rng + 4)
+BK = dict(np.load(f'{OUT}/back.npz'))
+sky, rng = BK['sky'], BK['ranges']             # back.py: the skyline, and the nearer hills' line
+val = g1(med(S['valley'], 9), 2.5)             # at least 11 px under the hills' line wherever a hill stands
 yy = np.arange(H, dtype=np.float32).reshape(-1, 1)
 def sstep(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 def box(x, r): return cv2.boxFilter(x, -1, (2 * r + 1, 2 * r + 1))
@@ -26,7 +28,6 @@ def guided(p, I, r, eps):
     return box(a, r) * I + box(mp - a * mI, r)
 gray = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
 
-def alpha_geo(seam, up, dn): return sstep(seam.reshape(1, -1) - up, seam.reshape(1, -1) + dn, yy)
 def alpha_guided(seam, r, band):
     s = seam.reshape(1, -1); y0 = int(max(0, seam.min() - band - 3 * r)); y1 = int(min(H, seam.max() + band + 3 * r))
     p = (yy[y0:y1] > s).astype(np.float32)
@@ -35,8 +36,8 @@ def alpha_guided(seam, r, band):
     out = np.where(yy >= s + band, 1, np.where(yy <= s - band, 0, out))
     return sstep(0.12, 0.88, out)
 A = {
-  'far':    sstep(sky.reshape(1, -1) - 28, sky.reshape(1, -1), yy),
-  'ranges': alpha_geo(rng, 3.5, 3.5),
+  'far':    np.load(f'{OUT}/a_sky.npy'),       # back.py: land 1, sky 0, matted on the skyline
+  'ranges': np.load(f'{OUT}/a_ranges.npy'),    # back.py: matted on the hills' silhouette
   'valley': alpha_guided(val, 5, 9),
 }
 A['near'] = np.load(f'{OUT}/a_near.npy')                        # from layers.py: depth places the edge, matting finds it
@@ -55,10 +56,33 @@ vc = im.copy()
 vc[r0:r1] = cv2.inpaint(im[r0:r1], rim[r0:r1] * 255, 5, cv2.INPAINT_TELEA)
 C['valley'] = vc
 
+# Each edge keeps only its own layer's colour; the layer behind gets what was behind the edge (back.py's F and B for
+# the skyline and the hills, estimated here for the valley). Painted from the back, so where two edges share pixels
+# (the right mountain is both the skyline and the hills' edge) the nearer edge decides.
+def fb(name):
+    z = np.load(f'{OUT}/fb_{name}.npz'); e0, e1 = (int(v) for v in z['rows'])
+    return z['F'][..., ::-1] * 255, z['B'][..., ::-1] * 255, e0, e1
+v0, v1 = int(max(0, val.min() - 40)), int(min(H, val.max() + 40))
+Fv, Bv = estimate_foreground_ml(im[v0:v1][..., ::-1].astype(np.float64) / 255, A['valley'][v0:v1].astype(np.float64), return_background=True)
+EDGE = {'sky': fb('sky'), 'ranges': fb('ranges'), 'valley': (Fv[..., ::-1] * 255, Bv[..., ::-1] * 255, v0, v1)}
+ALPHA = {'sky': A['far'], 'ranges': A['ranges'], 'valley': A['valley']}
+def put(img, edge, which):
+    F, B, e0, e1 = EDGE[edge]
+    a = ALPHA[edge][e0:e1]; m = (a > .004) & (a < .996)
+    src = F if which == 'F' else B
+    img[e0:e1][m] = (np.clip(src, 0, 255) + .5).astype(np.uint8)[m]
+C['far'] = im.copy(); C['ranges'] = im.copy(); C['valley'] = vc.copy()
+put(C['far'], 'sky', 'F'); put(C['far'], 'ranges', 'B'); put(C['far'], 'valley', 'B')
+put(C['ranges'], 'ranges', 'F'); put(C['ranges'], 'valley', 'B')
+put(C['valley'], 'valley', 'F')
+for k in ('sky', 'ranges', 'valley'):
+    F, B, e0, e1 = EDGE[k]; a = ALPHA[k][e0:e1]
+    print(f'{k}: edge pixels', int(((a > .004) & (a < .996)).sum()))
+
 order = ['far', 'ranges', 'valley', 'near', 'fern']
 def last_open(a):                                                # the lowest row where a layer is not yet whole
     return int(np.where((a < .98).any(axis=1))[0].max())
-tops = {'far': sky.min() - 34, 'ranges': rng.min() - 8, 'valley': val.min() - 16, 'near': near.min() - 24, 'fern': fern.min() - 12}
+tops = {'far': sky.min() - 8, 'ranges': rng.min() - 8, 'valley': val.min() - 16, 'near': near.min() - 24, 'fern': fern.min() - 12}
 bots = {'far': val.max() + 60, 'ranges': val.max() + 60, 'valley': last_open(A['near']) + 60, 'near': last_open(A['fern']) + 60, 'fern': H}
 meta = {'W': W, 'H': H, 'planes': {}, 'seams': {}}
 import os
@@ -78,15 +102,15 @@ for k, v in (('far', sky), ('ranges', rng), ('valley', val), ('near', near), ('f
     meta['seams'][k] = [round(float(x), 1) for x in v[::step]]
 meta['seamStep'] = step
 
-# sky: the photograph's sky, with the land under the skyline replaced by a haze fill (hidden at rest)
+# sky: the photograph's sky down to the skyline; under any land, what was behind it (the matte's own estimate in its
+# band, carried straight down beneath), so at rest the skyline recomposes exactly and nothing of the land stays behind
+# in the sky when the mountains rise
 y_end = int(0.47 * H)
-skyimg = im[:y_end].copy()
-ref = np.zeros((1, W, 3), np.float32)
-for x in range(W): ref[0, x] = im[int(max(0, sky[x] - 40)):int(max(1, sky[x] - 26)), x].reshape(-1, 3).mean(0)
-ref = cv2.GaussianBlur(ref, (0, 0), 24)
-fill = np.repeat(ref, y_end, axis=0)
-m = sstep(sky.reshape(1, -1) - 30, sky.reshape(1, -1) - 4, yy[:y_end])[..., None]
-skyimg = (skyimg * (1 - m) + fill * m + 0.5).astype(np.uint8)
+Fs, Bs, e0, e1 = EDGE['sky']
+fill = np.repeat(Bs[-1:], y_end, axis=0).astype(np.float32)
+fill[:e0] = im[:e0].astype(np.float32); fill[e0:e1] = Bs
+skyimg = np.where(A['far'][:y_end, :, None] > .004, fill, im[:y_end].astype(np.float32))
+skyimg = (np.clip(skyimg, 0, 255) + 0.5).astype(np.uint8)
 meta['sky'] = {'h': y_end, 'horizon': float(np.median(sky))}
 cv2.imwrite(f'{DST}/d/sky.jpg', skyimg, [cv2.IMWRITE_JPEG_QUALITY, 84])
 cv2.imwrite(f'{DST}/m/sky.jpg', cv2.resize(skyimg, (1792, round(y_end * 1792 / W)), interpolation=cv2.INTER_AREA), [cv2.IMWRITE_JPEG_QUALITY, 82])
@@ -94,7 +118,7 @@ json.dump(meta, open(f'{DST}/meta.json', 'w'))
 
 # proof sheet: recomposite at rest (must equal the photograph) and with the planes pulled apart
 def comp(off):
-    canvas = np.zeros((H, W, 3), np.float32); canvas[:y_end] = skyimg; canvas[y_end:] = fill[0]
+    canvas = np.zeros((H, W, 3), np.float32); canvas[:y_end] = skyimg; canvas[y_end:] = fill[-1]
     for k in order:
         y0 = meta['planes'][k]['y0']; y1 = meta['planes'][k]['y1']; d = off[k]
         a = np.clip(A[k][y0:y1], 0, 1)[..., None]; src = C[k][y0:y1].astype(np.float32)
@@ -105,6 +129,9 @@ def comp(off):
     return canvas
 rest = comp({k: 0 for k in order})
 err = np.abs(rest - im.astype(np.float32)); print('rest vs photograph: mean abs', round(float(err.mean()), 3), 'max', float(err.max()), 'px>8:', int((err.max(2) > 8).sum()))
+bad = err.max(2) > 8; cv2.imwrite(f'{OUT}/proof-rest-err.png', bad.astype(np.uint8) * 255)
+by = np.where(bad.any(axis=1))[0]
+if len(by): print('  rows with error:', int(by.min()), '..', int(by.max()), '| worst row', int(np.argmax(bad.sum(axis=1))), 'with', int(bad.sum(axis=1).max()), 'px')
 apart = comp({'far': 380, 'ranges': 430, 'valley': 520, 'near': 640, 'fern': 700})
 cv2.imwrite(f'{OUT}/proof-apart.jpg', apart.astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 88])
 ov = im.copy()
