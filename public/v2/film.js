@@ -657,13 +657,14 @@ void main() {
 
   // kind: 'plane' (alpha, clamped), 'plate' (alpha, clamped, no mips on WebGL 1), 'map' (opaque, repeat across),
   // 'tile' (opaque, clamped), 'exact' (no filtering between texels' meaning: linear, no mips), 'noise' (repeat).
+  // RGBA throughout: the card keeps RGB as RGBA anyway, and asking for RGB makes the browser repack every pixel first.
   function upload(img, kind) {
     const t = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, t);
     const alpha = kind === 'plane' || kind === 'plate';
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, alpha);
-    gl.texImage2D(gl.TEXTURE_2D, 0, alpha || kind === 'noise' ? gl.RGBA : gl.RGB, alpha || kind === 'noise' ? gl.RGBA : gl.RGB, gl.UNSIGNED_BYTE, img);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, alpha);   // ignored for a bitmap, which was decoded premultiplied
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     const pot = (img.width & (img.width - 1)) === 0 && (img.height & (img.height - 1)) === 0;
     const mips = kind !== 'exact' && (isGL2 || pot);
     const wrapS = (kind === 'map' || kind === 'noise') && (isGL2 || pot) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
@@ -678,31 +679,34 @@ void main() {
       if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     }
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    if (img.close) img.close();
     return t;
   }
 
   // ── what is loaded, and when it is sent to the card ───────────────
-  // The hero goes up at once. The cloud and the Earth follow, one picture a frame, in frames where nothing moves:
-  // not while the page scrolls, not while the hero is still arriving. A big map costs a frame or two to send, and
-  // a frame lost while still is never seen. Only if the scroll has come well into the hero without a pause do
-  // they go in whatever frames there are — early, so they never bunch up just before the cloud needs them.
+  // Pictures are decoded away from the page's own thread where the browser can (createImageBitmap), so sending one to
+  // the card is a copy, not a decode. The hero goes up at once. The cloud and the Earth follow one picture a frame:
+  // the cloud's as soon as they arrive (they are small), the Earth's in frames where the film is at rest, unless the
+  // film is already on its way into the hero, when they go in whatever frames there are, so they never bunch up at
+  // the cloud.
   const queue = [];
   let heroReady = false, cloudReady = false, earthReady = false;
-  const need = { cloud: .30, earth: .70 };
+  const need = { cloud: 0, earth: .30 };
   function pump(now) {
-    if (!queue.length) return;
+    if (!queue.length) return '';
     const job = queue[0];
-    const urgent = S > need[job.group];
-    if (!urgent && (now - lastMove < 260 || enter < 1)) return;
+    const still = now - lastMove > 200 && Math.abs(St - S) < 1e-3;
+    if (Math.max(S, St) <= need[job.group] && (!still || enter < 1)) return '';
     queue.shift();
     tex[job.name] = upload(job.img, job.kind);
     if (!queue.some((j) => j.group === job.group)) {
       if (job.group === 'cloud') cloudReady = true;
-      if (job.group === 'earth') earthReady = true;
+      if (job.group === 'earth') { tex.uNoise = tex.noise; earthReady = true; }
     }
+    return job.name;
   }
 
-  const load = (src, low) => new Promise((res, rej) => {
+  const image = (src, low) => new Promise((res, rej) => {
     const i = new Image();
     i.decoding = 'async';
     if (low) i.fetchPriority = 'low';
@@ -710,6 +714,36 @@ void main() {
     i.onerror = rej;
     i.src = src;
   });
+  const bitmaps = typeof createImageBitmap === 'function' && typeof fetch === 'function';
+  const load = (src, alpha, low) => !bitmaps ? image(src, low) :
+    fetch(src, low ? { priority: 'low' } : undefined)
+      .then((r) => { if (!r.ok) throw new Error(src); return r.blob(); })
+      .then((b) => createImageBitmap(b, { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' }))
+      .catch(() => image(src, low));
+
+  // Each program is drawn once, into one pixel, before it is first needed, so the driver builds it while the page is
+  // still arriving and not under the reader's hand: the mist as the scroll starts, the cloud, the ray cast as it opens.
+  function warm() {
+    gl.viewport(0, 0, 1, 1);
+    gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, 0, 1, 1);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tex.noise);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex.noise);
+    for (const pr of [prog.plane, prog.mist, prog.bank]) {
+      useRect(pr);
+      gl.uniform4f(pr.u.r, -1, 1, 2, -2);
+      gl.uniform4f(pr.u.uvr, 0, 0, 1, 1);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    drawEarth(T.gold[0] + .3, 0);                          // the ray cast, and the routes over it
+    gl.disable(gl.SCISSOR_TEST);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+  }
 
   // ── state the page reads ──────────────────────────────────────────
   const flags = {};
@@ -972,22 +1006,25 @@ void main() {
   }
 
   // ── the loop ──────────────────────────────────────────────────────
-  let raf = 0, visible = true, last = 0, tail = 3;
+  let raf = 0, visible = true, last = 0, tail = 3, lastJob = '';
   const pace = [];
   function tick(now) {
     raf = 0;
     const was = S;
     step(now);
-    pump(now);
+    const job = pump(now);
     const moved = was !== S || S !== St;
-    if (moved && earthReady && last) {
+    // the governor: under ~42 frames a second while the film moves, fewer pixels. A frame that sent a picture to the
+    // card says nothing about the drawing, so it is not counted.
+    if (moved && heroReady && last && !job && !lastJob) {
       pace.push(now - last);
       if (pace.length === 24) {
         const mid = pace.slice().sort((a, b) => a - b)[12];
         pace.length = 0;
-        if (mid > 24 && thrift > .55) { thrift *= .8; layout(); }   // under ~42 frames a second while moving: fewer pixels
+        if (mid > 24 && thrift > .55) { thrift *= .8; layout(); }
       }
     } else if (!moved) pace.length = 0;
+    lastJob = job;
     last = now;
     if (heroReady) draw(now);
     if (frozen != null && (queue.length || !earthReady)) tail = 3;   // a held frame runs on a few frames past its last upload
@@ -1007,34 +1044,39 @@ void main() {
   readScroll();
   S = St;
   set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm';
-  const skyReady = load(`planes/${set}/sky.jpg`).then(() => { sky.src = `planes/${set}/sky.jpg`; }, () => {});
+  const skyReady = image(`planes/${set}/sky.jpg`).then(() => { sky.src = `planes/${set}/sky.jpg`; }, () => {});
 
-  // The maps go up at full size wherever the frame is tall or wide enough to show it; the side views of the cloud
-  // at the size the window is. The deck is seen from very close, so it always goes up whole.
-  const big = (W * dpr > 1300 || Hh * dpr > 1300) && gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
-  const m = big ? '' : '-m', pm = W * dpr > 1300 ? '' : '-m';
-  Promise.all(ORDER.map((k) => load(`planes/${set}/${k}.webp`)).concat([load('noise.png'), skyReady])).then((list) => {
+  // Europe by day goes up whole wherever the card takes it: the ascent comes down close over Cyprus, and a phone
+  // shows the island at twice the sharpness for it. Europe by night goes up whole only where the frame is wide enough
+  // to show it: its lights are glows, and on a phone the half-size map already gives each pixel a texel of its own.
+  // The side views of the cloud go up at the size the window is; the deck, whole wherever the frame is tall enough
+  // to tell.
+  const t4k = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
+  const big = W * dpr > 1600 && t4k;
+  const m = big ? '' : '-m', md = t4k ? '' : '-m', pm = W * dpr > 1300 ? '' : '-m', dk = Hh * dpr > 1100 ? '' : '-m';
+  Promise.all(ORDER.map((k) => load(`planes/${set}/${k}.webp`, true)).concat([load('noise.png', false), skyReady])).then((list) => {
     ORDER.forEach((k, i) => { tex[k] = upload(list[i], 'plane'); });
     tex.noise = upload(list[ORDER.length], 'noise');
+    warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving mid-page: no entrance to sit through
     window.__film = { state: () => ({ S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, cloudReady, earthReady, settled }) };
     wake();
     // then the cloud, then the Earth: fetched now, sent to the card as the page allows
-    const group = (name, src, kind, g) => load(src, true).then((img) => queue.push({ name, img, kind, group: g }));
+    const group = (name, src, kind, g) => load(src, kind === 'plate', true).then((img) => queue.push({ name, img, kind, group: g }));
     return Promise.all([
       group('bank', `clouds/bank${pm}.webp`, 'plate', 'cloud'),
       group('sea', `clouds/sea${pm}.webp`, 'plate', 'cloud'),
       group('wisps', `clouds/wisps${pm}.webp`, 'plate', 'cloud'),
     ]).then(() => Promise.all([
       group('uGDay', 'earth/g-day.webp', 'map', 'earth'),
-      group('uEDay', `earth/eu-day${m}.webp`, 'tile', 'earth'),
+      group('uEDay', `earth/eu-day${md}.webp`, 'tile', 'earth'),
       group('uGNight', 'earth/g-night.webp', 'map', 'earth'),
       group('uENight', `earth/eu-night${m}.webp`, 'tile', 'earth'),
       group('uCloud', 'earth/g-cloud.webp', 'map', 'earth'),
       group('uArrive', 'earth/arrive.webp', 'exact', 'earth'),
-      group('uDeckT', 'clouds/deck.webp', 'plate', 'earth'),
-    ])).then(() => { tex.uNoise = tex.noise; wake(); });
+      group('uDeckT', `clouds/deck${dk}.webp`, 'plate', 'earth'),
+    ])).then(wake);
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
 
   window.addEventListener('scroll', () => { readScroll(); wake(); }, { passive: true });
