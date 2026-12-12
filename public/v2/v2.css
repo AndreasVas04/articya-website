@@ -73,7 +73,13 @@ html.is-leaving-hero:not(.is-past-hero) .nav, html.is-under-land:not(.is-past-he
 .is-past-hero .nav { background: var(--cloud); height: calc(var(--nav-h) - 16px); }
 .is-past-hero .logo { height: 40px; }
 /* The organisation's own logo, the file as it is, at the size the live site shows it. */
+.nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .nav__logo { display: block; }
+/* the wordmark beside it, as the live site sets it */
+.nav__word { font-family: var(--display); font-weight: 600; font-stretch: 100%; letter-spacing: -.025em; font-size: 18px; line-height: 1; }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) { .nav__word { font-size: 20px; } }
+/* a phone's bar has room for the logo and the four links, not the word as well */
+@media (max-width: 479px) { .nav__word { display: none; } }
 .logo { display: block; height: 44px; width: auto; transition: height .3s var(--ease-out); }
 .nav ul {
   display: flex;
