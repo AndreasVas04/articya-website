@@ -81,6 +81,18 @@
     foot: [2.90, 3.05],                                       // the lower edge gives way to space as the film lets go
     end: 3.05,
   };
+  // The playhead's top speed through each act, in screens a second. A flick can hurry the film but not skip what
+  // matters: the ascent eases off only where the whole of Cyprus is in the frame (about half a second), and plays at
+  // its own pace either side of it. It is a pace, not a hold: the page is never stopped, and a film that has fallen
+  // more than a screen behind the scroll catches up (follow()).
+  const paceAt = (s) => {
+    if (s < T.hero) return 2.4;
+    if (s < T.open[0]) return 1.6;
+    if (s < T.open[1]) return 1.2;
+    if (s < T.ascent[1]) { const u = span(s, T.ascent[0], T.ascent[1]); return 1.15 - .6 * Math.exp(-(((u - .53) / .15) ** 2)); }
+    if (s < T.gold[1]) return .9;
+    return 3;
+  };
 
   // ── the hero's photograph ─────────────────────────────────────────
   const META = {
@@ -204,7 +216,11 @@
   }
 
   // ── scroll ────────────────────────────────────────────────────────
-  let St = 0, S = 0;
+  // Scroll only ever writes a target (St). The film (S) walks toward it on a critically damped spring, so a finger or a
+  // wheel whose steps arrive unevenly still moves the scene evenly, and the spring's top speed is the act's pace, so a
+  // fast flick plays the film at the film's speed instead of jumping through it. Inside the pin nothing else on the
+  // screen moves, so the spring's lag is never seen as lag.
+  let St = 0, S = 0, Sv = 0;
   let mxT = 0, myT = 0, mx = 0, my = 0;
   let lastMove = 0;
   function readScroll() {
@@ -212,6 +228,23 @@
     const was = St;
     St = clamp((window.scrollY - filmTop) / Math.max(1, Hh), 0, T.end + 1);
     if (St !== was) lastMove = performance.now();
+  }
+  // a critically damped spring with a top speed (after Unity's SmoothDamp)
+  function follow(dt) {
+    if (frozen != null || dt <= 0) { S = St; Sv = 0; return; }
+    const tau = fine ? .18 : .14;
+    // never more than about a screen behind the scroll: past that the film speeds up to catch it. And once the page is
+    // past the film, the stage is leaving the window: the film has to be at its end before it goes.
+    const vmax = paceAt(S) + 3 * Math.max(0, Math.abs(St - S) - .9) + 12 * span(St, T.end, T.end + .5);
+    const omega = 2 / tau, x = omega * dt;
+    const e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
+    const change = clamp(S - St, -vmax * tau, vmax * tau);
+    const to = S - change;
+    const temp = (Sv + omega * change) * dt;
+    Sv = (Sv - omega * temp) * e;
+    let out = to + (change + temp) * e;
+    if ((St - S > 0) === (out > St)) { out = St; Sv = 0; }
+    S = Math.abs(St - out) < 1e-4 && Math.abs(Sv) < 1e-3 ? St : out;
   }
 
   // ── the hero's planes ─────────────────────────────────────────────
@@ -751,11 +784,12 @@ void main() {
   let deep = false, under = false, opened = 0, lastNow = 0;
 
   function step(now) {
-    const k = fine && frozen == null ? .16 : 1;            // a wheel is smoothed; a finger is followed
-    S += (St - S) * k;
-    if (Math.abs(St - S) < 2e-4) S = St;
-    mx += (mxT - mx) * .06;
-    my += (myT - my) * .06;
+    const dt = lastNow ? Math.min(.05, (now - lastNow) / 1000) : 0;
+    lastNow = now;
+    follow(dt);
+    const kp = 1 - Math.exp(-dt / .27);                    // the pointer's drift, at the same rate at any refresh rate
+    mx += (mxT - mx) * kp;
+    my += (myT - my) * kp;
     if (enterAt && enter < 1) enter = clamp((now - enterAt) / 1350, 0, 1);
 
     // The hero's reading matter steps out just before the valley's dark trees would pass behind it; the bar, before
@@ -766,12 +800,10 @@ void main() {
     under = rangesTop < navBottom + (under ? 30 : 8);
     flag(hero, 'is-deep', deep || S > T.hero);
 
-    // how far the nearest bank has opened: with the scroll, but never faster than 1.2 s from whole to gone, so an Earth
-    // that arrives late opens the cloud on a clock instead of in a jump
+    // how far the nearest bank has opened: with the film, but never faster than half a second from whole to gone, so an
+    // Earth that arrives late opens the cloud on a clock instead of in a jump
     const openT = earthReady ? ss(span(S, T.open[0], T.open[1])) : 0;
-    const dt = lastNow ? Math.min(.1, (now - lastNow) / 1000) : 0;
-    opened = frozen != null || openT < opened ? openT : Math.min(openT, opened + dt / 1.2);
-    lastNow = now;
+    opened = frozen != null || openT < opened ? openT : Math.min(openT, opened + dt / .5);
 
     flag(film, 'is-earth', S > T.open[0] + .02 && earthReady);
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0));
