@@ -49,10 +49,12 @@
   let frozenAfter = query.has('after') ? +query.get('after') : 20;
   const DPR = query.has('dpr') ? clampDpr(+query.get('dpr')) : 2;   // ?dpr=3 to compare on a phone
   function clampDpr(x) { return x >= .5 && x <= 4 ? x : 2; }
-  // ?up=premul or ?up=pixels: how the pictures go to the card, to be compared on a device with ?debug=film. bitmap: as
-  // decoded, unpremultiplied (the browser may convert every pixel as it sends one); premul: premultiplied, as the
-  // pictures are opaque the same pixels; pixels: the flight's frames as raw bytes, converted in their worker.
-  const UP = ['premul', 'pixels'].includes(query.get('up')) ? query.get('up') : 'bitmap';
+  // How the film's pictures go to the card. pixels (the default): as raw bytes, decoded and converted in a worker, so
+  // sending one is a copy. On the owner's iPad (12 Dec) a 1600x900 frame sent as a bitmap took 25 ms, the browser
+  // converting every pixel on the page's thread, against a frame's 16.7; as raw bytes it took under 4. ?up=bitmap and
+  // ?up=premul (bitmaps decoded premultiplied: 23 ms) are kept to compare, with ?debug=film. The pictures are the same,
+  // pixel for pixel, whichever way they go.
+  const UP = ['premul', 'bitmap'].includes(query.get('up')) ? query.get('up') : 'pixels';
   const PREMUL = UP === 'premul' ? 'premultiply' : 'none';
 
   // Under reduced motion there is no film: the stylesheet lays both sections out as stills.
@@ -847,13 +849,13 @@ onmessage = (e) => {
     };
     Promise.all([0, 1, 2, 3, 4, 5].map(one)).then(() => { if (set === m.set) postMessage({ done: true }); });
   } else if (m.need != null) {
-    const b = m.blob || blobs[m.need];
+    const b = m.blob || blobs[m.need], how = m.mode || mode;
     if (!b) { postMessage({ miss: m.need }); return; }
     if (typeof createImageBitmap !== 'function') { postMessage({ miss: m.need, set: m.set, blob: b }); return; }
     const t0 = performance.now();
-    createImageBitmap(b, { premultiplyAlpha: mode === 'premul' ? 'premultiply' : 'none', colorSpaceConversion: 'none' })
+    createImageBitmap(b, { premultiplyAlpha: how === 'premul' ? 'premultiply' : 'none', colorSpaceConversion: 'none' })
       .then((bm) => {
-        const x = mode === 'pixels' && typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(bm.width, bm.height).getContext('2d', { willReadFrequently: true }) : null;
+        const x = how === 'pixels' && typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(bm.width, bm.height).getContext('2d', { willReadFrequently: true }) : null;
         if (x) {
           x.drawImage(bm, 0, 0);
           const w = bm.width, h = bm.height, d = x.getImageData(0, 0, w, h);
@@ -918,7 +920,7 @@ onmessage = (e) => {
     if (!FL.F || i < 0 || i >= FL.F.n || !FL.have[i] || FL.bm.has(i) || FL.pending.has(i)) return;
     FL.pending.add(i);
     const w = FL.w2 && i % 2 && FL.blobs[i] ? FL.w2 : FL.w;
-    w.postMessage({ need: i, set: FL.set, blob: w === FL.w2 ? FL.blobs[i] : undefined });
+    w.postMessage({ need: i, set: FL.set, mode: UP, blob: w === FL.w2 ? FL.blobs[i] : undefined });
   }
   // the nearest frame to i that is decoded or already on the card
   function nearest(i) {
@@ -1318,7 +1320,7 @@ onmessage = (e) => {
     window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf }) };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = frozen >= T.words ? 1 : 0; tail = 3; wake(); };
-    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · ${bitmaps ? 'bitmaps' : 'images'}`);
+    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);
     wake();
     // then the flight's frames, and once they are in, the Earth's maps (needed only at the flight's end), sent to the
     // card as the page allows
