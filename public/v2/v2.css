@@ -302,7 +302,7 @@ html.is-nav-ground .nav { background: var(--space); }
 
 /* With WebGL the two become the act: one pinned stage, one canvas, the words over it. The film is its score's
    length (film.js, T.end) plus one screen. */
-.film.is-act { height: 380svh; }
+.film.is-act { height: 357svh; }
 .film.is-act .film__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
   display: block;
