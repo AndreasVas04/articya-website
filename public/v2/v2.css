@@ -201,12 +201,12 @@ html.is-nav-ground .nav { background: var(--space); }
 .cta:active { transform: scale(.97); }
 .hero__cta { margin-top: 18px; }
 
-/* past the middle of the act the mountains own the frame: the reading matter steps out */
+/* as the take-off starts the reading matter steps out, down, the way everything goes */
 .is-deep .hero__eyebrow,
 .is-deep .hero__deck,
 .is-deep .hero__cta {
   opacity: 0;
-  transform: translateY(-14px);
+  transform: translateY(14px);
   visibility: hidden;
   transition: opacity .35s ease, transform .4s var(--ease-out), visibility 0s .4s;
 }
@@ -300,12 +300,14 @@ html.is-nav-ground .nav { background: var(--space); }
   .orbit__lead { font-size: 16px; }
 }
 
-/* With WebGL the two become the act: one pinned stage, one canvas, the words over it. The film is its score's
-   length (film.js, T.end) plus one screen, set by film.js (a desktop's is a tenth of a screen longer); this is a
-   phone's. Both are in lvh, the window with the browser's bars put away: once a phone scrolls and its bar shrinks, an
-   svh stage stopped short of the bottom of the screen and left a pale strip there. */
-.film.is-act { height: 303lvh; }
-.film.is-act .film__stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: var(--sky); }
+/* With WebGL the two become the act: one stage, one canvas, the words over it. The page holds still at the hero; one
+   scroll plays the take-off to the words (film.js), and from there the page scrolls on to the footer. The stage is in
+   lvh, the window with the browser's bars put away: an svh stage stopped short of the bottom of a phone's screen once
+   its bar shrank, and the page's pale ground showed under it. No pull to refresh: a pull at the top plays the
+   take-off back. */
+html { overscroll-behavior-y: none; }
+.film.is-act { height: 100lvh; }
+.film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
   display: block;
   position: absolute;
@@ -324,7 +326,7 @@ html.is-nav-ground .nav { background: var(--space); }
 .film.is-act.is-earth .hero__sky,
 .film.is-act.is-earth .hero__title { visibility: hidden; }
 
-/* The words keep their own clock: they arrive once the view has settled, and leave the same way if it goes back. */
+/* The words keep their own clock: they arrive as the view settles, and leave the same way if it goes back. */
 .film.is-act .orbit__title .ln > span { transform: translateY(112%); transition: transform .35s ease-in; }
 .film.is-act .orbit.is-words .orbit__title .ln > span { transform: none; transition: transform 1.1s var(--ease-out); }
 .film.is-act .orbit__lead,
