@@ -13,7 +13,8 @@
  *     it, the cloud clearing, Cyprus. Nothing in the photograph is generated or changed; the film's last frame is our
  *     own render of the Earth, which takes over from it with nothing moving (the seam).
  *  3. The ascent. From the seam over Cyprus the view climbs, turns north-west and settles high over the eastern
- *     Mediterranean, Europe out to the horizon at sunset. The words come in as it settles.
+ *     Mediterranean, Europe out to the horizon at sunset. It does not stop: it glides in, slower and slower, and the
+ *     words come in as it does.
  *  4. The night, on its own clock from the words' arrival: the sun goes down across Europe and the lights come on.
  *     Cyprus turns gold, routes leave it low over the ground, and from each landing the gold spreads through Europe's
  *     own lights until all of it is lit. Nothing has to be scrolled for it.
@@ -23,7 +24,7 @@
  * organisation can vouch for.
  *
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
- * have been there (20 by default: the night over); __film.seek(s) moves a held film without a reload.
+ * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload.
  */
 (() => {
   'use strict';
@@ -45,7 +46,7 @@
   const query = new URLSearchParams(location.search);
   let frozen = query.has('film') ? +query.get('film') : null;
   const frozenT = query.has('t') ? +query.get('t') : null;
-  const frozenAfter = query.has('after') ? +query.get('after') : 20;
+  let frozenAfter = query.has('after') ? +query.get('after') : 20;
   const DPR = query.has('dpr') ? clampDpr(+query.get('dpr')) : 2;   // ?dpr=3 to compare on a phone
   function clampDpr(x) { return x >= .5 && x <= 4 ? x : 2; }
 
@@ -83,11 +84,12 @@
     tilt: [.05, 1.4],         // the flight's horizon rises from the photograph's to near the top of the frame
     deepen: [.75, 1.25],      // once the title has set, the sky deepens to the flight's own, the blue of height
     flight: [0, 2.05],        // the flight, behind the land and then alone: its first frame to its last
-    ascent: [2.05, 3.05],     // from the seam over Cyprus, up and round to Europe
+    ascent: [2.05, 3.02],     // from the seam over Cyprus, up and round to Europe
     words: 2.96,              // the words come in: by now the limb's glow is well under the stats' labels
-    end: 3.05,                // where it stops
+    end: 3.02,                // where it stops: the climb's end, which the last of the playhead glides into (LAND)
   };
-  const BACK = 1.6;           // a scroll up plays it back this many times as fast: 1.9 s
+  const BACK = 1.6;           // a scroll up plays it back this many times as fast: 2.1 s
+  const LAND = .30;           // going on, the last of it glides in: from 0.30 s before the end its speed falls by e every 0.30 s
   const HOLD = .12;           // if the flight's first frames are not in yet, it waits here: the title just setting
   // the night keeps its own clock, in seconds from the words' arrival, and runs once
   const NIGHT = [0, 4.0];     // the sun goes down across Europe
@@ -291,7 +293,7 @@
     const St = flightHold(frozen != null ? frozen : StRaw());
     if (frozen != null || dt <= 0) { S = St; Sv = 0; return; }
     const tau = fine ? .18 : .14;
-    const vmax = goal ? 1 : BACK;
+    const vmax = goal ? clamp((T.end - S) / LAND, .02, 1) : BACK;
     const omega = 2 / tau, x = omega * dt;
     const e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
     const change = clamp(S - St, -vmax * tau, vmax * tau);
@@ -336,7 +338,7 @@
     rise = { cum, n };
   }
   function climbAt(u) {
-    const { cum, n } = rise, t = clamp(u / .97, 0, 1) * cum[n];
+    const { cum, n } = rise, t = clamp(u, 0, 1) * cum[n];
     let lo = 0, hi = n;
     while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] < t) lo = mid; else hi = mid; }
     return (lo + (cum[hi] > cum[lo] ? (t - cum[lo]) / (cum[hi] - cum[lo]) : 0)) / n;
@@ -350,14 +352,14 @@
     const P = settled, j = desk ? 0 : 1;
     const alt = Math.exp(mix(Math.log(SEAM.alt[j]), Math.log(P.alt), climbAt(u))) * (1 + .035 * n);
     const D = 1 + alt;
-    const g = ease(span(u, .03, .94));
+    const g = ease(span(u, .031, .969));
     const phi = mix(SEAM.phi[j] * DEG, P.phi, g);           // radians from straight down
     const ya = mix(SEAM.ya[j], P.yc, g);                     // where the island sits in the frame
     const nu = phi + Math.atan(ya / FOCAL);
     const theta = Math.asin(clamp(D * Math.sin(nu), -1, 1)) - nu;
     const head = P.head + 1.6 * n;                           // toward the north-west, as the settled view
     const [lat, lon] = travel(HOME[0], HOME[1], head + 180, theta);
-    const k = { lat, lon, alt, head, pitch: phi / DEG, lens: ease(span(u, 0, .30)) };
+    const k = { lat, lon, alt, head, pitch: phi / DEG, lens: ease(span(u, 0, .31)) };
     const lean = ss(span(s, T.words, T.end));
     k.lon += mx * 1.2 * lean;
     k.lat -= my * .8 * lean;
@@ -978,11 +980,11 @@ onmessage = (e) => {
     flag(film, 'is-earth', S > T.deepen[1] + .02 && (flightReady || (flightFailed && earthReady)));
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0));
 
-    // the night's clock: from the words' arrival, once; if the view leaves, it runs back in about half a second
+    // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
     if (goal && S >= T.words && arrivedAt == null) arrivedAt = now;
     if (!goal) arrivedAt = null;
     const after = arrivedAt == null ? -1 : frozen != null ? frozenAfter : (now - arrivedAt) / 1000;
-    const nT = after < 0 ? 0 : span(after, NIGHT[0], NIGHT[1]), gT = after < 0 ? 0 : span(after, GOLD[0], GOLD[1]);
+    const nT = after < 0 ? 0 : ss(span(after, NIGHT[0], NIGHT[1])), gT = after < 0 ? 0 : span(after, GOLD[0], GOLD[1]);
     nightP = frozen != null || nT >= nightP ? nT : Math.max(nT, nightP - dt * 2);
     goldP = frozen != null || gT >= goldP ? gT : Math.max(gT, goldP - dt * 2);
     // as the page scrolls on to the footer, the film's lower edge gives way to space
@@ -1055,7 +1057,8 @@ onmessage = (e) => {
   function drawEarth(s, clock, n, g, f) {
     const cam = camera(poseAt(s));
     const u = span(s, T.ascent[0], T.ascent[1]);
-    const sunLon = n <= 0 ? mix(SUN.ascent[0], SUN.ascent[1], u) : mix(SUN.night[0], SUN.night[1], n);
+    // the night's sun goes on from wherever the climb's has got to, so the evening's edge never jumps as the words come
+    const sunLon = mix(SUN.ascent[0], SUN.ascent[1], u) + (SUN.night[1] - SUN.night[0]) * n;
     const sun = geo(SUN_LAT, sunLon);
     const q = mix(-.1, 1, g);
 
@@ -1274,7 +1277,7 @@ onmessage = (e) => {
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
     window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf }) };
     // a held film (?film=) can be moved to another point without a reload
-    if (frozen != null) window.__film.seek = (x) => { frozen = +x; goal = frozen >= T.words ? 1 : 0; tail = 3; wake(); };
+    if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = frozen >= T.words ? 1 : 0; tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · flight ${FL.F ? FL.set + ' ' + FL.F.w + '×' + FL.F.h + ' ×' + FL.F.n : 'none'} · ${bitmaps ? 'bitmaps' : 'images'}`);
     wake();
     // then the flight's frames, and once they are in, the Earth's maps (needed only at the flight's end), sent to the
