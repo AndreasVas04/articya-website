@@ -3,19 +3,21 @@
  *
  *  1. The hero. One photograph (IMG_4585) cut into five planes whose pixels are the photograph's own. Planes only
  *     rise relative to the plane behind them; at rest the composite is the photograph.
- *  2. The cloud. Banks of cloud rise between the planes, far to near: behind the village, over it, over the path
- *     and the people on it, over the ferns. The cloud is photographic atmosphere on its own layers (Nano Banana 3,
- *     transparent; design/rebuild/tools/clouds.py). Nothing in the photograph is generated or changed.
- *  3. The ascent. From just above a cloud off Cyprus the view rises, turns north-west and settles high over the
- *     eastern Mediterranean, Europe out to the horizon in the last of the afternoon. The words are there from the
- *     moment it settles; nothing more has to be scrolled to see them.
- *  4. The night. The sun goes down across Europe and the lights come on. Cyprus turns gold, routes leave it, and
- *     every country they reach turns gold through its own lights.
+ *  2. The cloud. Banks of cloud rise between the planes: behind the village, over it, and over everything. The cloud
+ *     is photographic atmosphere on its own layers (Nano Banana 3, transparent; design/rebuild/tools/clouds.py).
+ *     Nothing in the photograph is generated or changed. Once it covers the window it breaks apart by its own
+ *     density, thinnest first, as the view flies out through it: never a fade.
+ *  3. The ascent. From just above sunset cumulus off Cyprus the view rises, turns north-west and settles high over the
+ *     eastern Mediterranean, Europe out to the horizon at sunset. The words are there from the moment it settles;
+ *     nothing more has to be scrolled to see them.
+ *  4. The night. The sun goes down across Europe and the lights come on. Cyprus turns gold, routes leave it low over
+ *     the ground, and from each landing the gold spreads through Europe's own lights until all of it is lit.
  *
- * The maps are NASA's (tools/earth.py), the countries Natural Earth's (tools/countries.py). The routes carry no names
- * and stand for no list: they say "across Europe", which is what the organisation can vouch for.
+ * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
+ * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
+ * organisation can vouch for.
  *
- * ?film=2.9 holds the film that many screens in, pinned to the window; &t=12 holds its clock.
+ * ?film=2.6 holds the film that many screens in, pinned to the window; &t=12 holds its clock.
  */
 (() => {
   'use strict';
