@@ -775,9 +775,9 @@ void main() {
         gl.bindTexture(gl.TEXTURE_2D, building[job.name]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, job.w, job.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       } else gl.bindTexture(gl.TEXTURE_2D, building[job.name]);
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, gl.RGBA, gl.UNSIGNED_BYTE, job.b);
-      job.b.close();
-      done = job.y + job.b.height >= job.h || job.last;
+      if (job.px) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, job.w, job.rows, gl.RGBA, gl.UNSIGNED_BYTE, job.px);
+      else { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, gl.RGBA, gl.UNSIGNED_BYTE, job.b); job.b.close(); }
+      done = job.y + (job.px ? job.rows : job.b.height) >= job.h || job.last;
       if (done) { setParams(job.kind, job.w, job.h); tex[job.name] = building[job.name]; delete building[job.name]; }
     }
     if (diag) diag.job(job.name + (job.img ? '' : '·' + job.y), performance.now() - t);
@@ -848,6 +848,21 @@ onmessage = (e) => {
       return get().catch(get).then((b) => { if (set === m.set) { blobs[i] = b; postMessage({ got: i, blob: mode === 'pixels' ? b : undefined }); } }, () => {}).then(one);
     };
     Promise.all([0, 1, 2, 3, 4, 5].map(one)).then(() => { if (set === m.set) postMessage({ done: true }); });
+  } else if (m.map) {
+    // a map, cut into strips of raw bytes of about 2 MB
+    fetch(m.src).then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+      .then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+      .then((bm) => {
+        const w = bm.width, h = bm.height, rows = Math.max(16, Math.floor((2 << 20) / (w * 4)));
+        const x = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }) : null;
+        if (!x) { bm.close(); postMessage({ map: m.map, failed: true }); return; }
+        x.drawImage(bm, 0, 0);
+        bm.close();
+        for (let y = 0; y < h; y += rows) {
+          const d = x.getImageData(0, y, w, Math.min(rows, h - y));
+          postMessage({ map: m.map, y, w, h, rows: d.height, px: d.data.buffer, last: y + rows >= h }, [d.data.buffer]);
+        }
+      }).catch(() => postMessage({ map: m.map, failed: true }));
   } else if (m.need != null) {
     const b = m.blob || blobs[m.need], how = m.mode || mode;
     if (!b) { postMessage({ miss: m.need }); return; }
@@ -1326,7 +1341,33 @@ onmessage = (e) => {
     // card as the page allows
     const framesIn = new Promise((res) => { FL.done = res; setTimeout(res, 12000); });
     fetchFlight();
-    const group = (name, src, kind, g) => { left[g]++; return load(src, false, true).then((img) => enqueue(name, img, kind, g)); };
+    // as raw strips from a worker where it can (sending one is a copy), else as bitmaps cut here
+    const viaBitmaps = (name, src, kind, g) => load(src, false, true).then((img) => enqueue(name, img, kind, g));
+    let mapW = null;
+    if (UP === 'pixels' && typeof Worker === 'function') {
+      try { mapW = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))); } catch (e) { mapW = null; }
+    }
+    const asked = {};
+    if (mapW) {
+      mapW.onmessage = (e) => {
+        const m = e.data, a = asked[m.map];
+        if (!a) return;
+        if (m.failed) { delete asked[m.map]; viaBitmaps(m.map, a.src, a.kind, a.g).then(a.done, a.done); return; }
+        add([{ name: m.map, kind: a.kind, group: a.g, px: new Uint8Array(m.px), y: m.y, w: m.w, h: m.h, rows: m.rows, last: m.last }]);
+        if (m.last) { delete asked[m.map]; a.done(); }
+        wake();
+      };
+      // if the worker dies, what it still owed comes as bitmaps
+      mapW.onerror = () => { mapW = null; for (const [n, a] of Object.entries(asked)) { delete asked[n]; viaBitmaps(n, a.src, a.kind, a.g).then(a.done, a.done); } };
+    }
+    const group = (name, src, kind, g) => {
+      left[g]++;
+      if (!mapW) return viaBitmaps(name, src, kind, g);
+      return new Promise((done) => {
+        asked[name] = { src, kind, g, done };
+        mapW.postMessage({ map: name, src: new URL(src, location.href).href });
+      });
+    };
     return framesIn.then(() => Promise.all([
       group('uGDay', 'earth/g-day.webp', 'map', 'earth'),
       group('uEDay', `earth/eu-day${md}.webp`, 'tile', 'earth'),
