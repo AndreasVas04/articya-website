@@ -10,8 +10,9 @@ meet without a seam (the shader blends the inset in over its outer edge).
 
   python3 -I design/rebuild/tools/cyprus.py <sources> <world-atlas dir> public/v2/earth
 
-Writes cy-day.webp, 2048 x 1024, over 30.5-36.5 E, 33.5-37.5 N: the island and everything the frame holds around
-it as the ascent passes over it, the Turkish coast above it included (the region is film.js's CY).
+Writes cy-day.webp, 2048 x 2048, over 27.5-38.5 E, 31.5-40.5 N: the island and everything the frame holds around
+it at the seam, where the view looks north-west over it to the curve of the Earth: the south of Anatolia, the
+Levant, the Nile's mouths (the region is film.js's CY).
 """
 import glob
 import os
@@ -25,8 +26,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from seas import land_mask, land_rings, desea  # noqa: E402
 
 SRC, ATLAS, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-LON0, LON1, LAT0, LAT1 = 30.5, 36.5, 37.5, 33.5            # west, east, north, south
-W, H = 2048, 1024
+LON0, LON1, LAT0, LAT1 = 27.5, 38.5, 40.5, 31.5            # west, east, north, south
+W, H = 2048, 2048
 Image.MAX_IMAGE_PIXELS = None
 
 tile = glob.glob(os.path.join(SRC, 'world.topo.bathy.200407.3x21600x21600.C1.jpg'))
@@ -41,7 +42,7 @@ dlon, dlat = (slon1 - slon0) / sw, (slat0 - slat1) / sh       # degrees per sour
 x0, x1 = int((LON0 - slon0) / dlon) - 8, int((LON1 - slon0) / dlon) + 8
 y0, y1 = int((slat0 - LAT0) / dlat) - 8, int((slat0 - LAT1) / dlat) + 8
 crop = np.asarray(im.crop((x0, y0, x1, y1)).convert('RGB'))[..., ::-1].astype(np.float32)
-print(f'source {os.path.basename(src)}: {dlon * 111.32 * np.cos(np.radians(35)):.2f} km a pixel east-west, '
+print(f'source {os.path.basename(src)}: {dlon * 111.32 * np.cos(np.radians(36)):.2f} km a pixel east-west, '
       f'{dlat * 110.6:.2f} km north-south; the inset is {(LON1 - LON0) / W * 111.32 * np.cos(np.radians(35)):.2f} '
       f'and {(LAT0 - LAT1) / H * 110.6:.2f}')
 

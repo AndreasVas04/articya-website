@@ -155,7 +155,7 @@
   // the cloud the ascent starts on: a field of cumulus off Cyprus's south coast, lit from the west-north-west
   const DECK = { at: travel(HOME[0], HOME[1], 200, 70 / 6371), half: .0118, h: .0012, start: [.20, .76], up: 340 };
   const A0 = .0059;                                       // the ascent starts 30 km above that cloud
-  const CY = [30.5, 36.5, 33.5, 37.5];                    // the sharper map of Cyprus and around it (tools/cyprus.py): lon0, lon1, lat0, lat1
+  const CY = [27.5, 38.5, 31.5, 40.5];                    // the sharper map of Cyprus and around it (tools/cyprus.py): lon0, lon1, lat0, lat1
 
   const home = geo(HOME[0], HOME[1]);
   const places = PLACES.map(([la, lo]) => { const v = geo(la, lo); return { v, w: Math.acos(clamp(dot(v, home), -1, 1)) }; })
