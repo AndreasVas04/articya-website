@@ -49,6 +49,11 @@
   let frozenAfter = query.has('after') ? +query.get('after') : 20;
   const DPR = query.has('dpr') ? clampDpr(+query.get('dpr')) : 2;   // ?dpr=3 to compare on a phone
   function clampDpr(x) { return x >= .5 && x <= 4 ? x : 2; }
+  // ?up=premul or ?up=pixels: how the pictures go to the card, to be compared on a device with ?debug=film. bitmap: as
+  // decoded, unpremultiplied (the browser may convert every pixel as it sends one); premul: premultiplied, as the
+  // pictures are opaque the same pixels; pixels: the flight's frames as raw bytes, converted in their worker.
+  const UP = ['premul', 'pixels'].includes(query.get('up')) ? query.get('up') : 'bitmap';
+  const PREMUL = UP === 'premul' ? 'premultiply' : 'none';
 
   // Under reduced motion there is no film: the stylesheet lays both sections out as stills.
   if (reduce) return;
@@ -788,7 +793,7 @@ void main() {
       const rows = Math.max(16, Math.floor((2 << 20) / (img.width * 4)));
       const n = Math.ceil(img.height / rows);
       const alpha = false;
-      const opts = { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' };
+      const opts = { premultiplyAlpha: alpha ? 'premultiply' : PREMUL, colorSpaceConversion: 'none' };
       return Promise.all(Array.from({ length: n }, (_, i) => createImageBitmap(img, 0, i * rows, img.width, Math.min(rows, img.height - i * rows), opts)))
         .then((bs) => {
           bs.forEach((b, i) => jobs.push({ name, kind, group, b, y: i * rows, w: img.width, h: img.height, last: i === n - 1 }));
@@ -816,7 +821,7 @@ void main() {
   const load = (src, alpha, low) => !bitmaps ? image(src, low) :
     fetch(src, low ? { priority: 'low' } : undefined)
       .then((r) => { if (!r.ok) throw new Error(src); return r.blob(); })
-      .then((b) => createImageBitmap(b, { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' }))
+      .then((b) => createImageBitmap(b, { premultiplyAlpha: alpha ? 'premultiply' : PREMUL, colorSpaceConversion: 'none' }))
       .catch(() => image(src, low));
 
   // ── the flight's frames ───────────────────────────────────────────
@@ -827,40 +832,53 @@ void main() {
   const FL = { F: null, set: '', got: 0, fetching: false, bm: new Map(), pending: new Set(), slot: [], at: [-1, -1], head: 0, dir: 1, w: null };
   let flightReady = false, flightFailed = false;
   const WORKER = `
-let blobs = [], set = '', base = '';
+let blobs = [], set = '', base = '', mode = 'bitmap';
 const pad = (i) => String(i).padStart(3, '0');
 onmessage = (e) => {
   const m = e.data;
   if (m.go) {
-    set = m.set; base = m.base; blobs = [];
+    set = m.set; base = m.base; mode = m.mode || 'bitmap'; blobs = [];
     let next = 0;
     const one = () => {
       if (next >= m.n || set !== m.set) return Promise.resolve();
       const i = next++;
       const get = () => fetch(base + pad(i) + '.webp').then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
-      return get().catch(get).then((b) => { if (set === m.set) { blobs[i] = b; postMessage({ got: i }); } }, () => {}).then(one);
+      return get().catch(get).then((b) => { if (set === m.set) { blobs[i] = b; postMessage({ got: i, blob: mode === 'pixels' ? b : undefined }); } }, () => {}).then(one);
     };
     Promise.all([0, 1, 2, 3, 4, 5].map(one)).then(() => { if (set === m.set) postMessage({ done: true }); });
   } else if (m.need != null) {
-    const b = blobs[m.need];
+    const b = m.blob || blobs[m.need];
     if (!b) { postMessage({ miss: m.need }); return; }
     if (typeof createImageBitmap !== 'function') { postMessage({ miss: m.need, set: m.set, blob: b }); return; }
-    createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
-      .then((bm) => postMessage({ frame: m.need, set: m.set, bm }, [bm]), () => postMessage({ miss: m.need, set: m.set, blob: b }));
+    const t0 = performance.now();
+    createImageBitmap(b, { premultiplyAlpha: mode === 'premul' ? 'premultiply' : 'none', colorSpaceConversion: 'none' })
+      .then((bm) => {
+        const x = mode === 'pixels' && typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(bm.width, bm.height).getContext('2d', { willReadFrequently: true }) : null;
+        if (x) {
+          x.drawImage(bm, 0, 0);
+          const w = bm.width, h = bm.height, d = x.getImageData(0, 0, w, h);
+          bm.close();
+          postMessage({ frame: m.need, set: m.set, px: d.data.buffer, w, h, ms: performance.now() - t0 }, [d.data.buffer]);
+        } else postMessage({ frame: m.need, set: m.set, bm, ms: performance.now() - t0 }, [bm]);
+      }, () => postMessage({ miss: m.need, set: m.set, blob: b }));
   }
 };`;
   function fetchFlight() {
     const set = desk ? 'd' : 'm', F = FLIGHT[set];
-    Object.assign(FL, { F, set, got: 0, fetching: true, head: 0, dir: 1, have: [] });
+    Object.assign(FL, { F, set, got: 0, fetching: true, head: 0, dir: 1, have: [], blobs: [] });
     FL.bm.forEach((b) => b.close()); FL.bm.clear(); FL.pending.clear(); FL.at = [-1, -1];
     flightReady = false; flightFailed = false;
     if (!F.n || !bitmaps || typeof Worker !== 'function') { flightFailed = true; FL.fetching = false; if (FL.done) FL.done(); return; }
     if (!FL.w) {
-      try { FL.w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))); } catch (e) { FL.w = null; }
+      const url = URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }));
+      try { FL.w = new Worker(url); } catch (e) { FL.w = null; }
       if (!FL.w) { flightFailed = true; FL.fetching = false; if (FL.done) FL.done(); return; }
+      // raw pixels cost their worker more than a bitmap does: a second one decodes every other frame
+      if (UP === 'pixels') { try { FL.w2 = new Worker(url); } catch (e) { FL.w2 = null; } }
       FL.w.onmessage = (e) => {
         const m = e.data;
         if (m.got != null) {
+          if (m.blob) FL.blobs[m.got] = m.blob;
           FL.have[m.got] = true;
           while (FL.got < FL.F.n && FL.have[FL.got]) FL.got++;
           if (m.got < 16) need(m.got);                       // the first second is decoded before it is needed
@@ -872,8 +890,10 @@ onmessage = (e) => {
           wake();
         } else if (m.frame != null) {
           FL.pending.delete(m.frame);
-          if (m.set !== FL.set) { m.bm.close(); return; }
-          FL.bm.set(m.frame, m.bm);
+          const fr = m.px ? { px: new Uint8Array(m.px), w: m.w, h: m.h, close() {} } : m.bm;
+          if (m.set !== FL.set) { fr.close(); return; }
+          if (diag && m.ms != null) diag.dec(m.ms, !!m.px);
+          FL.bm.set(m.frame, fr);
           if (FL.bm.size > 28) {
             const c = FL.head;
             [...FL.bm.keys()].sort((x, y) => Math.abs(y - c) - Math.abs(x - c)).slice(0, FL.bm.size - 28)
@@ -884,19 +904,21 @@ onmessage = (e) => {
         } else if (m.miss != null) {
           // the worker could not decode it: the page does
           if (!m.blob || m.set !== FL.set) { FL.pending.delete(m.miss); return; }
-          createImageBitmap(m.blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+          createImageBitmap(m.blob, { premultiplyAlpha: PREMUL, colorSpaceConversion: 'none' })
             .then((bm) => FL.w.onmessage({ data: { frame: m.miss, set: m.set, bm } }), () => FL.pending.delete(m.miss));
         }
       };
       FL.w.onerror = () => { if (!flightReady) { flightFailed = true; FL.fetching = false; if (FL.done) FL.done(); wake(); } };
+      if (FL.w2) { FL.w2.onmessage = FL.w.onmessage; FL.w2.onerror = () => { FL.w2 = null; }; }
     }
-    FL.w.postMessage({ go: true, set, n: F.n, base: new URL(`flight/${set}/`, location.href).href });
+    FL.w.postMessage({ go: true, set, mode: UP, n: F.n, base: new URL(`flight/${set}/`, location.href).href });
   }
   // ask for frame i to be decoded, if it is fetched and not here or on its way
   function need(i) {
     if (!FL.F || i < 0 || i >= FL.F.n || !FL.have[i] || FL.bm.has(i) || FL.pending.has(i)) return;
     FL.pending.add(i);
-    FL.w.postMessage({ need: i, set: FL.set });
+    const w = FL.w2 && i % 2 && FL.blobs[i] ? FL.w2 : FL.w;
+    w.postMessage({ need: i, set: FL.set, blob: w === FL.w2 ? FL.blobs[i] : undefined });
   }
   // the nearest frame to i that is decoded or already on the card
   function nearest(i) {
@@ -918,11 +940,13 @@ onmessage = (e) => {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, FL.F.w, FL.F.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       setParams('exact', FL.F.w, FL.F.h);
     } else gl.bindTexture(gl.TEXTURE_2D, FL.slot[k]);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, FL.bm.get(i));
+    const fr = FL.bm.get(i);
+    if (fr.px) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, fr.w, fr.h, gl.RGBA, gl.UNSIGNED_BYTE, fr.px);
+    else gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, fr);
     FL.at[k] = i;
     FL.sent = (FL.sent || 0) + 1;
     filmSent = 'frame ' + i;
-    if (diag && performance.now() - t > 4) diag.job('frame ' + i, performance.now() - t);
+    if (diag) diag.film(i, performance.now() - t);
     return k;
   }
 
@@ -1188,8 +1212,11 @@ onmessage = (e) => {
     const el = document.createElement('pre');
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:6px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.66);pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 12px);border-radius:4px';
-    const iv = [], jobs = [], longs = [];
-    let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0;
+    const iv = [], jobs = [], longs = [], sends = [], decs = [], events = [];
+    const acts = { land: [], cloud: [], climb: [], words: [] };
+    let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0, px = false;
+    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : 'words';
+    const stat = (a) => a.length ? `${a.length} · p50 ${pct(a, .5).toFixed(0)} · p95 ${pct(a, .95).toFixed(0)} · ${a.filter((x) => x > 34).length} long` : '–';
     const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
     const paint = () => {
       if (!el.isConnected) document.body.appendChild(el);
@@ -1198,22 +1225,29 @@ onmessage = (e) => {
       el.textContent = [
         `film ${isGL2 ? 'gl2' : 'gl1'} · ${gpu}`,
         `canvas ${canvas.width}×${canvas.height} · dpr ${dpr.toFixed(2)} of ${(window.devicePixelRatio || 1).toFixed(1)} · thrift ${thrift.toFixed(2)}`,
-        info,
+        info + (FL.F ? ` · flight ${FL.set} ${FL.F.w}×${FL.F.h}` : ''),
+        `up ${UP}${UP === 'pixels' && !px && decs.length ? ' (worker could not: bitmaps)' : ''} · film pictures sent ${sends.length}: p50 ${pct(sends, .5).toFixed(1)} · max ${(sends.length ? Math.max(...sends) : 0).toFixed(0)} ms · decoded in the worker: p50 ${pct(decs, .5).toFixed(0)} · max ${(decs.length ? Math.max(...decs) : 0).toFixed(0)} ms`,
+        `frames (ms) · land ${stat(acts.land)} | cloud ${stat(acts.cloud)} | climb ${stat(acts.climb)} | words ${stat(acts.words)}`,
+        events.length ? 'events: ' + events.join(' · ') : '',
         `S ${S.toFixed(3)} s · goal ${goal ? 'words' : 'hero'} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
         `moving ${moving} frames · p50 ${pct(iv, .5).toFixed(1)} · p95 ${pct(iv, .95).toFixed(1)} · worst ${worst.toFixed(0)} ms`,
         `long frames: ${n34} over 34 ms · ${n50} over 50 ms`,
         longs.length ? 'last long: ' + longs.join(' | ') : '',
-        jobs.length ? 'sent (ms): ' + jobs.join(' · ') : '',
+        jobs.length ? 'sent (ms): ' + jobs.slice(-60).join(' · ') : '',
       ].filter(Boolean).join('\n');
     };
     setInterval(paint, 300);
     return {
       info(s) { info = s; },
       job(name, ms) { jobs.push(`${name} ${ms.toFixed(1)}`); },
+      film(i, ms) { sends.push(ms); if (ms > 4) jobs.push(`frame ${i} ${ms.toFixed(1)}`); },
+      dec(ms, isPx) { decs.push(ms); px = px || isPx; },
+      event(s) { events.push(s); if (events.length > 4) events.shift(); },
       frame(dt, isMoving, job) {
         if (!isMoving) return;
         moving++;
         iv.push(dt); if (iv.length > 240) iv.shift();
+        acts[act()].push(dt);
         worst = Math.max(worst, dt);
         if (dt > 34) { n34++; longs.unshift(`${dt.toFixed(0)}@S${S.toFixed(2)}${job ? ' ' + job : ''}`); longs.length = Math.min(longs.length, 4); }
         if (dt > 50) n50++;
@@ -1239,7 +1273,7 @@ onmessage = (e) => {
       if (pace.length === 24) {
         const mid = pace.slice().sort((a, b) => a - b)[12];
         pace.length = 0;
-        if (mid > 24 && thrift > .55) { thrift *= .8; fewer = true; }
+        if (mid > 24 && thrift > .55) { thrift *= .8; fewer = true; if (diag) diag.event(`fewer pixels: ${mid.toFixed(0)} ms @S${S.toFixed(2)}`); }
       }
     } else if (!moved) pace.length = 0;
     if (fewer && !moved) { fewer = false; layout(); }
@@ -1284,7 +1318,7 @@ onmessage = (e) => {
     window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf }) };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = frozen >= T.words ? 1 : 0; tail = 3; wake(); };
-    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · flight ${FL.F ? FL.set + ' ' + FL.F.w + '×' + FL.F.h + ' ×' + FL.F.n : 'none'} · ${bitmaps ? 'bitmaps' : 'images'}`);
+    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · ${bitmaps ? 'bitmaps' : 'images'}`);
     wake();
     // then the flight's frames, and once they are in, the Earth's maps (needed only at the flight's end), sent to the
     // card as the page allows
