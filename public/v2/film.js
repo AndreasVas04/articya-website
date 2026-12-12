@@ -515,10 +515,10 @@ void main() {
     // the weather. Below the shell there is none between the eye and the ground; it comes in as the view climbs past it
     float above = smoothstep(RC * RC * 1.0004, RC * RC * 1.009, cc) * uAir.w;
     vec3 nC = normalize(ro + rd * (tca - sqrt(max(b * b - (cc - RC * RC), 0.))));
-    float cl = cloudAt(nC);
     float sh = cloudMap(normalize(n + (uSun - n * mu) * (.006 / max(mu, .14))), .9) * uAir.w;
     float sunC2 = smoothstep(-.075, .15, mu);
-    cl = mix(cloudMap(nC, 3.4), cl, sunC2);
+    float cl = 0.;
+    if (above > 0.) cl = mix(cloudMap(nC, 3.4), cloudAt(nC), sunC2);   // below the shell it is never drawn: none of its cost
     float clA = smoothstep(.20, .62, cl) * .94 * above;
 
     float sunUp = smoothstep(-.035, .17, mu);
