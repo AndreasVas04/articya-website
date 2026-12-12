@@ -48,7 +48,9 @@ off over the clouds to Cyprus, and Europe lights up while the routes leave Cypru
 
 Display: **Archivo**, width 112–116, weight 700–740, tracking −0.035 to −0.055em, mixed case always
 ("ArtiCYa" is never upper-cased). Text: **Atkinson Hyperlegible Next** — drawn for legibility first, which is
-the organisation's own subject. One paragraph size: 17 / 19 / 20px, line-height 1.5, 44ch.
+the organisation's own subject. One paragraph size for a window: 17px up to 1439px wide; on a desktop it grows with
+the window as the display type does, 1.35vw, no more than 2.4svh, between 19px (20 from 1920) and 26px (23px on a
+1710 x 990 laptop, where 19 read small under a 120px title). Line-height 1.5, 44ch.
 The logo is the organisation's file as it is, with no ground behind it, 44px high on phones and 56px on desktop,
 and the wordmark "ArtiCYa" beside it as the live site sets it (the word steps out on phones under 480px).
 
