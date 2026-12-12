@@ -81,15 +81,15 @@
     foot: [2.42, 2.57],                                       // the lower edge gives way to space as the film lets go
     end: 2.57,
   };
-  // The playhead's top speed through each act, in screens a second. A flick can hurry the film but not skip what
-  // matters: the ascent eases off only where the whole of Cyprus is in the frame (about half a second), and plays at
-  // its own pace either side of it. It is a pace, not a hold: the page is never stopped, and a film that has fallen
-  // more than a screen behind the scroll catches up (follow()).
+  // The playhead's top speed through each act, in screens a second: a flick hurries the film without jumping it. The
+  // ascent eases off a little where the whole of Cyprus is in the frame; the island is held in view by the camera
+  // (the crane dwells over it for a quarter of the act's scroll), not by holding the film back. It is a pace, not a
+  // hold: the page is never stopped, and a film that falls behind the scroll catches up (follow()).
   const paceAt = (s) => {
     if (s < T.hero) return 2.4;
     if (s < T.open[0]) return 1.6;
     if (s < T.open[1]) return 1.2;
-    if (s < T.ascent[1]) { const u = span(s, T.ascent[0], T.ascent[1]); return 1.15 - .6 * Math.exp(-(((u - .53) / .15) ** 2)); }
+    if (s < T.ascent[1]) { const u = span(s, T.ascent[0], T.ascent[1]); return 1.15 - .3 * Math.exp(-(((u - .34) / .13) ** 2)); }
     if (s < T.gold[1]) return .9;
     return 3;
   };
@@ -171,6 +171,7 @@
     Hh = stage.clientHeight;
     desk = mqDesk.matches;
     cfg = desk ? CFG.desk : CFG.mob;
+    buildRise();
     const ridge = parseFloat(getComputedStyle(film).getPropertyValue('--ridge')) || .66;
 
     scale = (W * cfg.zoom) / META.W;                      // css px per photograph px
@@ -236,9 +237,9 @@
   function follow(dt) {
     if (frozen != null || dt <= 0) { S = St; Sv = 0; return; }
     const tau = fine ? .18 : .14;
-    // never more than about a screen behind the scroll: past that the film speeds up to catch it. And once the page is
+    // never much more than half a screen behind the scroll: past that the film speeds up to catch it. And once the page is
     // past the film, the stage is leaving the window: the film has to be at its end before it goes.
-    const vmax = paceAt(S) + 3 * Math.max(0, Math.abs(St - S) - .9) + 12 * span(St, T.end, T.end + .5);
+    const vmax = paceAt(S) + 4 * Math.max(0, Math.abs(St - S) - .45) + 12 * span(St, T.end, T.end + .5);
     const omega = 2 / tau, x = omega * dt;
     const e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
     const change = clamp(S - St, -vmax * tau, vmax * tau);
@@ -310,19 +311,38 @@
     return [Math.asin(p[1] / l) / DEG, Math.atan2(p[0], p[2]) / DEG];
   })();
 
+  // How far up the crane is (in log altitude, 0 at the cloud, 1 settled) against the act's progress. Per unit of
+  // height it spends little scroll leaving the cloud, a lot where the whole island fits the frame (the island stays
+  // in view over about a quarter of the act, with nothing held back in time), and more again easing into the settle.
+  // Built per layout, because the island fits a phone's frame higher up than a desktop's.
+  let rise = null;
+  function buildRise() {
+    const fC = desk ? .45 : .60, n = 256;
+    const g = (f) => .5 + 1.65 * Math.exp(-(((f - fC) / .065) ** 2)) + 1.1 * ss((f - fC) / (1 - fC));
+    const cum = new Float32Array(n + 1);
+    for (let i = 1; i <= n; i++) cum[i] = cum[i - 1] + g((i - .5) / n) / n;
+    rise = { cum, n };
+  }
+  function climbAt(u) {
+    const { cum, n } = rise, t = clamp(u / .97, 0, 1) * cum[n];
+    let lo = 0, hi = n;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cum[mid] < t) lo = mid; else hi = mid; }
+    return (lo + (cum[hi] > cum[lo] ? (t - cum[lo]) / (cum[hi] - cum[lo]) : 0)) / n;
+  }
+
   // The ascent is a crane: it holds on the cloud it rose from, then on Cyprus, and climbs and tilts around it, so
-  // the frame is never somewhere nobody chose. It climbs fast through the low air and slows as it arrives.
+  // the frame is never somewhere nobody chose. It leaves the cloud already climbing, lingers over the island, and
+  // slows as it arrives: there is no moment where the view stands still.
   function poseAt(s) {
     const u = span(s, T.ascent[0], T.ascent[1]);
     const n = span(s, T.night[0], T.night[1]);
     const P = settled;
-    const climb = ease(u / .97);
-    const alt = Math.exp(mix(Math.log(A0), Math.log(P.alt), climb)) * (1 + .035 * n);
+    const alt = Math.exp(mix(Math.log(A0), Math.log(P.alt), climbAt(u))) * (1 + .035 * n);
     const D = 1 + alt;
-    const ga = ease(span(u, .08, .5));
+    const ga = ease(span(u, .03, .21));
     const anchor = [mix(startAt[0], HOME[0], ga), mix(startAt[1], HOME[1], ga)];
-    const phi = P.phi * ease(span(u, .16, .9));              // radians from straight down
-    const ya = P.yc * ease(span(u, .10, .9));                // where the anchor sits in the frame
+    const phi = P.phi * ease(span(u, .30, .92));             // radians from straight down; over the island the view looks straight down
+    const ya = P.yc * ease(span(u, .26, .92));               // where the anchor sits in the frame
     const nu = phi + Math.atan(ya / FOCAL);
     const theta = Math.asin(clamp(D * Math.sin(nu), -1, 1)) - nu;
     const head = P.head + 1.6 * n;
@@ -1020,7 +1040,7 @@ void main() {
     gl.uniform3fv(pr.u.uDeckR, deckR);
     gl.uniform3fv(pr.u.uDeckU, deckU);
     // the cloud the ascent rose from is gone by the time the whole island is in the frame
-    const brk = ss(span(u, .26, .50));
+    const brk = ss(span(u, .12, .24));
     gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, brk < 1 ? 1 : 0, brk);
     ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
