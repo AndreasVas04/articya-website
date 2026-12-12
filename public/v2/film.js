@@ -738,7 +738,9 @@ void main() {
     const still = now - lastMove > 200 && Math.abs(St - S) < 1e-3;
     if (Math.max(S, St) <= need[job.group] && (!still || enter < 1)) return '';
     queue.shift();
+    const t = performance.now();
     tex[job.name] = upload(job.img, job.kind);
+    if (diag) diag.job(job.name, performance.now() - t);
     if (!queue.some((j) => j.group === job.group)) {
       if (job.group === 'cloud') cloudReady = true;
       if (job.group === 'earth') { tex.uNoise = tex.noise; earthReady = true; }
@@ -764,6 +766,7 @@ void main() {
   // Each program is drawn once, into one pixel, before it is first needed, so the driver builds it while the page is
   // still arriving and not under the reader's hand: the mist as the scroll starts, the cloud, the ray cast as it opens.
   function warm() {
+    const t = performance.now();
     gl.viewport(0, 0, 1, 1);
     gl.enable(gl.SCISSOR_TEST);
     gl.scissor(0, 0, 1, 1);
@@ -783,6 +786,7 @@ void main() {
     gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    if (diag) diag.job('warm', performance.now() - t);
   }
 
   // ── state the page reads ──────────────────────────────────────────
@@ -1047,6 +1051,45 @@ void main() {
     drawWisps(s, wispsAt(s));
   }
 
+  // ── ?debug=film: what the device itself measures, for a screenshot from the phone ──
+  // Frame times are only those while the film moves; a long frame is one that missed at least one refresh at 60 Hz.
+  const diag = query.get('debug') === 'film' ? (() => {
+    const el = document.createElement('pre');
+    el.setAttribute('aria-hidden', 'true');
+    el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:6px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.66);pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 12px);border-radius:4px';
+    const iv = [], jobs = [], longs = [];
+    let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0;
+    const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
+    const paint = () => {
+      if (!el.isConnected) document.body.appendChild(el);
+      let gpu = '';
+      if (gl) { const x = gl.getExtension('WEBGL_debug_renderer_info'); gpu = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); }
+      el.textContent = [
+        `film ${isGL2 ? 'gl2' : 'gl1'} · ${gpu}`,
+        `canvas ${canvas.width}×${canvas.height} · dpr ${dpr.toFixed(2)} of ${(window.devicePixelRatio || 1).toFixed(1)} · thrift ${thrift.toFixed(2)}`,
+        info,
+        `S ${S.toFixed(3)} · target ${St.toFixed(3)} · speed ${Sv.toFixed(2)}/s · pace ${paceAt(S).toFixed(2)}`,
+        `moving ${moving} frames · p50 ${pct(iv, .5).toFixed(1)} · p95 ${pct(iv, .95).toFixed(1)} · worst ${worst.toFixed(0)} ms`,
+        `long frames: ${n34} over 34 ms · ${n50} over 50 ms`,
+        longs.length ? 'last long: ' + longs.join(' | ') : '',
+        jobs.length ? 'sent (ms): ' + jobs.join(' · ') : '',
+      ].filter(Boolean).join('\n');
+    };
+    setInterval(paint, 300);
+    return {
+      info(s) { info = s; },
+      job(name, ms) { jobs.push(`${name} ${ms.toFixed(1)}`); },
+      frame(dt, isMoving, job) {
+        if (!isMoving) return;
+        moving++;
+        iv.push(dt); if (iv.length > 240) iv.shift();
+        worst = Math.max(worst, dt);
+        if (dt > 34) { n34++; longs.unshift(`${dt.toFixed(0)}@S${S.toFixed(2)}${job ? ' ' + job : ''}`); longs.length = Math.min(longs.length, 4); }
+        if (dt > 50) n50++;
+      },
+    };
+  })() : null;
+
   // ── the loop ──────────────────────────────────────────────────────
   let raf = 0, visible = true, last = 0, tail = 3, lastJob = '';
   const pace = [];
@@ -1066,6 +1109,7 @@ void main() {
         if (mid > 24 && thrift > .55) { thrift *= .8; layout(); }
       }
     } else if (!moved) pace.length = 0;
+    if (diag && last) diag.frame(now - last, moved, lastJob);
     lastJob = job;
     last = now;
     if (heroReady) draw(now);
@@ -1103,6 +1147,7 @@ void main() {
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving mid-page: no entrance to sit through
     window.__film = { state: () => ({ S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, cloudReady, earthReady, settled }) };
+    if (diag) diag.info(`day ${md ? 'half' : 'full'} · night ${big ? 'full' : 'half'} · cloud ${pm ? 'half' : 'full'} · deck ${dk ? 'half' : 'full'} · ${bitmaps ? 'bitmaps' : 'images'}`);
     wake();
     // then the cloud, then the Earth: fetched now, sent to the card as the page allows
     const group = (name, src, kind, g) => load(src, kind === 'plate', true).then((img) => queue.push({ name, img, kind, group: g }));
