@@ -1338,6 +1338,7 @@ onmessage = (e) => {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
     const el = ev.target;
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+    if (ev.shiftKey && ev.key.startsWith('Arrow')) return;   // a selection being stretched, not a scroll
     const down = ['ArrowDown', 'PageDown', 'End'].includes(ev.key) || (ev.key === ' ' && !ev.shiftKey);
     const up = ['ArrowUp', 'PageUp', 'Home'].includes(ev.key) || (ev.key === ' ' && ev.shiftKey);
     if (held()) { if (down || up) { ev.preventDefault(); go(down ? 1 : 0); } }

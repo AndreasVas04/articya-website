@@ -322,6 +322,9 @@ html { overscroll-behavior-y: none; }
 /* the sections hold their words in place but make no layer of their own: the title goes under the canvas, the rest over */
 .film.is-act .hero { position: absolute; inset: 0; min-height: 0; padding-bottom: 0; background: none; }
 .film.is-act .orbit { position: absolute; inset: 0; z-index: 3; min-height: 0; background: none; pointer-events: none; }
+/* the layer lies over the hero, so it lets the pointer through; once the words are there they are text like any other,
+   to be selected and copied */
+.film.is-act .orbit.is-words > * { pointer-events: auto; }
 .film.is-act.is-earth .film__stage { background: var(--space); }
 .film.is-act.is-earth .hero__sky,
 .film.is-act.is-earth .hero__title { visibility: hidden; }
