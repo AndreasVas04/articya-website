@@ -155,6 +155,7 @@
   // the cloud the ascent starts on: a field of cumulus off Cyprus's south coast, lit from the west-north-west
   const DECK = { at: travel(HOME[0], HOME[1], 200, 70 / 6371), half: .0118, h: .0012, start: [.20, .76], up: 340 };
   const A0 = .0059;                                       // the ascent starts 30 km above that cloud
+  const CY = [30.5, 36.5, 33.5, 37.5];                    // the sharper map of Cyprus and around it (tools/cyprus.py): lon0, lon1, lat0, lat1
 
   const home = geo(HOME[0], HOME[1]);
   const places = PLACES.map(([la, lo]) => { const v = geo(la, lo); return { v, w: Math.acos(clamp(dot(v, home), -1, 1)) }; })
@@ -431,6 +432,10 @@ uniform vec4 uTone;     // exposure, how far the foot has gone to space, how far
 uniform vec3 uDeckC, uDeckR, uDeckU;   // the cloud the ascent starts on: its centre and its axes on the ground
 uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), whether it is there, how far it has broken up (0..1)
 uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive, uDeckT;
+#ifdef INSET
+uniform sampler2D uCyDay;
+uniform vec4 uCy;       // the inset over Cyprus: lon0, lon1, lat0, lat1 (radians)
+#endif
 out vec4 o;
 
 const float PI = 3.141592653589793;
@@ -493,6 +498,13 @@ void main() {
     float em = smoothstep(0., .035, ed.x) * smoothstep(0., .055, ed.y);
     eu = clamp(eu, 0., 1.);
     vec3 day = mix(texture(uGDay, gu).rgb, texture(uEDay, eu).rgb, em);
+#ifdef INSET
+    // over Cyprus the map is the sharper inset, blended in across its outer edge
+    vec2 cu = vec2((l.x - uCy.x) / (uCy.y - uCy.x), (uCy.w - l.y) / (uCy.w - uCy.z));
+    vec2 ce = min(cu, 1. - cu);
+    float cm = smoothstep(0., .08, ce.x) * smoothstep(0., .10, ce.y);
+    if (cm > 0.) day = mix(day, texture(uCyDay, clamp(cu, 0., 1.)).rgb, cm);
+#endif
     float lamp = mix(texture(uGNight, gu).r, texture(uENight, eu).r, em);
     float glow = mix(texture(uGNight, gu, 2.5).r, texture(uENight, eu, 3.5).r, em);
     lamp = pow(max(lamp - .022, 0.) / .978, 1.5);   // as light, not as a picture of light: the map's near-black noise
@@ -649,7 +661,7 @@ void main() {
   o = vec4(c * a * uW.y, 1.);
 }`;
 
-  let gl = null, isGL2 = false, prog = {}, buf = {}, tex = {}, glOK = false;
+  let gl = null, isGL2 = false, prog = {}, buf = {}, tex = {}, glOK = false, inset = false;
 
   // The same source runs on WebGL 1: its older words are swapped in.
   const down = (src, frag) => src.replace('#version 300 es\n', '')
@@ -690,7 +702,8 @@ void main() {
     prog.plane = program(VS_RECT, FS_PLANE, ['a']);
     prog.mist = program(VS_RECT, FS_MIST, ['a']);
     prog.bank = program(VS_RECT, FS_BANK, ['a']);
-    prog.earth = program(VS_QUAD, FS_EARTH, ['aP']);
+    inset = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 9;       // a ninth map, where the card has the room
+    prog.earth = program(VS_QUAD, inset ? FS_EARTH.replace('#version 300 es\n', '#version 300 es\n#define INSET 1\n') : FS_EARTH, ['aP']);
     prog.arc = program(VS_ARC, FS_ARC, ['aArc']);
     if (Object.values(prog).some((p) => !p)) return false;
 
@@ -1082,7 +1095,8 @@ void main() {
     // the cloud the ascent rose from is gone by the time the whole island is in the frame
     const brk = ss(span(u, .12, .24));
     gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, brk < 1 ? 1 : 0, brk);
-    ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].forEach((name, i) => {
+    if (inset) gl.uniform4f(pr.u.uCy, CY[0] * DEG, CY[1] * DEG, CY[2] * DEG, CY[3] * DEG);
+    ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].concat(inset ? ['uCyDay'] : []).forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex[name]);
       gl.uniform1i(pr.u[name], i);
@@ -1228,14 +1242,13 @@ void main() {
   set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm';
   const skyReady = image(`planes/${set}/sky.jpg`).then(() => { sky.src = `planes/${set}/sky.jpg`; }, () => {});
 
-  // Europe by day goes up whole wherever the card takes it: the ascent comes down close over Cyprus, and a phone
-  // shows the island at twice the sharpness for it. Europe by night goes up whole only where the frame is wide enough
-  // to show it: its lights are glows, and on a phone the half-size map already gives each pixel a texel of its own.
-  // The side views of the cloud go up at the size the window is; the deck, whole wherever the frame is tall enough
-  // to tell.
+  // The maps of Europe go up whole only where the frame is wide enough to show them: on a phone the half-size maps
+  // already give each pixel of Europe a texel of its own, at a quarter of the memory and of the time to send. Where
+  // the ascent comes down close, over Cyprus, the inset carries the detail. The side views of the cloud and the deck
+  // go up at the size the window is.
   const t4k = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
   const big = W * dpr > 1600 && t4k;
-  const m = big ? '' : '-m', md = t4k ? '' : '-m', pm = W * dpr > 1300 ? '' : '-m', dk = Hh * dpr > 1100 ? '' : '-m';
+  const m = big ? '' : '-m', md = m, pm = W * dpr > 1300 ? '' : '-m', dk = W * dpr > 1300 ? '' : '-m';
   Promise.all(ORDER.map((k) => load(`planes/${set}/${k}.webp`, true)).concat([load('noise.png', false), skyReady])).then((list) => {
     ORDER.forEach((k, i) => { tex[k] = upload(list[i], 'plane'); });
     tex.noise = upload(list[ORDER.length], 'noise');
@@ -1243,7 +1256,7 @@ void main() {
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving mid-page: no entrance to sit through
     window.__film = { state: () => ({ S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, cloudReady, earthReady, nightReady, settled }) };
-    if (diag) diag.info(`day ${md ? 'half' : 'full'} · night ${big ? 'full' : 'half'} · cloud ${pm ? 'half' : 'full'} · deck ${dk ? 'half' : 'full'} · ${bitmaps ? 'bitmaps' : 'images'}`);
+    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · cloud ${pm ? 'half' : 'full'} · deck ${dk ? 'half' : 'full'} · ${bitmaps ? 'bitmaps' : 'images'}`);
     wake();
     // then the cloud, then the Earth: fetched now, sent to the card as the page allows
     const group = (name, src, kind, g) => { left[g]++; return load(src, kind === 'plate', true).then((img) => enqueue(name, img, kind, g)); };
@@ -1254,6 +1267,7 @@ void main() {
       group('uDeckT', `clouds/deck${dk}.webp`, 'plate', 'earth'),
       group('uGDay', 'earth/g-day.webp', 'map', 'earth'),
       group('uEDay', `earth/eu-day${md}.webp`, 'tile', 'earth'),
+      inset ? group('uCyDay', 'earth/cy-day.webp', 'tile', 'earth') : null,
       group('uCloud', 'earth/g-cloud.webp', 'map', 'earth'),
       group('uGNight', 'earth/g-night.webp', 'map', 'night'),
       group('uENight', `earth/eu-night${m}.webp`, 'tile', 'night'),

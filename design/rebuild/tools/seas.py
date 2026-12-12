@@ -9,8 +9,6 @@
 #   python3 -I design/rebuild/tools/seas.py public/v2/earth <world-atlas dir>
 import sys, os, json, cv2, numpy as np
 
-EARTH, ATLAS = sys.argv[1], sys.argv[2]
-
 # name: (lon0, lon1, lat top, lat bottom, supersampling, sigma of the ocean field in px, WebP quality)
 MAPS = {
     'g-day':    (-180., 180., 90., -90., 4, 1.8, 88),
@@ -19,8 +17,8 @@ MAPS = {
 }
 
 
-def land_rings():
-    topo = json.load(open(os.path.join(ATLAS, 'land-10m.json')))
+def land_rings(atlas):
+    topo = json.load(open(os.path.join(atlas, 'land-10m.json')))
     (sx, sy), (tx, ty) = topo['transform']['scale'], topo['transform']['translate']
     arcs = []
     for a in topo['arcs']:
@@ -75,12 +73,8 @@ def land_mask(polys, w, h, lon0, lon1, lat0, lat1, k):
     return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255.
 
 
-polys = land_rings()
-for name, (lon0, lon1, lat0, lat1, k, sigma, q) in MAPS.items():
-    path = os.path.join(EARTH, f'{name}.webp')
-    im = cv2.imread(path, cv2.IMREAD_COLOR)
-    h, w = im.shape[:2]
-    a = land_mask(polys, w, h, lon0, lon1, lat0, lat1, k)
+def desea(im, a, sigma):
+    """The sea of a BGR map made water again, given its land cover a (0..1) and the field's reach sigma in px."""
     # Only what the picture itself shows as water is touched: Natural Earth says ocean AND the pixel is dark and blue.
     # Ice shelves and sea ice (white, which Natural Earth counts as sea) and any coast drawn a pixel apart in the two
     # sources keep the picture's own colour. The field is built from pixels that are surely sea, so it can never pull
@@ -107,6 +101,18 @@ for name, (lon0, lon1, lat0, lat1, k, sigma, q) in MAPS.items():
     wgt = ((1. - a) * water)[..., None]
     out = f * (1. - wgt) + sea * wgt
     out = np.clip(out + .5, 0, 255).astype(np.uint8)
-    before = os.path.getsize(path)
-    cv2.imwrite(path, out, [cv2.IMWRITE_WEBP_QUALITY, q])
-    print(f'{name}: {w}x{h}, land {a.mean():.3f}, {before // 1024} KB -> {os.path.getsize(path) // 1024} KB')
+    return out
+
+
+if __name__ == '__main__':
+    EARTH, ATLAS = sys.argv[1], sys.argv[2]
+    polys = land_rings(ATLAS)
+    for name, (lon0, lon1, lat0, lat1, k, sigma, q) in MAPS.items():
+        path = os.path.join(EARTH, f'{name}.webp')
+        im = cv2.imread(path, cv2.IMREAD_COLOR)
+        h, w = im.shape[:2]
+        a = land_mask(polys, w, h, lon0, lon1, lat0, lat1, k)
+        out = desea(im, a, sigma)
+        before = os.path.getsize(path)
+        cv2.imwrite(path, out, [cv2.IMWRITE_WEBP_QUALITY, q])
+        print(f'{name}: {w}x{h}, land {a.mean():.3f}, {before // 1024} KB -> {os.path.getsize(path) // 1024} KB')
