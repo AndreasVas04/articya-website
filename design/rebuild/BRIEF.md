@@ -215,10 +215,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 
 - **Cyprus is still soft.** The owner's iPhone screenshot (12 Dec) shows the island blurred. Its inset is built from
   the 21600 world map (1.5 × 1.8 km a pixel at the island; framed whole on a phone that is ~5 canvas pixels a
-  texel). NASA's 500 m tile of the same picture, `world.topo.bathy.200407.3x21600x21600.C1.jpg` (record 73776),
-  makes it about four times sharper: put it in `<sources>` and run `tools/cyprus.py`; nothing else changes. Once the
-  host was allowed, the download from the cloud was cut off at the network four times (connection reset in the TLS
-  handshake); the Mac was offline.
+  texel). NASA's 500 m tile of the same picture makes it about four times sharper at the same size on the card: put
+  it in `<sources>` and run `tools/cyprus.py`; nothing else changes. NASA now serves it from
+  `https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x21600.C1.jpg`
+  (July is record 73751 on Visible Earth; the address tried before, on eoimages under 73776, is August's record,
+  and every try there was cut off at the network; the Mac was offline).
 - At the very bottom of the page the bar stays away (the canvas is still under it); it returns once more sections
   follow the film.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
