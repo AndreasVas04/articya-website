@@ -103,9 +103,13 @@ come at 3.4 s and the view is still by 3.9 s. The night (0–4.0 s, eased in and
   film neither hurries nor skips. From 0.30 s before the end its top speed is the time left over 0.30 s, so the
   climb glides into the words, its speed falling by e every 0.30 s (it used to run in at full speed and stop within
   a twentieth of a second). A scroll the other way while it plays turns it round where it is. At the words the
-  page scrolls on as usual; a fresh scroll up from the very top (a turn of the wheel that started there, not momentum
-  arriving from below; a finger pulled down there; Home, Page Up, the up arrow) plays it back at 1.6 times the
-  speed, 2.1 s. The catching listeners are armed only while they can matter (held, or at the top), so the page's own
+  page scrolls on as usual; a scroll up at its very top plays it back at 1.6 times the speed, 2.1 s: a turn of the
+  wheel that starts there at once; one that carried the page up from the footer only if it pushes on for 0.3 of a
+  window more (a fling, which on any page would carry on to the top; a gentle scroll stops at the words), a second
+  turn inside its momentum adding to it; a finger pulled down there; Home, Page Up, the up arrow. A turn the other
+  way, even inside the momentum of the last, turns the take-off round. (The owner found that from the footer it took
+  him several tries: the momentum of a scroll from below did not count at all, and a second turn inside it was taken
+  for more of the same.) The catching listeners are armed only while they can matter (held, or at the top), so the page's own
   scrolling never waits on them; pinched in, a scroll pans. No pull to refresh: a pull at the top plays the take-off
   back. It was asked for in these words: "with one good scroll from We are ArtiCYa to What we do, not too fast, and
   not more than one scroll"; before, the land rose over the title and fell away again, "not wow and not smooth".
@@ -212,6 +216,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   the 62 a step the held frames showed at the words was the held night jumping to its end, not the film.
 - The playhead in wall time: words at 3.37 s (a finger) and 3.3 s (a wheel), 99% of the way at 3.85 s; back to the
   hero 2.1 s. Headless Chromium plays it slower (6.2 s on 1440×900): it draws in software.
+- Trackpad-like turns replayed at 60 Hz (a push, then momentum falling by 6–10% an event; 800×500, so the events
+  arrive on time, widest gap 66–168 ms): from the footer a gentle 120 px stops at the words and a fresh 34 px there
+  plays it back; one flick of 633 px plays it back; a small flick stops at the words and a second inside its momentum
+  plays it back; a flick down at the hero and one up inside its momentum turn it round. Before the change the flick,
+  the second flick and the turn round did nothing.
 - Real wheel, keys and touch (CDP) on 1440×900 and 393×852: one scroll plays it to the words with the page at the
   top; the night and the gold finish on their own; a scroll at the words reaches the footer (85 px) and back; a
   fresh scroll up from the top plays it back; down and straight back up turns it round; Page Down and Home; no
