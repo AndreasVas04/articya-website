@@ -73,6 +73,7 @@ html.is-nav-away .nav { transform: translateY(-110%); visibility: hidden; transi
 html.is-orbit-dark .nav { background: transparent; color: var(--cloud); }
 html.is-orbit-dark .nav ul a::after { background: var(--cloud); }
 html.is-orbit-dark .nav :focus-visible { outline-color: var(--cloud); }
+html.is-nav-ground .nav { background: var(--space); }
 /* The organisation's own logo, the file as it is, at the size the live site shows it. */
 .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .nav__logo { display: block; }
@@ -301,7 +302,7 @@ html.is-orbit-dark .nav :focus-visible { outline-color: var(--cloud); }
 
 /* With WebGL the two become the act: one pinned stage, one canvas, the words over it. The film is its score's
    length (film.js, T.end) plus one screen. */
-.film.is-act { height: 480svh; }
+.film.is-act { height: 405svh; }
 .film.is-act .film__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
   display: block;
@@ -318,7 +319,8 @@ html.is-orbit-dark .nav :focus-visible { outline-color: var(--cloud); }
 .film.is-act .hero { position: absolute; inset: 0; min-height: 0; padding-bottom: 0; background: none; }
 .film.is-act .orbit { position: absolute; inset: 0; z-index: 3; min-height: 0; background: none; pointer-events: none; }
 .film.is-act.is-earth .film__stage { background: var(--space); }
-.film.is-act.is-earth .hero__sky { visibility: hidden; }
+.film.is-act.is-earth .hero__sky,
+.film.is-act.is-earth .hero__title { visibility: hidden; }
 
 /* The words keep their own clock: they arrive once the view has settled, and leave the same way if it goes back. */
 .film.is-act .orbit__title .ln > span { transform: translateY(112%); transition: transform .35s ease-in; }
