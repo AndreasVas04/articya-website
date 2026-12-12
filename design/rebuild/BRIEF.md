@@ -241,6 +241,15 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - WebGL 1 draws the film, the flight included. Without WebGL and under reduced motion the stills stand.
 - Seen in headless Chromium only: an opaque fixed bar over the canvas leaves a black band the bar's height along the
   canvas's lower edge. The bar is never opaque over the canvas, so the state does not occur.
+- **On the owner's iPad Air (5th generation, M1, iPadOS 27.2.1), 12 Dec,** `?debug=film` after one flick: 185 moving
+  frames, p50 17 ms, p95 89, 52 over 34 ms. Each of the flight's pictures (1600×900) took 25–48 ms to send, three
+  times a frame's budget, so the film skipped frames where the cloud appears ("minimal, at the point where the clouds
+  appear"); the governor counted those frames as drawing and took a fifth of the canvas away (1834×1186 where
+  2295×1484 was due), the canvas changing size during the landing (long frames of 74, 192 and 453 ms at S 3.01). The
+  governor now leaves those frames out and changes the canvas only when the film is still. Whether the sending itself
+  can be made cheap is for the device to say: `?up=premul` and `?up=pixels` against the default, each with
+  `?debug=film`, which shows how long the film's pictures took to send and to decode and each act's frames. The owner
+  asks for it to run as smoothly as it can on every device, "without the quality dropping".
 - **Not measured:** frame pacing, memory, WebKit's compositor. The owner felt the film lag on the iPhone 14 Pro
   (12 Dec); what was changed for it is above, and whether it worked is the iPhone's to say: `?debug=film` on the
   phone, flicked through, then a screenshot. The canvas is held to 2x, 5.2 MP on a fine pointer and 3.4 MP on
