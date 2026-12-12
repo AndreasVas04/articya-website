@@ -1298,9 +1298,12 @@ onmessage = (e) => {
 
   // ── the one scroll's listeners ───────────────────────────────────
   // While the film holds the page (at the hero and all through the take-off) a scroll of any kind is caught and only
-  // sets the goal. At the words the page scrolls as usual, and only a fresh scroll up from its very top is caught: a
-  // turn of the wheel that started there (not momentum arriving from further down), a finger pulled down there, a key.
-  // The catching listeners are armed only while they can matter, so the page's own scrolling never waits on them.
+  // sets the goal; one turned the other way, even inside the momentum of the last, turns it round. At the words the
+  // page scrolls as usual, and at its very top a scroll up is caught: a turn of the wheel that starts there plays the
+  // take-off back at once; one that carried the page up from further down only if it pushes on for 0.3 of a window
+  // more (a fling, which on any page would carry on to the top; a gentle scroll stops at the words), and a second turn
+  // inside its momentum adds to it. A finger pulled down there, or a key, plays it back too. The catching listeners
+  // are armed only while they can matter, so the page's own scrolling never waits on them.
   const zoomed = () => window.visualViewport && window.visualViewport.scale > 1.01;   // pinched in: a scroll pans
   let wheelSum = 0, wheelAt = 0, wheelTop = false, touchY = null, touchTop = false, armed = false;
   function onWheel(ev) {
@@ -1309,14 +1312,15 @@ onmessage = (e) => {
     if (now - wheelAt > 180) { wheelSum = 0; wheelTop = window.scrollY <= 0; }   // a new turn of the wheel
     wheelAt = now;
     const dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaMode === 2 ? ev.deltaY * Hh : ev.deltaY;
+    if (dy * wheelSum < 0) wheelSum = 0;                   // turned the other way: that is the intent now
     if (held()) {
       if (ev.cancelable) ev.preventDefault();
       wheelSum += dy;
       if (wheelSum > 6) go(1); else if (wheelSum < -6) go(0);
-    } else if (wheelTop && window.scrollY <= 0 && dy < 0) {
+    } else if (window.scrollY <= 0 && dy < 0) {
       if (ev.cancelable) ev.preventDefault();
       wheelSum += dy;
-      if (wheelSum < -24) go(0);
+      if (wheelSum < (wheelTop ? -24 : -.3 * Hh)) go(0);
     }
   }
   function onTouchStart(ev) {
@@ -1349,7 +1353,7 @@ onmessage = (e) => {
     if (want === armed) return;
     armed = want;
     // a gesture already under way when the listeners arm (momentum arriving at the top) is not one of theirs
-    touchY = null; touchTop = false; wheelTop = false; wheelAt = performance.now();
+    touchY = null; touchTop = false; wheelTop = false; wheelAt = performance.now(); wheelSum = 0;
     const f = want ? 'addEventListener' : 'removeEventListener';
     window[f]('wheel', onWheel, { passive: false });
     window[f]('touchstart', onTouchStart, { passive: true });
