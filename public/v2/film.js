@@ -3,13 +3,13 @@
  *
  *  1. The hero. One photograph (IMG_4585) cut into five planes whose pixels are the photograph's own. Planes only
  *     rise relative to the plane behind them; at rest the composite is the photograph.
- *  2. The cloud. Banks of cloud rise between the planes: behind the village, over it, and over everything. The cloud
- *     is photographic atmosphere on its own layers (Nano Banana 3, transparent; design/rebuild/tools/clouds.py).
- *     Nothing in the photograph is generated or changed. Once it covers the window it breaks apart by its own
- *     density, thinnest first, as the view flies out through it: never a fade.
- *  3. The ascent. From just above sunset cumulus off Cyprus the view rises, turns north-west and settles high over the
- *     eastern Mediterranean, Europe out to the horizon at sunset. The words are there from the moment it settles;
- *     nothing more has to be scrolled to see them.
+ *  2. The lift-off and the flight. Once the title is under the mountains the land falls away under the view, as one
+ *     piece, and behind it plays a film made for the page (design/rebuild/flight): from a sea of cloud under the
+ *     hero's own sky, over the cloud as it clears, to Cyprus. Nothing in the photograph is generated or changed; the
+ *     film's last frame is our own render of the Earth, which takes over from it with nothing moving (the seam).
+ *  3. The ascent. From the seam over Cyprus the view climbs, turns north-west and settles high over the eastern
+ *     Mediterranean, Europe out to the horizon at sunset. The words are there from the moment it settles; nothing
+ *     more has to be scrolled to see them.
  *  4. The night. The sun goes down across Europe and the lights come on. Cyprus turns gold, routes leave it low over
  *     the ground, and from each landing the gold spreads through Europe's own lights until all of it is lit.
  *
@@ -17,7 +17,8 @@
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
  * organisation can vouch for.
  *
- * ?film=2.6 holds the film that many screens in, pinned to the window; &t=12 holds its clock.
+ * ?film=2.6 holds the film that many screens in, pinned to the window; &t=12 holds its clock; __film.seek(s) moves a
+ * held film without a reload.
  */
 (() => {
   'use strict';
