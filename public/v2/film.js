@@ -921,6 +921,7 @@ onmessage = (e) => {
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, FL.bm.get(i));
     FL.at[k] = i;
     FL.sent = (FL.sent || 0) + 1;
+    filmSent = 'frame ' + i;
     if (diag && performance.now() - t > 4) diag.job('frame ' + i, performance.now() - t);
     return k;
   }
@@ -1221,7 +1222,7 @@ onmessage = (e) => {
   })() : null;
 
   // ── the loop ──────────────────────────────────────────────────────
-  let raf = 0, visible = true, last = 0, tail = 3, lastJob = '';
+  let raf = 0, visible = true, last = 0, tail = 3, lastJob = '', filmSent = '', lastFilm = '', fewer = false;
   const pace = [];
   function tick(now) {
     raf = 0;
@@ -1230,19 +1231,24 @@ onmessage = (e) => {
     const job = pump(now);
     const moved = was !== S || S !== St;
     // the governor: under ~42 frames a second while the film moves, fewer pixels. A frame that sent a picture to the
-    // card says nothing about the drawing, so it is not counted.
-    if (moved && heroReady && last && !job && !lastJob) {
+    // card, a map's strip or one of the flight's frames, says nothing about the drawing, so it is not counted (the
+    // flight's were, and on a tablet whose browser is slow to send a picture they took a fifth of the pixels away).
+    // A new size of canvas waits for the film to be still: changing it costs the device a long frame.
+    if (moved && heroReady && last && !job && !lastJob && !lastFilm) {
       pace.push(now - last);
       if (pace.length === 24) {
         const mid = pace.slice().sort((a, b) => a - b)[12];
         pace.length = 0;
-        if (mid > 24 && thrift > .55) { thrift *= .8; layout(); }
+        if (mid > 24 && thrift > .55) { thrift *= .8; fewer = true; }
       }
     } else if (!moved) pace.length = 0;
-    if (diag && last) diag.frame(now - last, moved, lastJob);
+    if (fewer && !moved) { fewer = false; layout(); }
+    if (diag && last) diag.frame(now - last, moved, lastJob || lastFilm);
     lastJob = job;
     last = now;
+    filmSent = '';
     if (heroReady) draw(now);
+    lastFilm = filmSent;
     if (frozen != null && (queue.length || !earthReady || !nightReady || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
     if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
