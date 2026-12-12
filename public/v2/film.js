@@ -71,15 +71,15 @@
 
   // ── the score, in screens of scroll from the top of the film (the stylesheet makes the film end + 1 screens tall) ──
   const T = {
-    hero: 1.25,                                               // the hero's own act: the planes part, the view drops to the path
-    banks: [[.70, 1.32], [.92, 1.40], [1.02, 1.40]],          // the cloud: the far valley, over the village, over everything
-    open: [1.40, 1.68],                                       // the nearest bank breaks apart, thinnest first, as the view flies through it
-    ascent: [1.40, 1.98],                                     // up out of the cloud, and round to Europe
-    words: 1.93,                                              // the words come in as the view settles
-    night: [1.92, 2.92],                                      // the sun goes down across Europe
-    gold: [2.00, 2.88],                                       // Cyprus, then the routes (q -0.1 .. 1)
-    foot: [2.90, 3.05],                                       // the lower edge gives way to space as the film lets go
-    end: 3.05,
+    hero: .62,                                                // the hero's own act: the planes part and the land climbs over the title
+    banks: [[.42, .80], [.50, .86], [.56, .90]],              // the cloud: the far valley, over the village, over everything
+    open: [.90, 1.12],                                        // the nearest bank breaks apart, thinnest first, as the view flies through it
+    ascent: [.90, 1.95],                                      // up out of the cloud, and round to Europe: the film's peak, and its longest act
+    words: 1.90,                                              // the words come in as the view settles
+    night: [1.89, 2.67],                                      // the sun goes down across Europe
+    gold: [1.97, 2.63],                                       // Cyprus, then the routes (q -0.1 .. 1)
+    foot: [2.65, 2.80],                                       // the lower edge gives way to space as the film lets go
+    end: 2.80,
   };
   // The playhead's top speed through each act, in screens a second. A flick can hurry the film but not skip what
   // matters: the ascent eases off only where the whole of Cyprus is in the frame (about half a second), and plays at
@@ -93,6 +93,9 @@
     if (s < T.gold[1]) return .9;
     return 3;
   };
+  // The land's common climb answers the first touch: it is quickest as the scroll starts and eases as it reaches the
+  // title, so the title goes under the mountains over a third of the act and not in a blink.
+  const climb = (p) => 1 - Math.pow(1 - clamp(p, 0, 1), 1.7);
 
   // ── the hero's photograph ─────────────────────────────────────────
   const META = {
@@ -253,7 +256,7 @@
   const heroE = (s) => span(s, T.hero, T.hero + .5);
   function lift(k, s) {
     const p = heroP(s), e = heroE(s);
-    return Hh * (cfg.rise[k] * (.5 * p + .5 * ss(p) + .10 * e) + cfg.tilt * ss((p - .42) / .58));
+    return Hh * (cfg.rise[k] * (.5 * p + .5 * ss(p) + .10 * e) + cfg.tilt * climb(p));
   }
   const landEnter = () => (1 - easeOut(enter)) * .18 * Hh;
   function rect(k, s) {
@@ -892,7 +895,7 @@ void main() {
   }
 
   // The cloud takes on the sunset it is about to open onto, from a little before it covers the window.
-  const warmth = (s) => { const w = ss(span(s, 1.28, 1.56)); return [1, 1 - .07 * w, 1 - .17 * w]; };
+  const warmth = (s) => { const w = ss(span(s, T.open[0] - .10, T.open[0] + .13)); return [1, 1 - .07 * w, 1 - .17 * w]; };
   // open: how far the nearest bank has broken apart (0 whole .. 1 gone); it is flown through as it breaks.
   function drawBank(i, s, time, open) {
     const B = BANKS[i], P = PLATES[B.plate];
@@ -933,9 +936,10 @@ void main() {
   }
 
   // what is flown through between the bank and the deck: a veil of mist that grows as the view climbs through it
+  const wispsAt = (s) => .80 * ss(span(s, T.open[0] - .08, T.open[0] + .02)) * (1 - ss(span(s, T.open[0] + .09, T.open[0] + .31)));
   function drawWisps(s, alpha) {
     if (!tex.wisps || alpha <= .002) return;
-    const z = 1 + 1.2 * span(s, 1.30, 1.80);
+    const z = 1 + 1.2 * span(s, T.open[0] - .08, T.open[0] + .31);
     const ph = Math.max(Hh, W / PLATES.wisps.aspect) * z, pw = ph * PLATES.wisps.aspect;
     const pr = prog.bank;
     useRect(pr);
@@ -1034,7 +1038,7 @@ void main() {
       }
     }
     drawBank(FRONT, s, clock, earthOn ? opened : 0);
-    drawWisps(s, .80 * ss(span(s, 1.30, 1.42)) * (1 - ss(span(s, 1.52, 1.80))));
+    drawWisps(s, wispsAt(s));
   }
 
   // ── the loop ──────────────────────────────────────────────────────
