@@ -427,7 +427,7 @@ uniform vec3 uCam, uR, uU, uF, uSun;
 uniform vec3 uLens;     // focal length, shift x, shift y: all in half-heights
 uniform vec4 uReg;      // the Europe tile: lon0, lon1, lat0, lat1 (radians)
 uniform vec4 uAir;      // clock (s), how far the weather has turned (rad), the routes' progress q, how present the weather is
-uniform vec4 uTone;     // exposure, how far the foot has gone to space, how far the edges fall away, unused
+uniform vec4 uTone;     // exposure, how far the foot has gone to space, how far the edges fall away, the lights (0 until their maps are in)
 uniform vec3 uDeckC, uDeckR, uDeckU;   // the cloud the ascent starts on: its centre and its axes on the ground
 uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), whether it is there, how far it has broken up (0..1)
 uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive, uDeckT;
@@ -536,8 +536,8 @@ void main() {
     float live = .90 + .20 * texture(uNoise, gu * 310. + uAir.x * .013).r;   // towns are not steady: a slow shimmer
     vec3 cool = vec3(.82, .88, 1.) * (lamp * .56 + lamp * lamp * .30) + vec3(.70, .80, 1.) * glow * .20;
     vec3 warm = vec3(1., .68, .30) * (lamp * 3.3 + lamp * lamp * 2.4) + vec3(1., .52, .18) * glow * 1.9;
-    g += mix(cool, warm, gold) * night * live * (1. - .45 * clA);
-    g += vec3(1., .66, .30) * lamp * 4.5 * wave * night + vec3(1., .60, .22) * .025 * wave * night;   // the wave: the lights flare as it passes
+    g += mix(cool, warm, gold) * night * live * (1. - .45 * clA) * uTone.w;
+    g += (vec3(1., .66, .30) * lamp * 4.5 * wave * night + vec3(1., .60, .22) * .025 * wave * night) * uTone.w;   // the wave: the lights flare as it passes
 
     vec3 cloudC = sunThrough(mu + .035) * sunC2 * 2.35 * (.70 + .30 * cl) + vec3(.20, .30, .56) * (.035 + .16 * smoothstep(-.20, .02, mu) * (1. - sunC2));
     g = mix(g, cloudC, clA * (.17 + .83 * sunC2));
@@ -725,7 +725,13 @@ void main() {
     const alpha = kind === 'plane' || kind === 'plate';
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, alpha);   // ignored for a bitmap, which was decoded premultiplied
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-    const pot = (img.width & (img.width - 1)) === 0 && (img.height & (img.height - 1)) === 0;
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    setParams(kind, img.width, img.height);
+    if (img.close) img.close();
+    return t;
+  }
+  function setParams(kind, w, h) {
+    const pot = (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
     const mips = kind !== 'exact' && (isGL2 || pot);
     const wrapS = (kind === 'map' || kind === 'noise') && (isGL2 || pot) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     const wrapT = kind === 'noise' && (isGL2 || pot) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
@@ -738,34 +744,67 @@ void main() {
       const ext = gl.getExtension('EXT_texture_filter_anisotropic');
       if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     }
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    if (img.close) img.close();
-    return t;
   }
 
   // ── what is loaded, and when it is sent to the card ───────────────
-  // Pictures are decoded away from the page's own thread where the browser can (createImageBitmap), so sending one to
-  // the card is a copy, not a decode. The hero goes up at once. The cloud and the Earth follow one picture a frame:
-  // the cloud's as soon as they arrive (they are small), the Earth's in frames where the film is at rest, unless the
-  // film is already on its way into the hero, when they go in whatever frames there are, so they never bunch up at
-  // the cloud.
+  // Pictures are decoded away from the page's own thread where the browser can (createImageBitmap), and cut there into
+  // strips of about 2 MB; one strip goes to the card a frame, whatever the film is doing. A whole map in one frame was
+  // a visible stall on a phone (32 MB for Europe by day, 16 for the deck). The hero's own pictures go up at once,
+  // before it arrives. Then the cloud's; then what the view needs as it leaves the cloud (the deck, the day maps,
+  // Cyprus, the weather); then the night's (the lights and the gold), which come in softly over half a second when
+  // they are on the card, so a phone that is slow to fetch them never makes the cloud wait.
   const queue = [];
-  let heroReady = false, cloudReady = false, earthReady = false;
-  const need = { cloud: 0, earth: .30 };
+  let heroReady = false, cloudReady = false, earthReady = false, nightReady = false, nightAt = 0, seq = 0;
+  const left = { cloud: 0, earth: 0, night: 0 }, building = {};
+  const PRI = { cloud: 0, earth: 1, night: 2 };
   function pump(now) {
     if (!queue.length) return '';
-    const job = queue[0];
-    const still = now - lastMove > 200 && Math.abs(St - S) < 1e-3;
-    if (Math.max(S, St) <= need[job.group] && (!still || enter < 1)) return '';
-    queue.shift();
+    const job = queue.shift();
     const t = performance.now();
-    tex[job.name] = upload(job.img, job.kind);
-    if (diag) diag.job(job.name, performance.now() - t);
-    if (!queue.some((j) => j.group === job.group)) {
+    let done = true;
+    if (job.img) tex[job.name] = upload(job.img, job.kind);
+    else {
+      gl.activeTexture(gl.TEXTURE0);
+      if (job.y === 0) {
+        building[job.name] = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, building[job.name]);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, job.w, job.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      } else gl.bindTexture(gl.TEXTURE_2D, building[job.name]);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, gl.RGBA, gl.UNSIGNED_BYTE, job.b);
+      job.b.close();
+      done = job.y + job.b.height >= job.h || job.last;
+      if (done) { setParams(job.kind, job.w, job.h); tex[job.name] = building[job.name]; delete building[job.name]; }
+    }
+    if (diag) diag.job(job.name + (job.img ? '' : '·' + job.y), performance.now() - t);
+    if (done && --left[job.group] === 0) {
       if (job.group === 'cloud') cloudReady = true;
       if (job.group === 'earth') { tex.uNoise = tex.noise; earthReady = true; }
+      if (job.group === 'night') { nightReady = true; nightAt = now; }
     }
     return job.name;
+  }
+  // a picture's jobs, in strips where it is a bitmap, put in the queue by group and arrival
+  function enqueue(name, img, kind, group) {
+    const jobs = [];
+    if (!img.close) jobs.push({ name, img, kind, group });
+    else {
+      const rows = Math.max(16, Math.floor((2 << 20) / (img.width * 4)));
+      const n = Math.ceil(img.height / rows);
+      const alpha = kind === 'plate';
+      const opts = { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' };
+      return Promise.all(Array.from({ length: n }, (_, i) => createImageBitmap(img, 0, i * rows, img.width, Math.min(rows, img.height - i * rows), opts)))
+        .then((bs) => {
+          bs.forEach((b, i) => jobs.push({ name, kind, group, b, y: i * rows, w: img.width, h: img.height, last: i === n - 1 }));
+          img.close();
+          add(jobs);
+        }, () => add([{ name, img, kind, group }]));   // no strips to be had: the whole picture, in one frame
+    }
+    add(jobs);
+    return Promise.resolve();
+  }
+  function add(jobs) {
+    for (const j of jobs) { j.pri = PRI[j.group]; j.seq = seq++; queue.push(j); }
+    queue.sort((a, b) => a.pri - b.pri || a.seq - b.seq);
   }
 
   const image = (src, low) => new Promise((res, rej) => {
@@ -1035,7 +1074,8 @@ void main() {
     gl.uniform3fv(pr.u.uSun, sun);
     gl.uniform4f(pr.u.uReg, REGION[0] * DEG, REGION[1] * DEG, REGION[2] * DEG, REGION[3] * DEG);
     gl.uniform4f(pr.u.uAir, clock, (-.42 + clock * .0011) % (2 * Math.PI), q, 1);
-    gl.uniform4f(pr.u.uTone, 1.15, ss(span(s, T.foot[0], T.foot[1])), ss(span(u, .7, 1)), 0);
+    const lights = !nightReady ? 0 : frozen != null ? 1 : ss((performance.now() - nightAt) / 500);
+    gl.uniform4f(pr.u.uTone, 1.15, ss(span(s, T.foot[0], T.foot[1])), ss(span(u, .7, 1)), lights);
     gl.uniform3fv(pr.u.uDeckC, deckC);
     gl.uniform3fv(pr.u.uDeckR, deckR);
     gl.uniform3fv(pr.u.uDeckU, deckU);
@@ -1169,7 +1209,7 @@ void main() {
     lastJob = job;
     last = now;
     if (heroReady) draw(now);
-    if (frozen != null && (queue.length || !earthReady)) tail = 3;   // a held frame runs on a few frames past its last upload
+    if (frozen != null && (queue.length || !earthReady || !nightReady)) tail = 3;   // a held frame runs on a few frames past its last upload
     if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -1202,24 +1242,23 @@ void main() {
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving mid-page: no entrance to sit through
-    window.__film = { state: () => ({ S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, cloudReady, earthReady, settled }) };
+    window.__film = { state: () => ({ S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, cloudReady, earthReady, nightReady, settled }) };
     if (diag) diag.info(`day ${md ? 'half' : 'full'} · night ${big ? 'full' : 'half'} · cloud ${pm ? 'half' : 'full'} · deck ${dk ? 'half' : 'full'} · ${bitmaps ? 'bitmaps' : 'images'}`);
     wake();
     // then the cloud, then the Earth: fetched now, sent to the card as the page allows
-    const group = (name, src, kind, g) => load(src, kind === 'plate', true).then((img) => queue.push({ name, img, kind, group: g }));
+    const group = (name, src, kind, g) => { left[g]++; return load(src, kind === 'plate', true).then((img) => enqueue(name, img, kind, g)); };
     return Promise.all([
       group('bank', `clouds/bank${pm}.webp`, 'plate', 'cloud'),
       group('sea', `clouds/sea${pm}.webp`, 'plate', 'cloud'),
       group('wisps', `clouds/wisps${pm}.webp`, 'plate', 'cloud'),
-    ]).then(() => Promise.all([
+      group('uDeckT', `clouds/deck${dk}.webp`, 'plate', 'earth'),
       group('uGDay', 'earth/g-day.webp', 'map', 'earth'),
       group('uEDay', `earth/eu-day${md}.webp`, 'tile', 'earth'),
-      group('uGNight', 'earth/g-night.webp', 'map', 'earth'),
-      group('uENight', `earth/eu-night${m}.webp`, 'tile', 'earth'),
       group('uCloud', 'earth/g-cloud.webp', 'map', 'earth'),
-      group('uArrive', 'earth/arrive.webp', 'exact', 'earth'),
-      group('uDeckT', `clouds/deck${dk}.webp`, 'plate', 'earth'),
-    ])).then(wake);
+      group('uGNight', 'earth/g-night.webp', 'map', 'night'),
+      group('uENight', `earth/eu-night${m}.webp`, 'tile', 'night'),
+      group('uArrive', 'earth/arrive.webp', 'exact', 'night'),
+    ]).then(wake);
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
 
   window.addEventListener('scroll', () => { readScroll(); wake(); }, { passive: true });
@@ -1232,6 +1271,6 @@ void main() {
   mqDesk.addEventListener('change', () => { layout(); readScroll(); wake(); });
   new IntersectionObserver((en) => { visible = en[0].isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', wake);
-  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); heroReady = cloudReady = earthReady = false; tex = {}; queue.length = 0; });
+  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); heroReady = cloudReady = earthReady = nightReady = false; tex = {}; queue.length = 0; });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
 })();
