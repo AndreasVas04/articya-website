@@ -137,16 +137,18 @@ come at 3.4 s and the view is still by 3.9 s. The night (0–4.0 s, eased in and
   into its last frame. The frames are spaced along the scroll by how much each changes (`tools/flight.py`: half its
   motion, the median optical flow, half the change in its broad look, the frames blurred, so cloud drifting past
   counts as motion and cloud clearing counts as change). Two frames are blended at a time.
-- **The frames stream.** A worker fetches six at a time and decodes them off the main thread; at most 28 are held,
-  and one picture goes to the card per change of frame, into two slots. The take-off waits 0.12 s in until 12 are
+- **The frames stream.** A worker fetches six at a time; it and a second one decode them, every other frame each,
+  into raw bytes; at most 28 are held, and one picture goes to the card per change of frame, into two slots. Raw
+  bytes because sending a bitmap made the browser convert every pixel on the page's thread: on the owner's iPad a
+  1600×900 frame took 25 ms that way (23 premultiplied), under 4 as raw bytes, against a frame's 16.7. The take-off waits 0.12 s in until 12 are
   in and the first four decoded, and at the last frame it has while the rest arrive: they come in while the hero is
   read, so on any ordinary connection this never shows. If the film cannot be had, the Earth is drawn behind the
   falling land instead.
 - **The seam.** The film's last frame is our own render of where the ray cast starts, cut to the window as the film
   is (the lens), so over its last 0.025 s the film gives way to the Earth with nothing moving: the two differ
   by 1.5/255 on 393 x 852, 1.3 on 390 x 664 and 1.4 on 1440 x 900 on average.
-- **Pictures go to the card in strips.** Each is decoded off the main thread (createImageBitmap) and cut there into
-  strips of about 2 MB; one strip goes to the card a frame, whatever the film is doing, in the order the film needs
+- **Pictures go to the card in strips.** Each map is fetched and decoded in a worker of its own and cut there into
+  strips of raw bytes of about 2 MB (as bitmaps each strip took 9–27 ms on the iPad, a copy now); one strip goes to the card a frame, whatever the film is doing, in the order the film needs
   them: the hero's at once, then the flight's frames, then the day maps, Cyprus and the weather, then the night's
   (the lights and the gold), which come in over 0.5 s once they are on the card. A whole map in one frame was a
   stall on a phone (32 MB for Europe by day). Every program is drawn once into one pixel as the hero arrives, so
@@ -246,10 +248,14 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   times a frame's budget, so the film skipped frames where the cloud appears ("minimal, at the point where the clouds
   appear"); the governor counted those frames as drawing and took a fifth of the canvas away (1834×1186 where
   2295×1484 was due), the canvas changing size during the landing (long frames of 74, 192 and 453 ms at S 3.01). The
-  governor now leaves those frames out and changes the canvas only when the film is still. Whether the sending itself
-  can be made cheap is for the device to say: `?up=premul` and `?up=pixels` against the default, each with
-  `?debug=film`, which shows how long the film's pictures took to send and to decode and each act's frames. The owner
-  asks for it to run as smoothly as it can on every device, "without the quality dropping".
+  governor now leaves those frames out and changes the canvas only when the film is still. Then the three ways of
+  sending, one flick each (`?debug=film`, the canvas now 2293×1483 at full quality): as bitmaps 25 ms a frame, the
+  land's and the cloud's frames 30 and 28 ms (p50), 20 of 210 over 34 ms; premultiplied 23 ms; as raw bytes under
+  4 ms for the frames the first worker decoded (the second, never told the way, sent bitmaps), and even so 17 ms
+  (p50) through the land and the cloud, 6 of 250 over 34 ms. The climb and the words: 17 ms (p50 and p95) in all
+  three, the landing's long frames gone. Raw bytes are now the default, from both workers, the maps' strips too. The
+  owner asks for it to run as smoothly as it can on every device, "without the quality dropping"; every way sends
+  the same pixels.
 - **Not measured:** frame pacing, memory, WebKit's compositor. The owner felt the film lag on the iPhone 14 Pro
   (12 Dec); what was changed for it is above, and whether it worked is the iPhone's to say: `?debug=film` on the
   phone, flicked through, then a screenshot. The canvas is held to 2x, 5.2 MP on a fine pointer and 3.4 MP on
