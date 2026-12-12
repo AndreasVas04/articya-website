@@ -90,16 +90,20 @@ The hero and "What we do" are one pinned frame and one WebGL canvas (`public/v2/
 between them where the page waits or shows an empty screen, and the compositor sees one surface throughout.
 The score is in screens of scroll from the top of the film (`T` in film.js): the hero's act to 0.62 (the title
 goes under the mountains from 0.30 and is gone at 0.50 on a phone, 0.60 on a desktop: one flick); the cloud from
-0.42, covering the window at 0.90; the nearest bank breaking apart 0.90–1.12 while the view flies through it; the
-ascent 0.90–1.95, the longest act; the words at 1.90; night 1.89–2.67; the routes 1.97–2.63; the release at 2.80.
-The film is 3.80 screens tall (the two acts before were 7.45).
+0.40, covering the window at 0.72; the nearest bank breaking apart 0.72–0.88 from the moment it covers the window,
+while the view flies through it; the ascent 0.72–1.72, the longest act; the words at 1.67; night 1.66–2.44; the
+routes 1.74–2.40; the release at 2.57. The film is 3.57 screens tall (the two acts before were 7.45).
 
 - **The film follows the scroll on a spring.** Scroll writes a target; the film walks toward it on a critically
   damped spring (0.14 s for a finger, 0.18 s for a wheel), so uneven scroll steps still move the scene evenly.
   The spring's top speed is the act's pace (screens a second: hero 2.4, cloud 1.6, through it 1.2, the ascent 1.15
-  easing to 0.55 where the whole of Cyprus is in the frame, the night 0.9): a flick hurries the film but does not
-  jump past the island. It is a pace and never a hold: the page always scrolls, and a film more than a screen
-  behind the scroll catches up.
+  easing to 0.85 a third of the way in, where the whole of Cyprus comes into the frame, the night 0.9): a flick
+  hurries the film without jumping it. It is a pace and never a hold: the page always scrolls, and a film more
+  than 0.45 screens behind the scroll speeds up to catch it. The island is held in view by the camera (the crane,
+  below), not by the scroll.
+- **The stage is 100lvh and the film 357lvh**, the window with the browser's bars put away: an svh stage stopped
+  short of the bottom of a phone's screen once its bar shrank, and the page's pale ground showed under it. The words
+  sit from the top of the stage, so none goes under the bar when it is out.
 
 - **The cloud is photographic atmosphere on its own layers**: four Nano Banana 3 images made with a transparent
   background (a near cumulus bank, a sea of cloud for the valley, a field of cumulus from above at sunset,
@@ -111,19 +115,26 @@ The film is 3.80 screens tall (the two acts before were 7.45).
   planes in front of it. There is no bank between the near plane and the ferns: they are one field cut in two,
   and cloud between them showed inside the bush. As the cloud comes the far planes take on the air (up to 46%),
   and the far ranges lose the pale soft edge that showed over the dark title once they rose over it.
-- **No fade.** Once the nearest bank covers the window the Earth is drawn beneath it, and the bank breaks apart by
-  its own density (the plate's alpha and light, broken by noise), thinnest cloud first, while it grows 1.65x about
-  the middle of the window: the view flies out through it onto sunset cumulus seen from above. If the Earth's maps
-  are not on the card yet the cloud holds, still moving, and opens on its own half-second clock when they are.
-  Pictures are decoded off the main thread (createImageBitmap) and sent to the card one a frame as RGBA: the
-  cloud's as they arrive, the Earth's in frames where the film is at rest or, once the film is into the hero, in
-  whatever frames there are. Every program is drawn once into one pixel as the hero arrives, so the driver builds
-  it then and not under the reader's hand.
+- **No fade.** Once the nearest bank covers the window the Earth is drawn beneath it, and the bank breaks apart at
+  once by its own density (the plate's alpha and light, broken by noise), thinnest cloud first, quickest at first
+  (eased out, power 1.8), while it grows 1.8x about the middle of the window. A nearer sheet of the same cloud, a
+  third of a plate across and with breaks of its own, grows 1.12x to 3.02x and breaks 1.7 times as fast: the view
+  flies through cloud, not past it, out onto sunset cumulus seen from above. If the Earth's maps are not on the
+  card yet the cloud holds, still moving, and opens on its own 0.45 s clock when they are.
+- **Pictures go to the card in strips.** Each is decoded off the main thread (createImageBitmap) and cut there into
+  strips of about 2 MB; one strip goes to the card a frame, whatever the film is doing, in the order the film needs
+  them: the hero's at once, then the cloud's, then the deck, the day maps, Cyprus and the weather, then the night's
+  (the lights and the gold), which come in over 0.5 s once they are on the card. A whole map in one frame was a
+  stall on a phone (32 MB for Europe by day). Every program is drawn once into one pixel as the hero arrives, so
+  the driver builds it then and not under the reader's hand.
 - **The ascent is a crane.** It starts 30 km above the deck of cumulus (the plate, laid on a shell 7.6 km over a
-  150 km patch of sea off Cyprus, lit as the sun is, its shadow on the sea), holds on that cloud, then on Cyprus,
-  and climbs and tilts around it, slowly over the cloud and slowly again as it arrives. The deck breaks up by its
-  own density as the view climbs, thinnest cloud first, and is gone by the time the whole island is in the frame
-  (it sat over the west of the island, and its square read as a shape).
+  150 km patch of sea off Cyprus, lit as the sun is, its shadow on the sea), leaves it already climbing, turns onto
+  the island by 0.21 of the act, slows where the whole island is in the frame and stays over it, looking straight
+  down, for about a quarter of the act's scroll, then climbs and tilts round to Europe and slows as it arrives. The
+  climb is a table of the scroll it spends per unit of climb: 0.5 leaving the cloud, rising to 2.15 where the island
+  fits the frame (0.45 of the climb on a desktop, 0.60 on a phone), 1.6 past it. The deck breaks up
+  by its own density by 0.24 of the act, thinnest cloud first, before the whole island is in the frame (it sat
+  over the west of the island, and its square read as a shape).
 - **The settled view is solved, not set**: the horizon a margin under the words whatever the window, Cyprus at
   86–88% of its height. Desktop looks 316° from 0.46 Earth radii up, phones 321° from 0.78. The sun stands over
   57°W→68°W during the climb (golden hour over Cyprus, sunset on the eastern Mediterranean as it settles, so the lit
@@ -132,6 +143,11 @@ The film is 3.80 screens tall (the two acts before were 7.45).
   arrive together on their own clock (1.1–1.5 s) as the view settles. Nothing more has to be scrolled to see them.
 - **The sea is water.** NASA's topo-bathy map shades the seabed; `tools/seas.py` replaces the ocean with a smooth
   field of its own colours (~25 km) under Natural Earth's coast, so no ridge or streak shows from orbit.
+- **Cyprus has a map of its own** where the ascent comes down over it: 2048 × 1024 over 30.5–36.5°E, 33.5–37.5°N
+  (`tools/cyprus.py`, the same NASA picture, its sea made water the same way), laid over the Europe tile in the
+  shader and blended in over its outer 8–10%. It needs a ninth texture unit; where a card has eight, the island
+  comes from the Europe tile. With the island carried by it, a phone takes both maps of Europe at 2048 and the deck
+  at 1024.
 - **The gold fills Europe.** Twenty routes leave Cyprus nearest first, low over the ground, a bright head and a
   short trail, nothing left behind once landed. Europe (the EU, EFTA, the UK, the western Balkans and the small
   states inside) turns gold as one region, through its own city lights only: the light spreads from each landing
@@ -148,7 +164,9 @@ The film is 3.80 screens tall (the two acts before were 7.45).
   frame was doing, how long each picture took to send), for a screenshot from the phone. `?dpr=3` overrides the
   canvas's pixel ratio.
 - **Drawing.** At most two device pixels to the css pixel, phones included. Each mist is drawn over its own band,
-  each cloud bank from its first row down, and nothing where the planes in front of it are solid.
+  each cloud bank from its first row down, and nothing where the planes in front of it are solid. Below the cloud
+  shell the weather is not worked out at all (it was, and multiplied by zero): that is where the view is closest
+  over Cyprus.
 
 ## Measured, and how far to trust it
 
@@ -164,34 +182,43 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   the bars on the ridges themselves. The new skyline was checked against the photograph at 4x along its length.
 - The title, measured by rendering its box with and without it: gone at 0.50 on 390×664 and 375×553, at 0.60 on
   1440×900 (was 1.10 and 1.25).
-- The playhead, simulated at 60 Hz against an iPhone flick (decay 0.998 a millisecond): one moderate flick from the
-  top takes the title under in 0.40 s and the film to the cloud; Cyprus is whole in the frame 0.28–0.47 s however
-  the page is thrown; the film is at most about one screen behind the scroll.
-- Each of the seven commits of 12 Dec was loaded on its own, at the hero and at the Earth: no errors.
+- The playhead, simulated at 60 Hz against an iPhone flick (decay 0.998 a millisecond), with the second round of
+  12 Dec (the cloud half a screen, the crane over the island, the milder pace): one moderate flick from the top
+  takes the title under in 0.40 s, the cloud breaks at 0.58 s and the whole island is in the frame for 0.83 s;
+  flicked again from the opened cloud 0.28 s, two flicks 0.30 s, three quick flicks 0.20 s, a hard throw 0.13 s.
+  The film is at most 0.75 screens behind the scroll. (The first round: 0.28–0.47 s, about one screen behind.)
+- Each of the seven commits of the first round of 12 Dec was loaded on its own, at the hero and at the Earth, and
+  each of the six of the second round at 0.3, 1.0 and 2.2 screens, the night's maps included: no errors.
 - An independent reviewer that had not seen the work judged the first version of the film from its frames. It found
   the cloud's opacity swap (a plain fade), cloud inside the ferns, the seabed relief, the gold as a polygon map with
   a hole in the Balkans, routes like missile tracks, the title passing under the bar on the way out, and the words
   coming in before the view had settled. Each is answered above.
 - Words of "What we do" against what is behind them (brightest pixel in each box, words taken out, five moments
-  from their arrival to the release, 1440×900, 1920×1080, 390×664, 375×553): **0 failures in 176**. Worst: small
-  labels 7.41:1 (floor 4.5), description 11.06:1, numbers 14.1:1 (floor 3.0), title 16.5:1. The probe was trusted
-  because it first failed nine boxes when the words came in before the view had settled.
+  from their arrival to the release, 1440×900, 1920×1080, 390×664, 375×553): **0 failures in 176**, again at the
+  second round's moments. Worst: small labels 7.42:1 (floor 4.5), description 11.06:1, numbers 14.29:1 (floor
+  3.0), the bar 18.42:1. The probe was trusted because it first failed nine boxes when the words came in before the
+  view had settled.
 - Real scroll through the film on 1440×900 and 390×664: states correct at every stop, no horizontal overflow, no
-  errors. With the page at rest the cloud and the Earth were on the card ~2 s after the hero.
+  errors. With the page at rest the cloud and the Earth were on the card 1.1–2.2 s after the hero, in strips.
 - WebGL 1 draws the film, the break-up of the cloud included. Without WebGL and under reduced motion the stills stand.
 - Seen in headless Chromium only: an opaque fixed bar over the canvas leaves a black band the bar's height along the
   canvas's lower edge. The bar is never opaque over the canvas, so the state does not occur.
 - **Not measured:** frame pacing, memory, WebKit's compositor. The owner felt the film lag on the iPhone 14 Pro
   (12 Dec); what was changed for it is above, and whether it worked is the iPhone's to say: `?debug=film` on the
   phone, flicked through, then a screenshot. The canvas is held to 2x, 5.2 MP on a fine pointer and 3.4 MP on
-  touch, and drawn 20% smaller if moving frames fall under ~42 a second. On a phone Europe by day goes up at 4096,
-  by night at 2048.
+  touch, and drawn 20% smaller if moving frames fall under ~42 a second. On a phone both maps of Europe go up at
+  2048 and the deck at 1024 (20 MB on the card for them and Cyprus, was 48), one strip of ~2 MB a frame. The owner
+  saw the lag go after the first round (12 Dec: "no lag now"); the second round is not yet seen on the phone.
+- The lvh stage is untestable here: headless Chromium has no bar, so svh, lvh and vh are one height.
 
 ## Open
 
-- Around Cyprus the ground is NASA's 2.4 km/px seen from a few hundred km, soft beside the photographic cloud; the
-  island reads, but a local tile of the eastern Mediterranean from NASA's 500 m set would make it crisp (the
-  21600 map on hand is barely sharper than the Europe tile).
+- **Cyprus is still soft.** The owner's iPhone screenshot (12 Dec) shows the island blurred. Its inset is built from
+  the 21600 world map (1.5 × 1.8 km a pixel at the island; framed whole on a phone that is ~5 canvas pixels a
+  texel). NASA's 500 m tile of the same picture, `world.topo.bathy.200407.3x21600x21600.C1.jpg` (record 73776),
+  makes it about four times sharper: put it in `<sources>` and run `tools/cyprus.py`; nothing else changes. Once the
+  host was allowed, the download from the cloud was cut off at the network four times (connection reset in the TLS
+  handshake); the Mac was offline.
 - At the very bottom of the page the bar stays away (the canvas is still under it); it returns once more sections
   follow the film.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
