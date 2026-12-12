@@ -15,7 +15,7 @@ os.makedirs(DST, exist_ok=True)
 PLATES = {
     'bank':  ('near-bank.png', None, (3072, 1536), 80),
     'sea':   ('valley-sea.png', None, (3072, 1536), 80),
-    'deck':  ('deck.png', 0.0, (2048,), 78),          # seen from very close: one size, whole
+    'deck':  ('deck.png', 0.0, (2048, 1024), 78),
     'wisps': ('wisps.png', 0.0, (1600, 960), 76),
 }
 
