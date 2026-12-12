@@ -72,14 +72,14 @@
   // ── the score, in screens of scroll from the top of the film (the stylesheet makes the film end + 1 screens tall) ──
   const T = {
     hero: .62,                                                // the hero's own act: the planes part and the land climbs over the title
-    banks: [[.42, .80], [.50, .86], [.56, .90]],              // the cloud: the far valley, over the village, over everything
-    open: [.90, 1.12],                                        // the nearest bank breaks apart, thinnest first, as the view flies through it
-    ascent: [.90, 1.95],                                      // up out of the cloud, and round to Europe: the film's peak, and its longest act
-    words: 1.90,                                              // the words come in as the view settles
-    night: [1.89, 2.67],                                      // the sun goes down across Europe
-    gold: [1.97, 2.63],                                       // Cyprus, then the routes (q -0.1 .. 1)
-    foot: [2.65, 2.80],                                       // the lower edge gives way to space as the film lets go
-    end: 2.80,
+    banks: [[.40, .66], [.44, .70], [.50, .72]],              // the cloud: the far valley, over the village, over everything
+    open: [.72, .88],                                         // it breaks apart the moment it covers the window, as the view flies through it
+    ascent: [.72, 1.72],                                      // up out of the cloud, and round to Europe: the film's peak, and its longest act
+    words: 1.67,                                              // the words come in as the view settles
+    night: [1.66, 2.44],                                      // the sun goes down across Europe
+    gold: [1.74, 2.40],                                       // Cyprus, then the routes (q -0.1 .. 1)
+    foot: [2.42, 2.57],                                       // the lower edge gives way to space as the film lets go
+    end: 2.57,
   };
   // The playhead's top speed through each act, in screens a second. A flick can hurry the film but not skip what
   // matters: the ascent eases off only where the whole of Cyprus is in the frame (about half a second), and plays at
@@ -811,10 +811,10 @@ void main() {
     under = rangesTop < navBottom + (under ? 30 : 8);
     flag(hero, 'is-deep', deep || S > T.hero);
 
-    // how far the nearest bank has opened: with the film, but never faster than half a second from whole to gone, so an
-    // Earth that arrives late opens the cloud on a clock instead of in a jump
-    const openT = earthReady ? ss(span(S, T.open[0], T.open[1])) : 0;
-    opened = frozen != null || openT < opened ? openT : Math.min(openT, opened + dt / .5);
+    // how far the nearest bank has opened: with the film, quickest at first so the window is never a still wall of
+    // cloud, but never faster than 0.45 s from whole to gone, so an Earth that arrives late opens it on a clock
+    const openT = earthReady ? 1 - Math.pow(1 - span(S, T.open[0], T.open[1]), 1.8) : 0;
+    opened = frozen != null || openT < opened ? openT : Math.min(openT, opened + dt / .45);
 
     flag(film, 'is-earth', S > T.open[0] + .02 && earthReady);
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0));
@@ -903,7 +903,7 @@ void main() {
   }
 
   // The cloud takes on the sunset it is about to open onto, from a little before it covers the window.
-  const warmth = (s) => { const w = ss(span(s, T.open[0] - .10, T.open[0] + .13)); return [1, 1 - .07 * w, 1 - .17 * w]; };
+  const warmth = (s) => { const w = ss(span(s, T.open[0] - .12, T.open[0] + .10)); return [1, 1 - .07 * w, 1 - .17 * w]; };
   // open: how far the nearest bank has broken apart (0 whole .. 1 gone); it is flown through as it breaks.
   function drawBank(i, s, time, open) {
     const B = BANKS[i], P = PLATES[B.plate];
@@ -916,8 +916,8 @@ void main() {
     const room = B.wide ? Math.max(0, pw - W) / 2 : pw;
     let x = (W - pw) / 2 + room * .7 * Math.sin(time * .012 + i * 1.7) + (Math.min(s, T.open[0]) - T.banks[i][0]) * W * .035 * (i % 2 ? 1 : -1);
     if (B.wide) x = clamp(x, W - pw, 0);
-    if (i === FRONT && s > T.open[0]) {                   // through it: the bank grows about the middle of the window
-      const z = 1 + .65 * ease(span(s, T.open[0], T.open[1]));
+    if (i === FRONT && s > T.open[0]) {                   // through it: the bank grows about the middle of the window, faster as it comes
+      const z = 1 + .8 * Math.pow(span(s, T.open[0], T.open[1]), 1.4);
       x = W / 2 + (x - W / 2) * z; y = Hh / 2 + (y - Hh / 2) * z; pw *= z; ph *= z;
     }
     const w = warmth(s);
@@ -943,11 +943,46 @@ void main() {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  // what is flown through between the bank and the deck: a veil of mist that grows as the view climbs through it
-  const wispsAt = (s) => .80 * ss(span(s, T.open[0] - .08, T.open[0] + .02)) * (1 - ss(span(s, T.open[0] + .09, T.open[0] + .31)));
+  // Flown through: a nearer sheet of the same cloud, mirrored and moved a third of a plate across so its shapes are
+  // its own. It grows faster and breaks up sooner than the bank behind it, so the cloud has depth as the view passes
+  // through: near cloud streams past, far cloud parts slowly. It comes in while the window is already all cloud.
+  function drawThrough(s, time, open) {
+    const P = PLATES.bank;
+    const a = ss(span(s, T.open[0] - .03, T.open[0] + .01));
+    const o = clamp(open * 1.7, 0, 1);
+    if (!tex.bank || a <= .002 || o >= 1) return;
+    let [pw, ph] = plateSize(FRONT);
+    let y = bankCrest(FRONT, T.open[0]) - P.crest * ph;
+    let x = (W - pw) / 2 - pw * .33;
+    const z = 1.12 + 1.9 * Math.pow(span(s, T.open[0], T.open[1]), 1.3), cx = W * .5, cy = Hh * .42;
+    x = cx + (x - cx) * z; y = cy + (y - cy) * z; pw *= z; ph *= z;
+    const w = warmth(s);
+    const pr = prog.bank;
+    useRect(pr);
+    if (!rows(pr, y, Hh)) return;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex.bank);
+    gl.uniform1i(pr.u.t, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tex.noise);
+    gl.uniform1i(pr.u.n, 1);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform2f(pr.u.res, W, Hh);
+    gl.uniform4f(pr.u.geo, x, y, pw, ph);
+    gl.uniform4f(pr.u.look, 1, .04, a, 0);
+    gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
+    gl.uniform3f(pr.u.warm, w[0], w[1], w[2]);
+    gl.uniform1f(pr.u.body, P.body);
+    gl.uniform1f(pr.u.open, o);
+    gl.uniform1f(pr.u.time, time + 37);                  // its own breaks, not the bank's
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  // what is flown through last: a veil of mist that grows past the view as it leaves the cloud
+  const wispsAt = (s) => .80 * ss(span(s, T.open[0] - .06, T.open[0] + .01)) * (1 - ss(span(s, T.open[0] + .05, T.open[0] + .20)));
   function drawWisps(s, alpha) {
     if (!tex.wisps || alpha <= .002) return;
-    const z = 1 + 1.2 * span(s, T.open[0] - .08, T.open[0] + .31);
+    const z = 1 + 1.6 * span(s, T.open[0] - .06, T.open[0] + .20);
     const ph = Math.max(Hh, W / PLATES.wisps.aspect) * z, pw = ph * PLATES.wisps.aspect;
     const pr = prog.bank;
     useRect(pr);
@@ -1048,6 +1083,7 @@ void main() {
       }
     }
     drawBank(FRONT, s, clock, earthOn ? opened : 0);
+    if (earthOn) drawThrough(s, clock, opened);
     drawWisps(s, wispsAt(s));
   }
 
