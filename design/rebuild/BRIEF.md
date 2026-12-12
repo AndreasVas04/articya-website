@@ -15,6 +15,9 @@ before anything moves.
 | Hero order (same day, on seeing the first proof) | The title first, at the top — it is the organisation's name — then the description. |
 | "What we do" (same day, on seeing a white section with text) | Rejected: "a white piece with plain text". Asked for the Earth, layers, an animation that shows the countries the organisation went to. |
 | Which countries | There is no exact list. "ArtiCYa goes all over Europe through European programmes, put as many as you want in Europe." So the routes carry no names and claim no list. |
+| On seeing the orbit act (12 Dec) | Four things. The logo must be the official one, as it was. The hero's cuts must be perfect (the tree carried part of a house). After the hero the transition took too long: "an all-white screen, not smooth at all". "What we do" beside the Earth "looks very plain", and scrolling again only for three numbers to appear "is pointless"; "mediocre work, continue with better thinking, more creativity". |
+| The logo's ground (12 Dec) | Shown it on a pine disc, on a white disc and bare on the sky, he chose **bare**: the file exactly as it is, with the wordmark beside it as on the live site. |
+| Tools (12 Dec) | "Use as much usage and as many agents as needed … Figma, Figma Weave." Each Weave run is still quoted and approved before it runs. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -46,7 +49,8 @@ of the cloud above the Earth and watch Europe light up while the routes leave Cy
 Display: **Archivo**, width 112–116, weight 700–740, tracking −0.035 to −0.055em, mixed case always
 ("ArtiCYa" is never upper-cased). Text: **Atkinson Hyperlegible Next** — drawn for legibility first, which is
 the organisation's own subject. One paragraph size: 17 / 19 / 20px, line-height 1.5, 44ch.
-The logo is set in one colour (ink) through a mask of its own artwork.
+The logo is the organisation's file as it is, with no ground behind it, 44px high on phones and 56px on desktop,
+and the wordmark "ArtiCYa" beside it as the live site sets it (the word steps out on phones under 480px).
 
 ## Home, scored
 
@@ -54,8 +58,9 @@ One device per beat, never the same twice running. Only the first two exist yet.
 
 | beat | feeling | device | state |
 |---|---|---|---|
-| Arrival — "We are ArtiCYa" | lift | pinned depth stage: five planes of one photograph; the land rises, takes the title, and the view drops to the people on the path; a cloud bank carries the frame into the next ground | **built** (`/v2/`) |
-| What we do | scale | the orbit act: one ray-cast canvas, a camera on the scroll. Out of the cloud over the Atlantic looking east, back until the planet is whole (title, description), dusk crosses Europe, back down over it, twenty routes leave Cyprus, three numbers | **built** (`/v2/`) |
+| Arrival — "We are ArtiCYa" | lift | pinned depth stage: five planes of one photograph; the land rises, takes the title, and the view drops to the people on the path | **built** (`/v2/`) |
+| the cloud | passage | photographic cloud rises between the planes, far to near, until it covers the window; from above a cloud off Cyprus the view climbs and turns to Europe | **built** (`/v2/`) |
+| What we do | scale | Europe from orbit at dusk, the words and numbers in the dark above the horizon from the moment the view settles; night falls across Europe, routes leave Cyprus, each country they reach turns gold through its own lights | **built** (`/v2/`) |
 | Youth Exchanges / Training Courses | choice | lateral: the page turns sideways between two rooms, each photograph a standing print | planned |
 | What you gain | appetite | typographic: four lines at title scale on a golden-hour ground | planned |
 | "Your adventure starts here." — **the peak** | a beginning | second depth stage: dusk to first light under the hand | planned |
@@ -74,57 +79,72 @@ One device per beat, never the same twice running. Only the first two exist yet.
   The sky is a plain image; the title is real text between the sky and the canvas, so the land hides it for real.
 - The walkers stay whole: the fern plane's edge is held below the lowest thing in each column that is not fern.
 
-## How the orbit is made
+## How the film is made
 
-- **Nothing on the planet is drawn.** Day: NASA Blue Marble Next Generation, July, with topography and
-  bathymetry. Night: NASA Black Marble 2016, greyscale, 3 km. Weather: NASA Blue Marble cloud cover. All public
-  domain. `tools/earth.py` cuts them into a whole-Earth rung at 2048 and a Europe tile (30°W–60°E, 20–75°N) at
-  4096×2048 (2048×1024 on a phone); the sources stay in `photo-src/incoming/blue-marble/`, git-excluded.
-- **One canvas, three programs.** A full-frame ray cast for the planet: ground, a cloud shell 0.6% above it (so
-  the weather slides over the land as the view moves and throws shadows toward the night), air on the limb, the
-  terminator, city lights. Ribbons for the routes, each with a faint track on the ground under it so its height
-  reads. Discs lying on the sphere for the marks. The grade is in the shader, so it follows the light.
-- **The sun moves with the scroll**: from 72°W to 118°W at 20°N, which is late afternoon over Portugal at the
-  start and night over all of Europe at the end. The cities come on because the terminator passes them.
-- **Words are text and keep their own clock.** Title, description and numbers arrive when their moment in the
-  scroll has come and then run by time. The numbers always finish at 20, 500, 15: tied to the scroll they would
-  read "13+ projects" to anyone who stopped there.
-- **The routes are unnamed**: Cyprus to twenty capitals across Europe, nearest first. They say "across Europe",
-  which is what the organisation vouches for; there is no list to draw.
-- **The bar is never an opaque bar over the canvas.** It leaves with the hero, returns light-on-dark when the
-  cloud has parted, steps aside while the planet fills the frame, and is back when the act lets go.
-- `?orbit=0.72` freezes the act at that share of its scroll and pins it to the window; `&t=12` freezes its clock.
-- Without WebGL the section is a still of the whole planet under the words. With reduced motion it is two
-  still frames (the whole planet with the words; Europe by night with the routes and numbers) and a cut.
+The hero and "What we do" are one pinned frame and one WebGL canvas (`public/v2/film.js`). There is no moment
+between them where the page waits or shows an empty screen, and the compositor sees one surface throughout.
+The score is in screens of scroll from the top of the film (`T` in film.js): the hero's act to 1.25, the cloud
+from 0.70 to 1.66, the swap under cloud 1.66–1.76, the ascent to 2.36, the words at 2.29, night 2.26–3.62,
+the routes 2.36–3.56, the release at 3.80. The film is 4.8 screens tall; the two acts before were 7.45.
+
+- **The cloud is photographic atmosphere on its own layers**: four Nano Banana 3 images made with a transparent
+  background (a near cumulus bank, a sea of cloud for the valley, a field of cumulus from above at sunset,
+  veils of mist). `tools/clouds.py` crops and encodes them. Nothing in the photograph is generated or changed.
+- **Banks rise between the planes**, far to near: behind the village (the sea of cloud fills the valley and
+  takes the far ranges), over the village, over the path and the walkers, over the ferns. Each rises from under
+  the window, out of sight behind the planes in front of it, so it only ever shows above their skylines. The
+  nearest one never lets the lower edge of the ferns show.
+- **The swap happens under cloud.** When the nearest bank covers the window the Earth is drawn beneath it and the
+  bank thins away over a tenth of a screen, through a veil of mist, onto the cloud the ascent starts on. If the
+  Earth's maps are not on the card yet the cloud holds, still moving. The maps are fetched as soon as the hero's
+  planes are in and sent to the card one a frame, in frames where the page is at rest (or at once if the scroll
+  is already close to needing them): that is what the earlier white screen was waiting on.
+- **The ascent is a crane.** It starts 30 km above the deck of cumulus (the plate, laid on a shell 7.6 km over a
+  150 km patch of sea off Cyprus, lit as the sun is), holds on that cloud, then on Cyprus, and climbs and tilts
+  around it until Cyprus sits low in the frame and the horizon just under the words. It climbs fast through the
+  low air, where the maps are softest, and slows as it arrives. The deck casts its shadow on the sea.
+- **The settled view is solved, not set**: the horizon is placed a margin under the words, whatever the window,
+  and Cyprus at 86–88% of its height. Desktop looks north-west from 0.46 Earth radii up, phones from 0.78.
+- **The words** are real text over the canvas, in the dark above the horizon. Title, description and numbers
+  arrive together on their own clock (1.1–1.5 s) as the view settles. Nothing more has to be scrolled to see them.
+- **The night** is the sun moving west at 8°N, from 62°W to 126°W: Europe goes from late afternoon to night,
+  from the foreground to the horizon. Europe's lights are a quiet cool white until a route reaches them.
+- **The gold.** Twenty routes leave Cyprus nearest first. When one lands the light spreads from its capital
+  across its country, which turns gold through its own city lights, with a faint wave crossing it. The moment
+  each place turns is baked into one lossless grey map (`tools/countries.py`, Natural Earth via world-atlas), so
+  the shader needs no list. Once landed a route's light has gone into its country: the line fades to a trace.
+- Without WebGL, and under reduced motion, both sections stand as stills: the photograph under the hero's words,
+  the last frame of the film (Europe in gold) under "What we do".
+- `?film=2.9` holds the film that many screens in, pinned to the window; `&t=12` holds its clock.
 
 ## Measured, and how far to trust it
 
 Headless Chromium, software GL — good for geometry and colour, worthless for frame times.
 
-- Worst background the eyebrow and description ever stand on while shown: **6.84:1** (1440×900),
-  **6.95:1** (390×664, 375×553), against a 4.5 floor. They step out before the valley's dark trees pass behind them.
-- No horizontal overflow at 375×553, 390×664, 1440×900, 1920×1080.
-- Reduced motion: no pinned act (hero is one screen), one still frame, no cloud.
-- Orbit, words against what is behind them (brightest pixel in each text box, words taken out, ten moments,
-  six frames from 375×553 to 1920×1080): worst **4.12:1** for the large numbers (floor 3.0), where the limb's
-  glow comes near "500+" at 1440×900; everything else **9.99:1** or better (floor 4.5). The probe was trusted
-  because it first failed two states that were wrong: the bar over daylit cloud (1.04:1) and the phone's numbers
-  on the limb (1.18:1). Both were then changed.
-- Orbit, no horizontal overflow on the same six frames. WebGL 1 draws the same frame as WebGL 2.
-- **Not measured:** frame pacing, compositor layers on WebKit, memory under pinch-zoom. Those are the iPhone's
-  and native Brave's to answer. The orbit's ray cast is the heaviest thing on the page: its canvas is held to
-  5.2 MP on a fine pointer and 3.4 MP on touch, and if scrolling falls under about 42 frames a second it is
-  drawn 20% smaller, at most three times, and never grown back. Whether that is ever needed is not known here.
+- The hero's re-cut (12 Dec): the tree, the wall and the vines separated from the village by a depth estimate
+  (Depth Anything V2 small, Apache-2.0) seeding closed-form matting in a 9 px band, edge colours decontaminated;
+  the fern plane follows the fronds. Lifted to the hero's end offsets, the crown rises with no house fragment and
+  the walkers stay whole.
+- Words of "What we do" against what is behind them (brightest pixel in each box, words taken out, five moments
+  from their arrival to the release, 1440×900, 1920×1080, 390×664, 375×553): **0 failures in 176**. Worst: small
+  labels 5.88:1 (floor 4.5), description 8.79:1, numbers 12.2:1 (floor 3.0), title 15.7:1. The probe was trusted
+  because it first failed nine boxes when the words came in before the view had settled; the camera now settles
+  sooner and the horizon sits further under the words.
+- Real scroll through the film on 1440×900 and 390×664: states correct at every stop (the bar away from the land's
+  rise to the words, light on dark after), no horizontal overflow, no errors. With the page at rest the cloud and
+  the Earth were on the card within a second of the hero.
+- WebGL 1 draws the film (WebGL 2 hidden from the page). Without WebGL and under reduced motion the stills stand.
+- **Not measured:** frame pacing, memory, WebKit's compositor. The ray cast is held to 5.2 MP on a fine pointer
+  and 3.4 MP on touch and drawn 20% smaller if moving frames fall under ~42 a second. On a tall phone the Europe
+  maps go up at 4096 (about 170 MB of textures in all); whether that is comfortable on the iPhone is the iPhone's
+  to say.
 
 ## Open
 
-- Edges of the tree crown are a colour matte, not a true matte: a few roof fragments ride with the crown at its
-  right edge. A segmentation model would do this better than thresholds.
+- In the low part of the ascent (S 1.85–2.0) the ground is NASA's 1.85–2.4 km/px seen from a few hundred km:
+  soft. The deck of cloud and the mist cover most of it; a sharper local tile of the eastern Mediterranean from
+  NASA's 500 m set would cure it.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
-- No-JS fallback shows sky and words without the land.
-- Seen once in headless Chromium (software GL) and never on a device: with an opaque fixed bar over an
-  `alpha: false` WebGL canvas, the canvas showed a black band the bar's height along its lower edge. The state
-  no longer exists on this page. If a later section puts an opaque bar over a canvas, look for it.
 - The cloud map is NASA's 2048 JPEG: the shader gives it a finer edge than it has. NASA publishes an 8192
-  version; it would make the weather crisper in the opening view.
-- The page ends after the orbit (footer on space). The remaining beats go between them.
+  version; it would make the weather crisper over Europe at dusk.
+- The page ends after "What we do" (footer on space). The remaining beats go between them.
