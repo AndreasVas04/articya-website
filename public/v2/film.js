@@ -39,6 +39,8 @@
   const query = new URLSearchParams(location.search);
   const frozen = query.has('film') ? +query.get('film') : null;
   const frozenT = query.has('t') ? +query.get('t') : null;
+  const DPR = query.has('dpr') ? clampDpr(+query.get('dpr')) : 2;   // ?dpr=3 to compare on a phone
+  function clampDpr(x) { return x >= .5 && x <= 4 ? x : 2; }
 
   // Under reduced motion there is no film: the stylesheet lays both sections out as stills.
   if (reduce) return;
@@ -84,6 +86,9 @@
   const META = {
     W: 2880, H: 3840,
     planes: { far: [1299, 1760], ranges: [1376, 1760], valley: [1472, 2287], near: [1586, 3474], fern: [2998, 3840] },
+    // the row from which each plane is opaque across its whole width, down to its last row: whatever it covers there is
+    // never drawn
+    solid: { far: 1466, ranges: 1661, valley: 1705, near: 2229, fern: 3428 },
     sky: { h: 1804, horizon: 1398.5 },
   };
   const ORDER = ['far', 'ranges', 'valley', 'near', 'fern'];
@@ -168,9 +173,10 @@
     sky.style.height = META.sky.h * sScale + 'px';
     sky.style.transform = `translate(${sx}px, ${sy}px)`;
 
-    // One canvas for both acts, so one budget: the ray cast runs per pixel.
+    // One canvas for both acts, so one budget: the ray cast runs per pixel. Two device pixels to the css pixel at most,
+    // phones included: on a 3x phone that is 2.25 times fewer pixels to shade, for a photograph that shows no difference.
     const cap = fine ? 5.2e6 : 3.4e6;
-    dpr = Math.min(window.devicePixelRatio || 1, fine ? 2 : 3, Math.sqrt(cap / Math.max(1, W * Hh))) * thrift;
+    dpr = Math.min(window.devicePixelRatio || 1, DPR, Math.sqrt(cap / Math.max(1, W * Hh))) * thrift;
     const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(Hh * dpr));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
 
@@ -305,7 +311,8 @@
   }
 
   // ── GL ────────────────────────────────────────────────────────────
-  const VS_RECT = 'attribute vec2 a;uniform vec4 r;varying vec2 v;void main(){v=a;gl_Position=vec4(r.xy+a*r.zw,0.,1.);}';
+  // r: where the quad lies, in clip space. uvr: what it shows, so a quad can be cut down to the rows that are seen.
+  const VS_RECT = 'attribute vec2 a;uniform vec4 r,uvr;varying vec2 v;void main(){v=uvr.xy+a*uvr.zw;gl_Position=vec4(r.xy+a*r.zw,0.,1.);}';
   // fog: how far a plane has sunk into the air. choke: how much of the soft edge it keeps (the far ranges' edge carries
   // the sky's own colour, which shows as a pale band once they rise over the dark title).
   const FS_PLANE = [
@@ -756,17 +763,42 @@ void main() {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   }
 
+  // Every layer is drawn only over the rows where it can be seen: a mist is a band, not the window, and nothing is
+  // drawn where the planes in front of it are solid. Each pixel a phone does not shade is a pixel it has time for.
+  // hidden: the highest row c such that rows c..y are all covered by the solid part of the planes in front of `k`.
+  function hidden(k, s, y) {
+    const iv = [];
+    for (let j = ORDER.indexOf(k) + 1; j < ORDER.length; j++) {
+      const n = ORDER[j], r = rect(n, s);
+      iv.push([r[1] + (META.solid[n] - META.planes[n][0]) * scale, r[1] + r[3]]);
+    }
+    let c = y, moved = true;
+    while (moved) { moved = false; for (const [a, b] of iv) if (a < c - .5 && b >= c - .5) { c = a; moved = true; } }
+    return c;
+  }
+  // the quad for rows y0..y1 of the window, showing the same rows of a picture laid over the whole window
+  function rows(pr, y0, y1) {
+    y0 = Math.max(0, y0); y1 = Math.min(Hh, y1);
+    if (y1 - y0 < .5) return false;
+    const c = clipRect(0, y0, W, y1 - y0);
+    gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
+    gl.uniform4f(pr.u.uvr, 0, y0 / Hh, 1, (y1 - y0) / Hh);
+    return true;
+  }
+
   // how far each plane sinks into the air as the cloud comes in: the distance goes first
   const FOG = { far: .46, ranges: .40, valley: .26, near: 0, fern: 0 };
   function drawPlane(k, s) {
     const r = rect(k, s);
-    if (!(r[1] < Hh && r[1] + r[3] > 0)) return;
+    const y0 = Math.max(0, r[1]), y1 = Math.min(Hh, r[1] + r[3], hidden(k, s, r[1] + r[3]) + 1);
+    if (y1 - y0 < .5) return;
     const pr = prog.plane;
     useRect(pr);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex[k]);
-    const c = clipRect(r[0], r[1], r[2], r[3]);
+    const c = clipRect(r[0], y0, r[2], y1 - y0);
     gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
+    gl.uniform4f(pr.u.uvr, 0, (y0 - r[1]) / r[3], 1, (y1 - y0) / r[3]);
     gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
     gl.uniform1f(pr.u.fog, FOG[k] * ss(span(s, T.banks[0][0], T.banks[0][1])));
     gl.uniform1f(pr.u.choke, k === 'far' || k === 'ranges' ? ss(heroP(s) / .3) : 0);
@@ -781,12 +813,14 @@ void main() {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex.noise);
     const liftMid = (lift(m.between[0], s) + lift(m.between[1], s)) / 2;
-    gl.uniform4f(pr.u.r, -1, 1, 2, -2);
+    const band = oy + m.row * META.H * scale - liftMid + landEnter(), bw = m.width * META.H * scale;
+    // exp(-9) of the strength is all that is left three widths out
+    if (!rows(pr, band - 3 * bw, Math.min(band + 3 * bw, hidden(m.after, s, band + 3 * bw) + 1))) return;
     gl.uniform2f(pr.u.res, W, Hh);
     gl.uniform3f(pr.u.col, HAZE[0], HAZE[1], HAZE[2]);
     gl.uniform1f(pr.u.time, time);
-    gl.uniform1f(pr.u.band, oy + m.row * META.H * scale - liftMid + landEnter());
-    gl.uniform1f(pr.u.bandw, m.width * META.H * scale);
+    gl.uniform1f(pr.u.band, band);
+    gl.uniform1f(pr.u.bandw, bw);
     gl.uniform1f(pr.u.strength, m.strength * parted);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -812,6 +846,8 @@ void main() {
     const w = warmth(s);
     const pr = prog.bank;
     useRect(pr);
+    // from the plate's first row down; a bank behind the planes stops where they are solid
+    if (!rows(pr, y, i < FRONT ? hidden(B.after, s, Hh) + 1 : Hh)) return;
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex[B.plate]);
     gl.uniform1i(pr.u.t, 0);
@@ -819,7 +855,6 @@ void main() {
     gl.bindTexture(gl.TEXTURE_2D, tex.noise);
     gl.uniform1i(pr.u.n, 1);
     gl.activeTexture(gl.TEXTURE0);
-    gl.uniform4f(pr.u.r, -1, 1, 2, -2);
     gl.uniform2f(pr.u.res, W, Hh);
     gl.uniform4f(pr.u.geo, x, y, pw, ph);
     gl.uniform4f(pr.u.look, B.exp, B.haze, 1, B.flip ? 1 : 0);
@@ -840,7 +875,7 @@ void main() {
     useRect(pr);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex.wisps);
-    gl.uniform4f(pr.u.r, -1, 1, 2, -2);
+    rows(pr, 0, Hh);
     gl.uniform2f(pr.u.res, W, Hh);
     gl.uniform4f(pr.u.geo, (W - pw) / 2, (Hh - ph) / 2, pw, ph);
     gl.uniform4f(pr.u.look, 1.12, 0, alpha, 0);
