@@ -253,7 +253,9 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   land's and the cloud's frames 30 and 28 ms (p50), 20 of 210 over 34 ms; premultiplied 23 ms; as raw bytes under
   4 ms for the frames the first worker decoded (the second, never told the way, sent bitmaps), and even so 17 ms
   (p50) through the land and the cloud, 6 of 250 over 34 ms. The climb and the words: 17 ms (p50 and p95) in all
-  three, the landing's long frames gone. Raw bytes are now the default, from both workers, the maps' strips too. The
+  three, the landing's long frames gone. Raw bytes are now the default, from both workers, the maps' strips too:
+  then, flicked as a visitor would, the film's pictures went in 1.0 ms (p50, max 2), the maps' strips in 0–2 ms, and
+  all 270 moving frames took 17 ms (p95 17, worst 19), none over 34, the canvas at full size (thrift 1.00). The
   owner asks for it to run as smoothly as it can on every device, "without the quality dropping"; every way sends
   the same pixels.
 - **Not measured:** frame pacing, memory, WebKit's compositor. The owner felt the film lag on the iPhone 14 Pro
