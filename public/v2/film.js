@@ -656,16 +656,18 @@ void main() {
   }
 
   // ── what is loaded, and when it is sent to the card ───────────────
-  // The hero goes up at once. The cloud and the Earth follow, one picture a frame, in frames where the page is
-  // at rest — or, if the scroll is already close to needing them, in whatever frames there are.
+  // The hero goes up at once. The cloud and the Earth follow, one picture a frame, in frames where nothing moves:
+  // not while the page scrolls, not while the hero is still arriving. A big map costs a frame or two to send, and
+  // a frame lost while still is never seen. Only if the scroll has come well into the hero without a pause do
+  // they go in whatever frames there are — early, so they never bunch up just before the cloud needs them.
   const queue = [];
   let heroReady = false, cloudReady = false, earthReady = false;
-  const need = { cloud: T.banks[0][0] - .25, earth: T.swap[0] - .3 };
+  const need = { cloud: .30, earth: .70 };
   function pump(now) {
     if (!queue.length) return;
     const job = queue[0];
     const urgent = S > need[job.group];
-    if (!urgent && now - lastMove < 260) return;           // the page is moving: not now
+    if (!urgent && (now - lastMove < 260 || enter < 1)) return;
     queue.shift();
     tex[job.name] = upload(job.img, job.kind);
     if (!queue.some((j) => j.group === job.group)) {
