@@ -37,7 +37,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const query = new URLSearchParams(location.search);
-  const frozen = query.has('film') ? +query.get('film') : null;
+  let frozen = query.has('film') ? +query.get('film') : null;
   const frozenT = query.has('t') ? +query.get('t') : null;
   const DPR = query.has('dpr') ? clampDpr(+query.get('dpr')) : 2;   // ?dpr=3 to compare on a phone
   function clampDpr(x) { return x >= .5 && x <= 4 ? x : 2; }
@@ -69,27 +69,30 @@
     return [north[0] * c + east[0] * d, north[1] * c + east[1] * d, north[2] * c + east[2] * d];
   }
 
-  // ── the score, in screens of scroll from the top of the film (the stylesheet makes the film end + 1 screens tall) ──
-  const T = {
+  // ── the score, in screens of scroll from the top of the film (the film is end + 1 screens tall: layout()) ──
+  // A desktop's title goes under the mountains at 0.60 and a phone's at 0.50; the lift-off waits for it, so everything
+  // after the hero starts a tenth of a screen later on a desktop.
+  const score = (d) => ({
     hero: .62,                                                // the hero's own act: the planes part and the land climbs over the title
-    banks: [[.40, .66], [.44, .70], [.50, .72]],              // the cloud: the far valley, over the village, over everything
-    open: [.72, .88],                                         // it breaks apart the moment it covers the window, as the view flies through it
-    ascent: [.72, 1.72],                                      // up out of the cloud, and round to Europe: the film's peak, and its longest act
-    words: 1.67,                                              // the words come in as the view settles
-    night: [1.66, 2.44],                                      // the sun goes down across Europe
-    gold: [1.74, 2.40],                                       // Cyprus, then the routes (q -0.1 .. 1)
-    foot: [2.42, 2.57],                                       // the lower edge gives way to space as the film lets go
-    end: 2.57,
-  };
-  // The playhead's top speed through each act, in screens a second: a flick hurries the film without jumping it. The
-  // ascent eases off a little where the whole of Cyprus is in the frame; the island is held in view by the camera
-  // (the crane dwells over it for a quarter of the act's scroll), not by holding the film back. It is a pace, not a
-  // hold: the page is never stopped, and a film that falls behind the scroll catches up (follow()).
+    lift: [.50 + d, .68 + d],                                 // the lift-off: the land falls away under the view, as one piece
+    flight: [.50 + d, .84 + d],                               // the flight, behind it: up over the cloud and down onto Cyprus
+    ascent: [.84 + d, 1.18 + d],                              // from the seam over Cyprus, up and round to Europe
+    words: 1.15 + d,                                          // the words come in as the view settles: by now the limb's
+                                                              // glow is well under the stats' labels (7.2:1 at 553 tall)
+    night: [1.12 + d, 1.90 + d],                              // the sun goes down across Europe
+    gold: [1.20 + d, 1.86 + d],                               // Cyprus, then the routes (q -0.1 .. 1)
+    foot: [1.88 + d, 2.03 + d],                               // the lower edge gives way to space as the film lets go
+    end: 2.03 + d,
+  });
+  let T = score(0);
+  // The playhead's top speed through each act, in screens a second: a flick hurries the film without jumping it. Just
+  // after the seam the crane starts from rest (buildRise), and the pace eases a little with it. It is a pace, not a
+  // hold: the page is never stopped, and a film that falls behind the scroll catches up.
   const paceAt = (s) => {
-    if (s < T.hero) return 2.4;
-    if (s < T.open[0]) return 1.6;
-    if (s < T.open[1]) return 1.2;
-    if (s < T.ascent[1]) { const u = span(s, T.ascent[0], T.ascent[1]); return 1.15 - .3 * Math.exp(-(((u - .34) / .13) ** 2)); }
+    if (s < T.lift[0]) return 2.4;
+    if (s < T.lift[1]) return .6;                            // the land falls at 5 to 10 times the scroll: slower here
+    if (s < T.flight[1]) return .95;
+    if (s < T.ascent[1]) { const u = span(s, T.ascent[0], T.ascent[1]); return 1.05 - .25 * Math.exp(-(((u - .06) / .10) ** 2)); }
     if (s < T.gold[1]) return .9;
     return 3;
   };
@@ -105,6 +108,12 @@
     // never drawn
     solid: { far: 1466, ranges: 1661, valley: 1705, near: 2229, fern: 3428 },
     sky: { h: 1804, horizon: 1398.5 },
+    // the skyline of the far mountains and of the ranges: for each of 96 bands across, the lowest row at which the plane
+    // is opaque (design/rebuild/tools/back.py's cut), to tell when the title is wholly under them (hideAt)
+    skyline: {
+      far: [1315,1323,1328,1337,1341,1347,1347,1352,1357,1359,1358,1360,1364,1363,1369,1371,1368,1370,1372,1381,1385,1391,1394,1393,1392,1388,1389,1395,1395,1395,1392,1391,1392,1389,1392,1393,1391,1388,1387,1388,1392,1393,1400,1401,1405,1402,1400,1406,1408,1408,1405,1410,1414,1414,1422,1424,1428,1430,1433,1431,1422,1417,1411,1408,1408,1400,1408,1409,1417,1420,1423,1425,1433,1434,1444,1451,1458,1463,1462,1460,1455,1454,1458,1458,1451,1451,1447,1442,1433,1429,1417,1412,1409,1400,1397,1391],
+      ranges: [1422,1426,1426,1417,1425,1429,1430,1433,1425,1425,1425,1417,1425,1433,1434,1434,1435,1432,1429,1422,1422,1425,1431,1436,1433,1436,1445,1458,1472,1477,1475,1485,1477,1478,1488,1501,1512,1520,1512,1497,1498,1501,1513,1519,1531,1532,1537,1540,1540,1543,1561,1566,1575,1589,1591,1607,1636,1659,1655,1654,1625,1594,1581,1570,1562,1551,1542,1537,1527,1518,1507,1498,1486,1484,1490,1489,1477,1463,1462,1460,1455,1454,1458,1458,1451,1451,1447,1442,1433,1429,1417,1412,1409,1400,1397,1391],
+    },
   };
   const ORDER = ['far', 'ranges', 'valley', 'near', 'fern'];
   // rise: how far each plane climbs over the hero's act, as a share of the stage height. tilt: in the second half the
@@ -120,22 +129,20 @@
   ];
   const HAZE = [228 / 255, 236 / 255, 245 / 255];
 
-  // ── the cloud ─────────────────────────────────────────────────────
-  // aspect: width over height. crest: the row where the cloud starts. body: the row below which it is solid.
-  const PLATES = {
-    bank:  { aspect: 2.6502, crest: .047, body: .347 },
-    sea:   { aspect: 3.5224, crest: .039, body: .097 },
-    wisps: { aspect: 1.7778 },
-    deck:  { aspect: 1 },
+  // how far the land falls as the view lifts off, in stage heights: all of it out of the window by the end. As one
+  // piece: a plane falling faster than the one behind it would open a gap the photograph has nothing for.
+  const SINK = { far: 1.30, ranges: 1.30, valley: 1.30, near: 1.30, fern: 1.30 };
+
+  // ── the flight ────────────────────────────────────────────────────
+  // A film made for this page: its first frame a sea of cloud under the hero's own sky, its last our own frame of
+  // Cyprus (the seam, below). n frames of w x h, the horizon of the first at hf of its height. m for a window taller
+  // than wide, d for the rest. Played by the scroll, two frames blended at a time (drawFlight). c: how the frames are
+  // spaced along the scroll, the share of the film's change reached at frames k (n - 1) / 32 (tools/flight.py), so an
+  // even scroll plays an even film though the camera in it is not even.
+  const FLIGHT = {
+    m: { n: 122, w: 720, h: 1280, hf: .062, c: [0, .0279, .0556, .0839, .1132, .1442, .1773, .2127, .2504, .2907, .3343, .3828, .4366, .495, .5568, .6201, .6825, .741, .7925, .8354, .8694, .8956, .916, .9327, .9465, .9573, .9654, .9719, .9777, .9831, .9882, .9935, 1] },
+    d: { n: 122, w: 1600, h: 900, hf: .114, c: [0, .0254, .0482, .0701, .0925, .1162, .1414, .1687, .199, .2329, .2708, .3133, .3608, .412, .4653, .52, .5764, .6333, .688, .7381, .7819, .8188, .8498, .8768, .9005, .9203, .9365, .9499, .9618, .9724, .9818, .9907, 1] },
   };
-  // after: the plane each bank is drawn in front of. h: its height as a share of the window (desk, phone).
-  // wide: the plate always spans the window (no repeat). haze: how far it sinks into the air. flip: mirrored.
-  const BANKS = [
-    { after: 'ranges', plate: 'sea',  h: [.26, .18], wide: false, haze: .30, exp: .97, flip: false },
-    { after: 'valley', plate: 'sea',  h: [.36, .26], wide: false, haze: .16, exp: .99, flip: true },
-    { after: 'fern',   plate: 'bank', h: [.84, .62], wide: true,  haze: .04, exp: 1.0, flip: true },
-  ];
-  const FRONT = BANKS.length - 1;
 
   // ── the Earth ─────────────────────────────────────────────────────
   const HOME = [35.13, 33.43];                            // Cyprus
@@ -150,11 +157,16 @@
   const REGION = [-30, 60, 20, 75];                       // the Europe tile: lon0, lon1, lat0, lat1
   const FOCAL = 1 / Math.tan(20 * DEG);                   // a 40° lens, measured top to bottom
   const SUN_LAT = 8;                                      // late summer: the north gets a night too
-  const SUN = { ascent: [-57, -68], night: [-68, -128] }; // the longitude the sun stands over: golden hour over Cyprus as the view
-                                                          // climbs, sunset on the eastern Mediterranean as it settles
-  // the cloud the ascent starts on: a field of cumulus off Cyprus's south coast, lit from the west-north-west
-  const DECK = { at: travel(HOME[0], HOME[1], 200, 70 / 6371), half: .0118, h: .0012, start: [.20, .76], up: 340 };
-  const A0 = .0059;                                       // the ascent starts 30 km above that cloud
+  const SUN = { ascent: [-15, -68], night: [-68, -128] }; // the longitude the sun stands over: afternoon over Cyprus at the seam, and
+                                                          // the day going as the view climbs, sunset on the eastern Mediterranean as it settles
+  // The seam: where the flight ends and the ray cast takes over. High over the eastern Mediterranean by day, looking
+  // north-west toward Europe as the settled view does: Cyprus whole in the lower part of the frame, the curve of the
+  // Earth near the top (desk, phone: alt in Earth radii, phi in degrees from straight down, ya where Cyprus sits in
+  // half-heights from the centre). design/rebuild/flight/last-*.jpg is this frame, for the film's last.
+  // x: the screens over which the film's last frames give way to it. ?seam=alt,phi,ya tries another (frozen only).
+  const SEAM = { alt: [.08, .11], phi: [52, 50], ya: [-.28, -.42], x: .025 };
+  if (query.has('seam')) { const v = query.get('seam').split(',').map(Number); SEAM.alt = [v[0], v[0]]; SEAM.phi = [v[1], v[1]]; SEAM.ya = [v[2], v[2]]; }
+  const DECK = { at: HOME, half: .0118, h: .0012, up: 340 };   // the deck of cumulus is the film's now: the ray cast's is off
   const CY = [27.5, 38.5, 31.5, 40.5];                    // the sharper map of Cyprus and around it (tools/cyprus.py): lon0, lon1, lat0, lat1
 
   const home = geo(HOME[0], HOME[1]);
@@ -171,15 +183,33 @@
     W = stage.clientWidth;
     Hh = stage.clientHeight;
     desk = mqDesk.matches;
-    cfg = desk ? CFG.desk : CFG.mob;
+    const base = desk ? CFG.desk : CFG.mob;
+    cfg = base;
     buildRise();
     const ridge = parseFloat(getComputedStyle(film).getPropertyValue('--ridge')) || .66;
 
-    scale = (W * cfg.zoom) / META.W;                      // css px per photograph px
-    const reach = (cfg.cloud + cfg.ragged / 2 + .02 + cfg.rise.fern + cfg.tilt - ridge) * Hh / (META.H - META.sky.horizon);
-    scale = Math.max(scale, reach);
-    ox = -(META.W * scale - W) * cfg.focus;
-    oy = ridge * Hh - META.sky.horizon * scale;
+    // The title must be wholly under the mountains when the lift-off starts (0.50 on a phone, 0.60 on a desktop). On a
+    // window taller or wider than the hero was drawn for the skyline has further to climb, so the land climbs a little
+    // more there (tilt, found by halving). And the photograph is set deep enough that the land's lowest edge never
+    // comes into the window as it climbs, since nothing covers it there now (reach).
+    T = score(desk ? .10 : 0);
+    const tb = titleBox();
+    const fit = (tilt) => {
+      cfg = Object.assign({}, base, { tilt });
+      let top = 0;
+      for (let x = 0; x <= T.lift[1] + 1e-6; x += .005) top = Math.max(top, lift('fern', x));
+      const reach = ((1 - ridge) * Hh + top + 2) / (META.H - META.sky.horizon);
+      scale = Math.max((W * cfg.zoom) / META.W, reach);    // css px per photograph px
+      ox = -(META.W * scale - W) * cfg.focus;
+      oy = ridge * Hh - META.sky.horizon * scale;
+      return hideAt(tb) <= T.lift[0] - .005;
+    };
+    if (!fit(base.tilt)) {
+      let lo = base.tilt, hi = base.tilt + .45;
+      if (fit(hi)) { for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (fit(m)) hi = m; else lo = m; } }
+      fit(hi);
+    }
+    film.style.height = Math.round((T.end + 1) * 100) + 'lvh';
 
     // the sky shares the land's scale whenever that covers the frame, so sky and land register exactly
     const need = Math.max(W / META.W, (ridge * Hh * 1.02) / META.sky.horizon);
@@ -201,6 +231,53 @@
     navBottom = navEl ? navEl.offsetHeight : 0;
     filmTop = film.getBoundingClientRect().top + window.scrollY;
     settle();
+    place();
+  }
+
+  // The title's box in the stage, and the first point of the scroll at which every band of the skyline across it (the
+  // far mountains or the ranges in front of them, whichever is higher) has climbed over its top.
+  const titleEl = hero.querySelector('.hero__title');
+  function titleBox() {
+    if (!titleEl) return null;
+    const a = titleEl.getBoundingClientRect(), b = stage.getBoundingClientRect();
+    return { l: a.left - b.left, r: a.right - b.left, t: a.top - b.top };
+  }
+  function hideAt(tb) {
+    if (!tb) return .5;
+    const bw = META.W * scale / 96;
+    const i0 = clamp(Math.floor((tb.l - ox) / bw), 0, 95), i1 = clamp(Math.ceil((tb.r - ox) / bw), 0, 95);
+    const under = (s) => {
+      for (let i = i0; i <= i1; i++) {
+        const y = Math.min(oy + META.skyline.far[i] * scale - lift('far', s, true), oy + META.skyline.ranges[i] * scale - lift('ranges', s, true));
+        if (y > tb.t - 2) return false;
+      }
+      return true;
+    };
+    let lo = 0, hi = T.hero + .4;
+    if (!under(hi)) return hi;
+    for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (under(m)) hi = m; else lo = m; }
+    return hi;
+  }
+
+  // Where the flight's frames lie on the screen. At the end: covering the window about its centre, so on the window the
+  // film was made for it is the whole frame, and on any other the frame cut to the window; the ray cast at the seam is
+  // cut the same way (seamLens), so the film's last frame and the Earth that follows lie on each other. At the start:
+  // moved so the first frame's horizon lies on the photograph's, any gap above it filled by the frame's own top row
+  // (sky); it comes to the end's place while the land falls away, under the film's own climb.
+  let quad = [0, 0, 1, 1], quadStart = [0, 0, 1, 1], quadEnd = [0, 0, 1, 1], seamLens = [0, 0, 0], horizonY = 0;
+  function place() {
+    if (FL.F && FL.set !== (desk ? 'd' : 'm') && heroReady) fetchFlight();
+    const F = FLIGHT[desk ? 'd' : 'm'], ar = F.w / F.h;
+    const yh = oy + META.sky.horizon * scale - lift('far', T.lift[0]);
+    horizonY = yh;
+    const qh = Math.max(Hh, W / ar), qw = qh * ar, qx = (W - qw) / 2, qy = (Hh - qh) / 2;
+    quadEnd = [qx, qy, qw, qh];
+    const sh = F.hf ? Math.max(qh, (Hh - yh) / (1 - F.hf)) : qh, sw = sh * ar;
+    quadStart = [(W - sw) / 2, F.hf ? yh - F.hf * sh : (Hh - sh) / 2, sw, sh];
+    quad = quadEnd;
+    const k = Hh / qh;
+    const c = [ar * ((W - 2 * qx) / qw - 1), (qh - Hh + 2 * qy) / qh];
+    seamLens = [FOCAL / k, -c[0] / k, -c[1] / k];
   }
 
   // Where the ascent comes to rest: Cyprus low in the frame, the horizon just under the words, Europe between.
@@ -226,6 +303,7 @@
   // fast flick plays the film at the film's speed instead of jumping through it. Inside the pin nothing else on the
   // screen moves, so the spring's lag is never seen as lag.
   let St = 0, S = 0, Sv = 0;
+  const StRaw = () => St;
   let mxT = 0, myT = 0, mx = 0, my = 0;
   let lastMove = 0;
   function readScroll() {
@@ -234,13 +312,42 @@
     St = clamp((window.scrollY - filmTop) / Math.max(1, Hh), 0, T.end + 1);
     if (St !== was) lastMove = performance.now();
   }
+  // The frame the flight shows at a share u of its scroll, and the share at which it shows frame f.
+  function frameOf(u, F) {
+    u = clamp(u, 0, 1);
+    const c = F.c;
+    if (!c) return u * (F.n - 1);
+    const K = c.length - 1;
+    let lo = 0, hi = K;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (c[mid] <= u) lo = mid; else hi = mid; }
+    return (lo + (c[hi] > c[lo] ? (u - c[lo]) / (c[hi] - c[lo]) : 0)) / K * (F.n - 1);
+  }
+  function shareOf(f, F) {
+    const x = clamp(f / (F.n - 1), 0, 1), c = F.c;
+    if (!c) return x;
+    const K = c.length - 1, k = Math.min(K - 1, Math.floor(x * K));
+    return mix(c[k], c[k + 1], x * K - k);
+  }
+  // Until the flight's first frames are in, the film waits at the lift-off; while the rest are arriving, at the last
+  // frame it has. On any ordinary line this never shows: the frames come in while the hero is being read.
+  // And at the film's end it waits for the Earth's maps, on frames that already look like the Earth.
+  function flightHold(x) {
+    if (!flightFailed) {
+      if (!flightReady) return Math.min(x, T.lift[0]);
+      if (FL.fetching && FL.got < FL.F.n) x = Math.min(x, T.flight[0] + shareOf(Math.max(0, FL.got - 1), FL.F) * (T.flight[1] - T.flight[0]));
+    }
+    if (!earthReady && heroReady) x = Math.min(x, flightFailed ? T.lift[0] : T.flight[1] - SEAM.x);
+    return x;
+  }
   // a critically damped spring with a top speed (after Unity's SmoothDamp)
   function follow(dt) {
+    const St = flightHold(StRaw());
     if (frozen != null || dt <= 0) { S = St; Sv = 0; return; }
     const tau = fine ? .18 : .14;
-    // never much more than half a screen behind the scroll: past that the film speeds up to catch it. And once the page is
-    // past the film, the stage is leaving the window: the film has to be at its end before it goes.
-    const vmax = paceAt(S) + 4 * Math.max(0, Math.abs(St - S) - .45) + 12 * span(St, T.end, T.end + .5);
+    // never much more than a screen behind the scroll: past 0.8 the film speeds up to catch it (inside the pin nothing
+    // else moves, so a film running behind a hard flick reads as the film playing). And once the page is past the film,
+    // the stage is leaving the window: the film has to be at its end before it goes.
+    const vmax = paceAt(S) + 1.5 * Math.max(0, Math.abs(St - S) - .8) + 12 * span(St, T.end, T.end + .5);
     const omega = 2 / tau, x = omega * dt;
     const e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
     const change = clamp(S - St, -vmax * tau, vmax * tau);
@@ -256,9 +363,13 @@
   let enter = 0, enterAt = 0;
   const heroP = (s) => span(s, 0, T.hero);
   const heroE = (s) => span(s, T.hero, T.hero + .5);
-  function lift(k, s) {
+  // The lift-off: once the title is under the mountains the view rises and the land falls away beneath it. It starts
+  // from rest, while the land is still climbing, so the turn at the bottom of the swoop is soft, and it is quickest as
+  // the last of the land leaves the window.
+  const sinkP = (s) => Math.pow(span(s, T.lift[0], T.lift[1]), 2.1);
+  function lift(k, s, noSink) {
     const p = heroP(s), e = heroE(s);
-    return Hh * (cfg.rise[k] * (.5 * p + .5 * ss(p) + .10 * e) + cfg.tilt * climb(p));
+    return Hh * (cfg.rise[k] * (.5 * p + .5 * ss(p) + .10 * e) + cfg.tilt * climb(p) - (noSink ? 0 : SINK[k] * sinkP(s)));
   }
   const landEnter = () => (1 - easeOut(enter)) * .18 * Hh;
   function rect(k, s) {
@@ -267,59 +378,20 @@
     return [ox + mx * par, oy + y0 * scale - lift(k, s) + landEnter() + my * par * .4, META.W * scale, (y1 - y0) * scale];
   }
 
-  // The banks. Each rises from just under the skyline of the plane it stands behind to over the plane behind it.
-  function plateSize(i) {
-    const B = BANKS[i], P = PLATES[B.plate];
-    let ph = B.h[desk ? 0 : 1] * Hh;
-    if (B.wide) ph = Math.max(ph, 1.04 * W / P.aspect);
-    return [ph * P.aspect, ph];
-  }
-  function bankCrest(i, s) {
-    const B = BANKS[i], P = PLATES[B.plate];
-    const [, ph] = plateSize(i);
-    const x = ease(span(s, T.banks[i][0], T.banks[i][1]));
-    const top = (k) => rect(k, s)[1];
-    let from, to;
-    // each rises from under the window, out of sight behind the planes in front of it, and shows only above their skylines
-    if (i === 0) { from = Hh * 1.02; to = top('far') - .06 * Hh; }
-    else if (i === 1) { from = Hh * 1.02; to = top('far') - .12 * Hh; }
-    else {
-      from = Hh * 1.01; to = -(P.body - P.crest + .05) * ph;
-      // the nearest bank never lets the lower edge of the ferns show
-      const [, fy, , fh] = rect('fern', s);
-      const c = mix(from, to, x);
-      return Math.min(c, fy + fh - .02 * Hh - (P.body - P.crest) * ph);
-    }
-    return mix(from, to, x);
-  }
-  // is the window wholly under the nearest bank?
-  function covered(s) {
-    const P = PLATES.bank, [, ph] = plateSize(FRONT);
-    return bankCrest(FRONT, s) + (P.body - P.crest) * ph <= -2;
-  }
 
   // ── the camera ────────────────────────────────────────────────────
   const deckC = geo(DECK.at[0], DECK.at[1]);
   // the plate's axes on the ground: its top-left corner, where its light comes from, toward the west-north-west
   const deckU = bearing(DECK.at[0], DECK.at[1], DECK.up);
   const deckR = bearing(DECK.at[0], DECK.at[1], DECK.up + 90);
-  // the point on the ground under the start of the ascent: well inside one of the plate's clouds
-  const startAt = (() => {
-    const [u, v] = DECK.start;
-    const off = [(u - .5) * 2 * DECK.half, (.5 - v) * 2 * DECK.half];
-    const p = [deckC[0] + deckR[0] * off[0] + deckU[0] * off[1], deckC[1] + deckR[1] * off[0] + deckU[1] * off[1], deckC[2] + deckR[2] * off[0] + deckU[2] * off[1]];
-    const l = Math.hypot(p[0], p[1], p[2]);
-    return [Math.asin(p[1] / l) / DEG, Math.atan2(p[0], p[2]) / DEG];
-  })();
 
-  // How far up the crane is (in log altitude, 0 at the cloud, 1 settled) against the act's progress. Per unit of
-  // height it spends little scroll leaving the cloud, a lot where the whole island fits the frame (the island stays
-  // in view over about a quarter of the act, with nothing held back in time), and more again easing into the settle.
-  // Built per layout, because the island fits a phone's frame higher up than a desktop's.
+  // How far up the crane is (in log altitude, 0 at the seam, 1 settled) against the act's progress. It starts at half
+  // the speed it climbs at in the middle: the film has just come down onto Cyprus and eased as it arrived, so the
+  // climb takes over from rest without a stop between them; then it climbs, and eases into the settle.
   let rise = null;
   function buildRise() {
-    const fC = desk ? .45 : .60, n = 256;
-    const g = (f) => .5 + 1.65 * Math.exp(-(((f - fC) / .065) ** 2)) + 1.1 * ss((f - fC) / (1 - fC));
+    const n = 256;
+    const g = (f) => .6 + .6 * Math.exp(-((f / .08) ** 2)) + 1.0 * ss((f - .55) / .45);
     const cum = new Float32Array(n + 1);
     for (let i = 1; i <= n; i++) cum[i] = cum[i - 1] + g((i - .5) / n) / n;
     rise = { cum, n };
@@ -331,24 +403,22 @@
     return (lo + (cum[hi] > cum[lo] ? (t - cum[lo]) / (cum[hi] - cum[lo]) : 0)) / n;
   }
 
-  // The ascent is a crane: it holds on the cloud it rose from, then on Cyprus, and climbs and tilts around it, so
-  // the frame is never somewhere nobody chose. It leaves the cloud already climbing, lingers over the island, and
-  // slows as it arrives: there is no moment where the view stands still.
+  // The ascent is a crane. It starts where the flight ends, cut as the film's last frame was (the lens), holds the
+  // island, then climbs and pulls back until Europe is out to the horizon, so the frame is never somewhere nobody chose.
   function poseAt(s) {
     const u = span(s, T.ascent[0], T.ascent[1]);
     const n = span(s, T.night[0], T.night[1]);
-    const P = settled;
-    const alt = Math.exp(mix(Math.log(A0), Math.log(P.alt), climbAt(u))) * (1 + .035 * n);
+    const P = settled, j = desk ? 0 : 1;
+    const alt = Math.exp(mix(Math.log(SEAM.alt[j]), Math.log(P.alt), climbAt(u))) * (1 + .035 * n);
     const D = 1 + alt;
-    const ga = ease(span(u, .03, .21));
-    const anchor = [mix(startAt[0], HOME[0], ga), mix(startAt[1], HOME[1], ga)];
-    const phi = P.phi * ease(span(u, .30, .92));             // radians from straight down; over the island the view looks straight down
-    const ya = P.yc * ease(span(u, .26, .92));               // where the anchor sits in the frame
+    const g = ease(span(u, .03, .94));
+    const phi = mix(SEAM.phi[j] * DEG, P.phi, g);           // radians from straight down
+    const ya = mix(SEAM.ya[j], P.yc, g);                     // where the island sits in the frame
     const nu = phi + Math.atan(ya / FOCAL);
     const theta = Math.asin(clamp(D * Math.sin(nu), -1, 1)) - nu;
-    const head = P.head + 1.6 * n;
-    const [lat, lon] = travel(anchor[0], anchor[1], head + 180, theta);
-    const k = { lat, lon, alt, head, pitch: phi / DEG };
+    const head = P.head + 1.6 * n;                           // toward the north-west, as the settled view
+    const [lat, lon] = travel(HOME[0], HOME[1], head + 180, theta);
+    const k = { lat, lon, alt, head, pitch: phi / DEG, lens: ease(span(u, 0, .30)) };
     const lean = ss(span(s, T.words, T.words + .1));
     k.lon += mx * 1.2 * lean;
     k.lat -= my * .8 * lean;
@@ -364,7 +434,8 @@
     const f = [-s[0] * cp + u0[0] * sp, -s[1] * cp + u0[1] * sp, -s[2] * cp + u0[2] * sp];
     const u = [u0[0] * cp + s[0] * sp, u0[1] * cp + s[1] * sp, u0[2] * cp + s[2] * sp];
     const d = 1 + k.alt;
-    return { pos: [s[0] * d, s[1] * d, s[2] * d], r, u, f, alt: k.alt, lens: [FOCAL, 0, 0] };
+    const l = k.lens == null ? 1 : k.lens;               // 0: cut as the film's last frame, 1: the lens as it is
+    return { pos: [s[0] * d, s[1] * d, s[2] * d], r, u, f, alt: k.alt, lens: [mix(seamLens[0], FOCAL, l), mix(seamLens[1], 0, l), mix(seamLens[2], 0, l)] };
   }
 
   // ── GL ────────────────────────────────────────────────────────────
@@ -388,29 +459,10 @@
     ' float f=n1*.68+n2*.32;float d=(px.y-band)/bandw;float a=strength*exp(-d*d)*smoothstep(.34,.78,f);',
     ' gl_FragColor=vec4(col*a,a);}',
   ].join('\n');
-  // A cloud plate. The quad is the whole window; the plate is placed by geo, repeats mirrored across, and below its
-  // last row the solid body is mirrored on down, so a bank has no bottom edge however far it rises.
-  // grade: the plates are cooler and harder than the photograph; they are brought to its haze and warmth.
-  // open: the bank breaks apart by its own density, the thinnest cloud first, never as a fade of the whole.
-  const FS_BANK = [
-    'precision mediump float;varying vec2 v;uniform sampler2D t,n;uniform vec2 res;',
-    'uniform vec4 geo;uniform vec4 look;uniform vec3 haze,warm;uniform float body,open,time;',
-    'void main(){',
-    ' vec2 q=(v*res-geo.xy)/geo.zw;',
-    ' if(q.y<0.)discard;',
-    ' q.x=1.-abs(mod(q.x,2.)-1.);if(look.w>.5)q.x=1.-q.x;',
-    ' if(q.y>1.){float L=max(1.-body,.02);float m=mod(q.y-1.,2.*L);q.y=m<L?1.-m:1.-L+(m-L);}',
-    ' vec4 c=texture2D(t,clamp(q,vec2(.0004),vec2(.9996)));',
-    ' c.rgb=mix(c.rgb,vec3(.87,.88,.89)*c.a,.12)*vec3(1.02,1.,.965);',
-    ' c.rgb=mix(c.rgb*look.x,haze*c.a,look.y);',
-    ' float L=dot(c.rgb,vec3(.3,.59,.11))/max(c.a,.01);c.rgb*=mix(vec3(1.),warm,smoothstep(.62,.96,L));',
-    ' if(open>0.){',
-    '  vec2 w=v*vec2(res.x/res.y,1.);',
-    '  float d=texture2D(n,w*.42+vec2(time*.004,-time*.006)).g*.62+texture2D(n,w*1.3+vec2(.37,.11)).r*.38;',
-    '  float dens=c.a*(.30+.70*d)*(.86+.14*(c.r+c.g+c.b)/(3.*max(c.a,.01)));',
-    '  float k=smoothstep(open*1.02-.02,open*1.02+.16,dens);',
-    '  c*=k;}',
-    ' gl_FragColor=c*look.z;}',
+  // The flight: two of its frames, blended. alpha below 1 only as it gives way to the ray cast at the seam.
+  const FS_FLIGHT = [
+    'precision mediump float;varying vec2 v;uniform sampler2D a,b;uniform float w,alpha;',
+    'void main(){vec3 c=mix(texture2D(a,v).rgb,texture2D(b,v).rgb,w);gl_FragColor=vec4(c,1.)*alpha;}',
   ].join('\n');
 
   const VS_QUAD = `#version 300 es
@@ -701,7 +753,7 @@ void main() {
     if (!gl) return false;
     prog.plane = program(VS_RECT, FS_PLANE, ['a']);
     prog.mist = program(VS_RECT, FS_MIST, ['a']);
-    prog.bank = program(VS_RECT, FS_BANK, ['a']);
+    prog.flight = program(VS_RECT, FS_FLIGHT, ['a']);
     inset = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 9;       // a ninth map, where the card has the room
     prog.earth = program(VS_QUAD, inset ? FS_EARTH.replace('#version 300 es\n', '#version 300 es\n#define INSET 1\n') : FS_EARTH, ['aP']);
     prog.arc = program(VS_ARC, FS_ARC, ['aArc']);
@@ -762,14 +814,14 @@ void main() {
   // ── what is loaded, and when it is sent to the card ───────────────
   // Pictures are decoded away from the page's own thread where the browser can (createImageBitmap), and cut there into
   // strips of about 2 MB; one strip goes to the card a frame, whatever the film is doing. A whole map in one frame was
-  // a visible stall on a phone (32 MB for Europe by day, 16 for the deck). The hero's own pictures go up at once,
-  // before it arrives. Then the cloud's; then what the view needs as it leaves the cloud (the deck, the day maps,
-  // Cyprus, the weather); then the night's (the lights and the gold), which come in softly over half a second when
-  // they are on the card, so a phone that is slow to fetch them never makes the cloud wait.
+  // a visible stall on a phone (32 MB for Europe by day). The hero's own pictures go up at once, before it arrives.
+  // The flight's frames are fetched next and go to the card one at a time as the playhead reaches them (drawFlight).
+  // Then what the view needs at the seam (the day maps, Cyprus, the weather); then the night's (the lights and the
+  // gold), which come in softly over half a second when they are on the card.
   const queue = [];
-  let heroReady = false, cloudReady = false, earthReady = false, nightReady = false, nightAt = 0, seq = 0;
-  const left = { cloud: 0, earth: 0, night: 0 }, building = {};
-  const PRI = { cloud: 0, earth: 1, night: 2 };
+  let heroReady = false, earthReady = false, nightReady = false, nightAt = 0, seq = 0;
+  const left = { earth: 0, night: 0 }, building = {};
+  const PRI = { earth: 1, night: 2 };
   function pump(now) {
     if (!queue.length) return '';
     const job = queue.shift();
@@ -790,8 +842,7 @@ void main() {
     }
     if (diag) diag.job(job.name + (job.img ? '' : '·' + job.y), performance.now() - t);
     if (done && --left[job.group] === 0) {
-      if (job.group === 'cloud') cloudReady = true;
-      if (job.group === 'earth') { tex.uNoise = tex.noise; earthReady = true; }
+      if (job.group === 'earth') { tex.uNoise = tex.uDeckT = tex.noise; earthReady = true; }
       if (job.group === 'night') { nightReady = true; nightAt = now; }
     }
     return job.name;
@@ -803,7 +854,7 @@ void main() {
     else {
       const rows = Math.max(16, Math.floor((2 << 20) / (img.width * 4)));
       const n = Math.ceil(img.height / rows);
-      const alpha = kind === 'plate';
+      const alpha = false;
       const opts = { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' };
       return Promise.all(Array.from({ length: n }, (_, i) => createImageBitmap(img, 0, i * rows, img.width, Math.min(rows, img.height - i * rows), opts)))
         .then((bs) => {
@@ -835,8 +886,114 @@ void main() {
       .then((b) => createImageBitmap(b, { premultiplyAlpha: alpha ? 'premultiply' : 'none', colorSpaceConversion: 'none' }))
       .catch(() => image(src, low));
 
+  // ── the flight's frames ───────────────────────────────────────────
+  // Fetched and decoded in a worker of their own, so neither ever runs on the page's thread while the film plays: six
+  // fetched at a time, in order, as soon as the hero is up; each decoded when the playhead is near it (need), at most
+  // 28 held at once here; sent to the card only when the playhead reaches it (slotFor). Where a worker cannot decode,
+  // the page does, off its thread where the browser can.
+  const FL = { F: null, set: '', got: 0, fetching: false, bm: new Map(), pending: new Set(), slot: [], at: [-1, -1], head: 0, dir: 1, w: null };
+  let flightReady = false, flightFailed = false;
+  const WORKER = `
+let blobs = [], set = '', base = '';
+const pad = (i) => String(i).padStart(3, '0');
+onmessage = (e) => {
+  const m = e.data;
+  if (m.go) {
+    set = m.set; base = m.base; blobs = [];
+    let next = 0;
+    const one = () => {
+      if (next >= m.n || set !== m.set) return Promise.resolve();
+      const i = next++;
+      const get = () => fetch(base + pad(i) + '.webp').then((r) => { if (!r.ok) throw new Error(r.status); return r.blob(); });
+      return get().catch(get).then((b) => { if (set === m.set) { blobs[i] = b; postMessage({ got: i }); } }, () => {}).then(one);
+    };
+    Promise.all([0, 1, 2, 3, 4, 5].map(one)).then(() => { if (set === m.set) postMessage({ done: true }); });
+  } else if (m.need != null) {
+    const b = blobs[m.need];
+    if (!b) { postMessage({ miss: m.need }); return; }
+    if (typeof createImageBitmap !== 'function') { postMessage({ miss: m.need, set: m.set, blob: b }); return; }
+    createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+      .then((bm) => postMessage({ frame: m.need, set: m.set, bm }, [bm]), () => postMessage({ miss: m.need, set: m.set, blob: b }));
+  }
+};`;
+  function fetchFlight() {
+    const set = desk ? 'd' : 'm', F = FLIGHT[set];
+    Object.assign(FL, { F, set, got: 0, fetching: true, head: 0, dir: 1, have: [] });
+    FL.bm.forEach((b) => b.close()); FL.bm.clear(); FL.pending.clear(); FL.at = [-1, -1];
+    flightReady = false; flightFailed = false;
+    if (!F.n || !bitmaps || typeof Worker !== 'function') { flightFailed = true; FL.fetching = false; if (FL.done) FL.done(); return; }
+    if (!FL.w) {
+      try { FL.w = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))); } catch (e) { FL.w = null; }
+      if (!FL.w) { flightFailed = true; FL.fetching = false; if (FL.done) FL.done(); return; }
+      FL.w.onmessage = (e) => {
+        const m = e.data;
+        if (m.got != null) {
+          FL.have[m.got] = true;
+          while (FL.got < FL.F.n && FL.have[FL.got]) FL.got++;
+          if (m.got < 16) need(m.got);                       // the first second is decoded before it is needed
+          if (!flightReady && FL.got >= Math.min(FL.F.n, 12) && [0, 1, 2, 3].every((j) => FL.bm.has(j) || j >= FL.F.n)) { flightReady = true; wake(); }
+        } else if (m.done) {
+          FL.fetching = false;
+          if (FL.got < 4) flightFailed = true;
+          if (FL.done) FL.done();
+          wake();
+        } else if (m.frame != null) {
+          FL.pending.delete(m.frame);
+          if (m.set !== FL.set) { m.bm.close(); return; }
+          FL.bm.set(m.frame, m.bm);
+          if (FL.bm.size > 28) {
+            const c = FL.head;
+            [...FL.bm.keys()].sort((x, y) => Math.abs(y - c) - Math.abs(x - c)).slice(0, FL.bm.size - 28)
+              .forEach((j) => { FL.bm.get(j).close(); FL.bm.delete(j); });
+          }
+          if (!flightReady && FL.got >= Math.min(FL.F.n, 12) && [0, 1, 2, 3].every((j) => FL.bm.has(j) || j >= FL.F.n)) flightReady = true;
+          wake();
+        } else if (m.miss != null) {
+          // the worker could not decode it: the page does
+          if (!m.blob || m.set !== FL.set) { FL.pending.delete(m.miss); return; }
+          createImageBitmap(m.blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })
+            .then((bm) => FL.w.onmessage({ data: { frame: m.miss, set: m.set, bm } }), () => FL.pending.delete(m.miss));
+        }
+      };
+      FL.w.onerror = () => { if (!flightReady) { flightFailed = true; FL.fetching = false; if (FL.done) FL.done(); wake(); } };
+    }
+    FL.w.postMessage({ go: true, set, n: F.n, base: new URL(`flight/${set}/`, location.href).href });
+  }
+  // ask for frame i to be decoded, if it is fetched and not here or on its way
+  function need(i) {
+    if (!FL.F || i < 0 || i >= FL.F.n || !FL.have[i] || FL.bm.has(i) || FL.pending.has(i)) return;
+    FL.pending.add(i);
+    FL.w.postMessage({ need: i, set: FL.set });
+  }
+  // the nearest frame to i that is decoded or already on the card
+  function nearest(i) {
+    for (let d = 0; d < FL.F.n; d++) for (const j of [i - d, i + d]) {
+      if (j >= 0 && j < FL.F.n && (FL.at[0] === j || FL.at[1] === j || FL.bm.has(j))) return j;
+    }
+    return -1;
+  }
+  // which of the two textures holds frame i, sending it to the card if neither does (never into the one holding `keep`)
+  function slotFor(i, keep) {
+    if (FL.at[0] === i) return 0;
+    if (FL.at[1] === i) return 1;
+    const k = FL.at[0] === keep ? 1 : 0;
+    const t = performance.now();
+    gl.activeTexture(gl.TEXTURE0);
+    if (!FL.slot[k]) {
+      FL.slot[k] = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, FL.slot[k]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, FL.F.w, FL.F.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      setParams('exact', FL.F.w, FL.F.h);
+    } else gl.bindTexture(gl.TEXTURE_2D, FL.slot[k]);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, FL.bm.get(i));
+    FL.at[k] = i;
+    FL.sent = (FL.sent || 0) + 1;
+    if (diag && performance.now() - t > 4) diag.job('frame ' + i, performance.now() - t);
+    return k;
+  }
+
   // Each program is drawn once, into one pixel, before it is first needed, so the driver builds it while the page is
-  // still arriving and not under the reader's hand: the mist as the scroll starts, the cloud, the ray cast as it opens.
+  // still arriving and not under the reader's hand: the mist as the scroll starts, the flight, the ray cast at the seam.
   function warm() {
     const t = performance.now();
     gl.viewport(0, 0, 1, 1);
@@ -848,10 +1005,11 @@ void main() {
     gl.bindTexture(gl.TEXTURE_2D, tex.noise);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex.noise);
-    for (const pr of [prog.plane, prog.mist, prog.bank]) {
+    for (const pr of [prog.plane, prog.mist, prog.flight]) {
       useRect(pr);
       gl.uniform4f(pr.u.r, -1, 1, 2, -2);
       gl.uniform4f(pr.u.uvr, 0, 0, 1, 1);
+      if (pr === prog.flight) { gl.uniform1i(pr.u.a, 0); gl.uniform1i(pr.u.b, 0); gl.uniform1f(pr.u.alpha, 0); }
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     drawEarth(T.gold[0] + .3, 0);                          // the ray cast, and the routes over it
@@ -864,7 +1022,7 @@ void main() {
   // ── state the page reads ──────────────────────────────────────────
   const flags = {};
   const flag = (el, name, on) => { if (flags[name] === on) return; flags[name] = on; el.classList.toggle(name, on); };
-  let deep = false, under = false, opened = 0, lastNow = 0;
+  let deep = false, under = false, lastNow = 0;
 
   function step(now) {
     const dt = lastNow ? Math.min(.05, (now - lastNow) / 1000) : 0;
@@ -881,20 +1039,17 @@ void main() {
     const rangesTop = oy + (META.planes.ranges[0] + 8) * scale - lift('ranges', S);
     deep = valleyTop < deckBottom + (deep ? 34 : 12);
     under = rangesTop < navBottom + (under ? 30 : 8);
-    flag(hero, 'is-deep', deep || S > T.hero);
+    flag(hero, 'is-deep', deep || S > Math.min(T.hero, T.lift[0]));
 
-    // how far the nearest bank has opened: with the film, quickest at first so the window is never a still wall of
-    // cloud, but never faster than 0.45 s from whole to gone, so an Earth that arrives late opens it on a clock
-    const openT = earthReady ? 1 - Math.pow(1 - span(S, T.open[0], T.open[1]), 1.8) : 0;
-    opened = frozen != null || openT < opened ? openT : Math.min(openT, opened + dt / .45);
-
-    flag(film, 'is-earth', S > T.open[0] + .02 && earthReady);
+    // the scene behind the land is the flight (or, if it could not be had, the Earth): from then the photograph's sky
+    // and the title under the mountains are never seen again until the view comes back down
+    flag(film, 'is-earth', S > T.lift[0] + .005 && (flightReady || (flightFailed && earthReady)));
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0));
-    // The bar: away while the land or the cloud would be under it; back, light on dark, with the words; away again
-    // while the film lets go, so the words leaving under it never meet its links; and on a ground of its own only once
-    // the canvas has gone from under it (an opaque bar is never laid over the canvas).
+    // The bar: away while the land would be under it and all through the flight; back, light on dark, with the words;
+    // away again while the film lets go, so the words leaving under it never meet its links; and on a ground of its
+    // own only once the canvas has gone from under it (an opaque bar is never laid over the canvas).
     const out = T.end + 1 - navBottom / Math.max(1, Hh);
-    flag(html, 'is-nav-away', (S < T.open[0] && under) || (S >= T.banks[FRONT][0] && S < T.words) || (S >= T.foot[0] && S < out));
+    flag(html, 'is-nav-away', (S < T.lift[0] && under) || (S >= T.lift[0] && S < T.words) || (S >= T.foot[0] && S < out));
     flag(html, 'is-orbit-dark', S >= T.words - .05);
     flag(html, 'is-nav-ground', S >= out);
   }
@@ -914,10 +1069,11 @@ void main() {
 
   // Every layer is drawn only over the rows where it can be seen: a mist is a band, not the window, and nothing is
   // drawn where the planes in front of it are solid. Each pixel a phone does not shade is a pixel it has time for.
-  // hidden: the highest row c such that rows c..y are all covered by the solid part of the planes in front of `k`.
+  // hidden: the highest row c such that rows c..y are all covered by the solid part of the planes in front of `k`
+  // (with k null, of all of them: what the flight behind them can skip).
   function hidden(k, s, y) {
     const iv = [];
-    for (let j = ORDER.indexOf(k) + 1; j < ORDER.length; j++) {
+    for (let j = k ? ORDER.indexOf(k) + 1 : 0; j < ORDER.length; j++) {
       const n = ORDER[j], r = rect(n, s);
       iv.push([r[1] + (META.solid[n] - META.planes[n][0]) * scale, r[1] + r[3]]);
     }
@@ -935,7 +1091,7 @@ void main() {
     return true;
   }
 
-  // how far each plane sinks into the air as the cloud comes in: the distance goes first
+  // how far each plane sinks into the air as the view lifts off: the distance goes first
   const FOG = { far: .46, ranges: .40, valley: .26, near: 0, fern: 0 };
   function drawPlane(k, s) {
     const r = rect(k, s);
@@ -949,7 +1105,7 @@ void main() {
     gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
     gl.uniform4f(pr.u.uvr, 0, (y0 - r[1]) / r[3], 1, (y1 - y0) / r[3]);
     gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
-    gl.uniform1f(pr.u.fog, FOG[k] * ss(span(s, T.banks[0][0], T.banks[0][1])));
+    gl.uniform1f(pr.u.fog, FOG[k] * ss(span(s, T.lift[0], T.lift[1])));
     gl.uniform1f(pr.u.choke, k === 'far' || k === 'ranges' ? ss(heroP(s) / .3) : 0);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -974,103 +1130,6 @@ void main() {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  // The cloud takes on the sunset it is about to open onto, from a little before it covers the window.
-  const warmth = (s) => { const w = ss(span(s, T.open[0] - .12, T.open[0] + .10)); return [1, 1 - .07 * w, 1 - .17 * w]; };
-  // open: how far the nearest bank has broken apart (0 whole .. 1 gone); it is flown through as it breaks.
-  function drawBank(i, s, time, open) {
-    const B = BANKS[i], P = PLATES[B.plate];
-    if (!tex[B.plate] || open >= 1) return;
-    let [pw, ph] = plateSize(i);
-    const crest = bankCrest(i, Math.min(s, T.open[0]));
-    let y = crest - P.crest * ph;
-    if (y >= Hh) return;
-    // drift: a slow sway of its own, and a little sideways travel as it rises
-    const room = B.wide ? Math.max(0, pw - W) / 2 : pw;
-    let x = (W - pw) / 2 + room * .7 * Math.sin(time * .012 + i * 1.7) + (Math.min(s, T.open[0]) - T.banks[i][0]) * W * .035 * (i % 2 ? 1 : -1);
-    if (B.wide) x = clamp(x, W - pw, 0);
-    if (i === FRONT && s > T.open[0]) {                   // through it: the bank grows about the middle of the window, faster as it comes
-      const z = 1 + .8 * Math.pow(span(s, T.open[0], T.open[1]), 1.4);
-      x = W / 2 + (x - W / 2) * z; y = Hh / 2 + (y - Hh / 2) * z; pw *= z; ph *= z;
-    }
-    const w = warmth(s);
-    const pr = prog.bank;
-    useRect(pr);
-    // from the plate's first row down; a bank behind the planes stops where they are solid
-    if (!rows(pr, y, i < FRONT ? hidden(B.after, s, Hh) + 1 : Hh)) return;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex[B.plate]);
-    gl.uniform1i(pr.u.t, 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, tex.noise);
-    gl.uniform1i(pr.u.n, 1);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.uniform2f(pr.u.res, W, Hh);
-    gl.uniform4f(pr.u.geo, x, y, pw, ph);
-    gl.uniform4f(pr.u.look, B.exp, B.haze, 1, B.flip ? 1 : 0);
-    gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
-    gl.uniform3f(pr.u.warm, w[0], w[1], w[2]);
-    gl.uniform1f(pr.u.body, P.body);
-    gl.uniform1f(pr.u.open, open);
-    gl.uniform1f(pr.u.time, time);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-
-  // Flown through: a nearer sheet of the same cloud, mirrored and moved a third of a plate across so its shapes are
-  // its own. It grows faster and breaks up sooner than the bank behind it, so the cloud has depth as the view passes
-  // through: near cloud streams past, far cloud parts slowly. It comes in while the window is already all cloud.
-  function drawThrough(s, time, open) {
-    const P = PLATES.bank;
-    const a = ss(span(s, T.open[0] - .03, T.open[0] + .01));
-    const o = clamp(open * 1.7, 0, 1);
-    if (!tex.bank || a <= .002 || o >= 1) return;
-    let [pw, ph] = plateSize(FRONT);
-    let y = bankCrest(FRONT, T.open[0]) - P.crest * ph;
-    let x = (W - pw) / 2 - pw * .33;
-    const z = 1.12 + 1.9 * Math.pow(span(s, T.open[0], T.open[1]), 1.3), cx = W * .5, cy = Hh * .42;
-    x = cx + (x - cx) * z; y = cy + (y - cy) * z; pw *= z; ph *= z;
-    const w = warmth(s);
-    const pr = prog.bank;
-    useRect(pr);
-    if (!rows(pr, y, Hh)) return;
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex.bank);
-    gl.uniform1i(pr.u.t, 0);
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, tex.noise);
-    gl.uniform1i(pr.u.n, 1);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.uniform2f(pr.u.res, W, Hh);
-    gl.uniform4f(pr.u.geo, x, y, pw, ph);
-    gl.uniform4f(pr.u.look, 1, .04, a, 0);
-    gl.uniform3f(pr.u.haze, HAZE[0], HAZE[1], HAZE[2]);
-    gl.uniform3f(pr.u.warm, w[0], w[1], w[2]);
-    gl.uniform1f(pr.u.body, P.body);
-    gl.uniform1f(pr.u.open, o);
-    gl.uniform1f(pr.u.time, time + 37);                  // its own breaks, not the bank's
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
-
-  // what is flown through last: a veil of mist that grows past the view as it leaves the cloud
-  const wispsAt = (s) => .80 * ss(span(s, T.open[0] - .06, T.open[0] + .01)) * (1 - ss(span(s, T.open[0] + .05, T.open[0] + .20)));
-  function drawWisps(s, alpha) {
-    if (!tex.wisps || alpha <= .002) return;
-    const z = 1 + 1.6 * span(s, T.open[0] - .06, T.open[0] + .20);
-    const ph = Math.max(Hh, W / PLATES.wisps.aspect) * z, pw = ph * PLATES.wisps.aspect;
-    const pr = prog.bank;
-    useRect(pr);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, tex.wisps);
-    rows(pr, 0, Hh);
-    gl.uniform2f(pr.u.res, W, Hh);
-    gl.uniform4f(pr.u.geo, (W - pw) / 2, (Hh - ph) / 2, pw, ph);
-    gl.uniform4f(pr.u.look, 1.12, 0, alpha, 0);
-    gl.uniform3f(pr.u.haze, 1, 1, 1);
-    const w = warmth(s);
-    gl.uniform3f(pr.u.warm, w[0], w[1], w[2]);
-    gl.uniform1f(pr.u.body, 1);
-    gl.uniform1f(pr.u.open, 0);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  }
 
   function drawEarth(s, clock) {
     const cam = camera(poseAt(s));
@@ -1092,9 +1151,7 @@ void main() {
     gl.uniform3fv(pr.u.uDeckC, deckC);
     gl.uniform3fv(pr.u.uDeckR, deckR);
     gl.uniform3fv(pr.u.uDeckU, deckU);
-    // the cloud the ascent rose from is gone by the time the whole island is in the frame
-    const brk = ss(span(u, .12, .24));
-    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, brk < 1 ? 1 : 0, brk);
+    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, 0, 1);    // the cloud is the film's now: the ray cast draws none of its own
     if (inset) gl.uniform4f(pr.u.uCy, CY[0] * DEG, CY[1] * DEG, CY[2] * DEG, CY[3] * DEG);
     ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].concat(inset ? ['uCyDay'] : []).forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
@@ -1135,6 +1192,45 @@ void main() {
     if (pr.u.uRes) gl.uniform2f(pr.u.uRes, canvas.width, canvas.height);
   }
 
+  // The flight: the frames either side of the playhead, blended. Frames are decoded a little ahead in the direction of
+  // travel (need) and go to the card only when the playhead reaches them, into one of two textures, so moving on by a
+  // frame sends one picture. If a frame is not decoded yet the nearest one that is stands in; nothing waits.
+  function drawFlight(s, alpha) {
+    const F = FL.F;
+    const f = frameOf(span(s, T.flight[0], T.flight[1]), F);
+    let i0 = Math.min(Math.floor(f), F.n - 2), w = clamp(f - i0, 0, 1);
+    const dir = i0 > FL.head ? 1 : i0 < FL.head ? -1 : FL.dir;
+    FL.dir = dir; FL.head = i0;
+    for (let j = -3; j <= 12; j++) need(i0 + j * dir);
+    let a = i0, b = i0 + 1;
+    const has = (i) => FL.at[0] === i || FL.at[1] === i || FL.bm.has(i);
+    if (!has(a) || !has(b)) {
+      const c = nearest(w < .5 ? a : b);
+      if (c < 0) return;
+      a = b = c; w = 0;
+    }
+    const ta = slotFor(a, -1), tb = a === b ? ta : slotFor(b, a);
+    const pr = prog.flight;
+    useRect(pr);
+    const m = ease(span(s, T.lift[0], T.lift[1]));
+    const [qx, qy, qw, qh] = quadStart.map((v, j) => mix(v, quadEnd[j], m));
+    const y1 = s < T.lift[1] ? hidden(null, s, Hh) + 1 : Hh;
+    if (y1 < .5) return;
+    const c = clipRect(0, 0, W, Math.min(Hh, y1));
+    gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
+    gl.uniform4f(pr.u.uvr, -qx / qw, -qy / qh, W / qw, Math.min(Hh, y1) / qh);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, FL.slot[ta]);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, FL.slot[tb]);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.uniform1i(pr.u.a, 0);
+    gl.uniform1i(pr.u.b, 1);
+    gl.uniform1f(pr.u.w, w);
+    gl.uniform1f(pr.u.alpha, alpha);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
   function draw(now) {
     const clock = frozenT != null ? frozenT : (now - t0) / 1000;
     const s = Math.min(S, T.end);
@@ -1142,23 +1238,21 @@ void main() {
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    // The change of scene happens only under cloud: once the nearest bank covers the window the Earth goes in beneath
-    // it and the bank breaks apart, thinnest cloud first, as the view flies up through it. If the Earth is not on the
-    // card yet the cloud holds, still moving, and opens on its own clock when it is.
-    const earthOn = s >= T.open[0] && earthReady;
+    // From the moment the title is under the mountains the flight is behind the land, and the land falls away over it.
+    // At the film's last frame the ray cast takes over, cut as the frame was, the frame giving way to it over the last
+    // SEAM.x of a screen. Without the film (it could not be fetched) the Earth itself is behind the land.
+    const flying = flightReady && s > T.lift[0] && s < T.flight[1];
+    const earthOn = earthReady && (s >= T.flight[1] - SEAM.x || (flightFailed && s > T.lift[0]));
     if (earthOn) drawEarth(s, clock);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    if (!earthOn && heroReady && !covered(s)) {
+    if (flying) drawFlight(s, earthOn ? 1 - ss(span(s, T.flight[1] - SEAM.x, T.flight[1])) : 1);
+    if (heroReady && s < T.lift[1]) {
       for (const k of ORDER) {
         drawPlane(k, s);
         for (const m of MIST) if (m.after === k) drawMist(m, s, clock);
-        BANKS.forEach((B, i) => { if (B.after === k && i < FRONT) drawBank(i, s, clock, 0); });
       }
     }
-    drawBank(FRONT, s, clock, earthOn ? opened : 0);
-    if (earthOn) drawThrough(s, clock, opened);
-    drawWisps(s, wispsAt(s));
   }
 
   // ── ?debug=film: what the device itself measures, for a screenshot from the phone ──
@@ -1223,7 +1317,7 @@ void main() {
     lastJob = job;
     last = now;
     if (heroReady) draw(now);
-    if (frozen != null && (queue.length || !earthReady || !nightReady)) tail = 3;   // a held frame runs on a few frames past its last upload
+    if (frozen != null && (queue.length || !earthReady || !nightReady || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
     if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -1243,28 +1337,28 @@ void main() {
   const skyReady = image(`planes/${set}/sky.jpg`).then(() => { sky.src = `planes/${set}/sky.jpg`; }, () => {});
 
   // The maps of Europe go up whole only where the frame is wide enough to show them: on a phone the half-size maps
-  // already give each pixel of Europe a texel of its own, at a quarter of the memory and of the time to send. Where
-  // the ascent comes down close, over Cyprus, the inset carries the detail. The side views of the cloud and the deck
-  // go up at the size the window is.
+  // already give each pixel of Europe a texel of its own, at a quarter of the memory and of the time to send. Over
+  // Cyprus, at the seam, the inset carries the detail.
   const t4k = gl.getParameter(gl.MAX_TEXTURE_SIZE) >= 4096;
   const big = W * dpr > 1600 && t4k;
-  const m = big ? '' : '-m', md = m, pm = W * dpr > 1300 ? '' : '-m', dk = W * dpr > 1300 ? '' : '-m';
+  const m = big ? '' : '-m', md = m;
   Promise.all(ORDER.map((k) => load(`planes/${set}/${k}.webp`, true)).concat([load('noise.png', false), skyReady])).then((list) => {
     ORDER.forEach((k, i) => { tex[k] = upload(list[i], 'plane'); });
     tex.noise = upload(list[ORDER.length], 'noise');
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving mid-page: no entrance to sit through
-    window.__film = { state: () => ({ S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, cloudReady, earthReady, nightReady, settled }) };
-    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · cloud ${pm ? 'half' : 'full'} · deck ${dk ? 'half' : 'full'} · ${bitmaps ? 'bitmaps' : 'images'}`);
+    window.__film = { state: () => ({ T, tilt: cfg.tilt, scale, horizonY, Hh, W, quadStart, S, St, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf }) };
+    // a held film (?film=) can be moved to another point without a reload
+    if (frozen != null) window.__film.seek = (x) => { frozen = +x; readScroll(); tail = 3; wake(); };
+    if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · flight ${FL.F ? FL.set + ' ' + FL.F.w + '×' + FL.F.h + ' ×' + FL.F.n : 'none'} · ${bitmaps ? 'bitmaps' : 'images'}`);
     wake();
-    // then the cloud, then the Earth: fetched now, sent to the card as the page allows
-    const group = (name, src, kind, g) => { left[g]++; return load(src, kind === 'plate', true).then((img) => enqueue(name, img, kind, g)); };
-    return Promise.all([
-      group('bank', `clouds/bank${pm}.webp`, 'plate', 'cloud'),
-      group('sea', `clouds/sea${pm}.webp`, 'plate', 'cloud'),
-      group('wisps', `clouds/wisps${pm}.webp`, 'plate', 'cloud'),
-      group('uDeckT', `clouds/deck${dk}.webp`, 'plate', 'earth'),
+    // then the flight's frames, and once they are in, the Earth's maps (needed only at the flight's end), sent to the
+    // card as the page allows
+    const framesIn = new Promise((res) => { FL.done = res; setTimeout(res, 12000); });
+    fetchFlight();
+    const group = (name, src, kind, g) => { left[g]++; return load(src, false, true).then((img) => enqueue(name, img, kind, g)); };
+    return framesIn.then(() => Promise.all([
       group('uGDay', 'earth/g-day.webp', 'map', 'earth'),
       group('uEDay', `earth/eu-day${md}.webp`, 'tile', 'earth'),
       inset ? group('uCyDay', 'earth/cy-day.webp', 'tile', 'earth') : null,
@@ -1272,7 +1366,7 @@ void main() {
       group('uGNight', 'earth/g-night.webp', 'map', 'night'),
       group('uENight', `earth/eu-night${m}.webp`, 'tile', 'night'),
       group('uArrive', 'earth/arrive.webp', 'exact', 'night'),
-    ]).then(wake);
+    ])).then(wake);
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
 
   window.addEventListener('scroll', () => { readScroll(); wake(); }, { passive: true });
@@ -1285,6 +1379,6 @@ void main() {
   mqDesk.addEventListener('change', () => { layout(); readScroll(); wake(); });
   new IntersectionObserver((en) => { visible = en[0].isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', wake);
-  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); heroReady = cloudReady = earthReady = nightReady = false; tex = {}; queue.length = 0; });
+  canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); heroReady = earthReady = nightReady = flightReady = false; tex = {}; queue.length = 0; FL.slot = []; FL.at = [-1, -1]; });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
 })();

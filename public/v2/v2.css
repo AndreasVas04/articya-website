@@ -301,9 +301,10 @@ html.is-nav-ground .nav { background: var(--space); }
 }
 
 /* With WebGL the two become the act: one pinned stage, one canvas, the words over it. The film is its score's
-   length (film.js, T.end) plus one screen. Both are in lvh, the window with the browser's bars put away: once a phone
-   scrolls and its bar shrinks, an svh stage stopped short of the bottom of the screen and left a pale strip there. */
-.film.is-act { height: 357lvh; }
+   length (film.js, T.end) plus one screen, set by film.js (a desktop's is a tenth of a screen longer); this is a
+   phone's. Both are in lvh, the window with the browser's bars put away: once a phone scrolls and its bar shrinks, an
+   svh stage stopped short of the bottom of the screen and left a pale strip there. */
+.film.is-act { height: 303lvh; }
 .film.is-act .film__stage { position: sticky; top: 0; height: 100lvh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
   display: block;
