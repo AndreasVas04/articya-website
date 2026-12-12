@@ -409,7 +409,7 @@ uniform vec4 uReg;      // the Europe tile: lon0, lon1, lat0, lat1 (radians)
 uniform vec4 uAir;      // clock (s), how far the weather has turned (rad), the routes' progress q, how present the weather is
 uniform vec4 uTone;     // exposure, how far the foot has gone to space, how far the edges fall away, unused
 uniform vec3 uDeckC, uDeckR, uDeckU;   // the cloud the ascent starts on: its centre and its axes on the ground
-uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), how present it is, unused
+uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), whether it is there, how far it has broken up (0..1)
 uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive, uDeckT;
 out vec4 o;
 
@@ -440,9 +440,13 @@ vec3 airColour(float mu) {
 vec4 deckAt(vec3 p) {
   vec2 uv = vec2(.5 + dot(p, uDeckR) / uDeck.x * .5, .5 - dot(p, uDeckU) / uDeck.x * .5);
   vec2 e = min(uv, 1. - uv);
-  float edge = smoothstep(0., .16, min(e.x, e.y)) * step(0., dot(p, uDeckC));
+  // its border is cloud, not a square: the falloff is pushed in and out by noise
+  float edge = smoothstep(0., .22, min(e.x, e.y) + (texture(uNoise, uv * 2.3).r - .5) * .16) * step(0., dot(p, uDeckC));
   if (edge <= 0.) return vec4(0.);
-  return texture(uDeckT, uv) * edge;
+  vec4 c = texture(uDeckT, uv) * edge;
+  // it breaks up by its own density as the view climbs away from it, the thinnest cloud first: never a fade
+  float dens = c.a * (.78 + .44 * texture(uNoise, uv * 3.7).g);
+  return c * smoothstep(uDeck.w * 1.36 - .14, uDeck.w * 1.36 + .02, dens);
 }
 
 void main() {
@@ -976,7 +980,9 @@ void main() {
     gl.uniform3fv(pr.u.uDeckC, deckC);
     gl.uniform3fv(pr.u.uDeckR, deckR);
     gl.uniform3fv(pr.u.uDeckU, deckU);
-    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, 1 - ss(span(u, .46, .72)), 0);
+    // the cloud the ascent rose from is gone by the time the whole island is in the frame
+    const brk = ss(span(u, .26, .50));
+    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, brk < 1 ? 1 : 0, brk);
     ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
       gl.bindTexture(gl.TEXTURE_2D, tex[name]);
