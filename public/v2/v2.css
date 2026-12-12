@@ -36,8 +36,10 @@
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
   :root { --ridge: .68; --nav-h: 104px; }
 }
-@media (min-width: 1440px) { :root { --body: 19px; } }
-@media (min-width: 1920px) { :root { --body: 20px; } }
+/* One paragraph size for a window. On a desktop it grows with the window, as the display type does (7vw, 11.5vw), so it
+   keeps its place beside it: 19px at 1440, 23 at 1710, no more than 2.4svh in a short window, 26 at most. */
+@media (min-width: 1440px) { :root { --body: max(19px, min(1.35vw, 2.4svh, 26px)); } }
+@media (min-width: 1920px) { :root { --body: max(20px, min(1.35vw, 2.4svh, 26px)); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
