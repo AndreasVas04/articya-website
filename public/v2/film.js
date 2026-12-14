@@ -97,6 +97,7 @@
   };
   const BACK = 1.6;           // a scroll up plays it back this many times as fast: 2.1 s
   const LAND = .30;           // going on, the last of it glides in: from 0.30 s before the end its speed falls by e every 0.30 s
+  const FOOT = .10;           // scrolling on from the words, the Earth's foot has gone to space within this share of a window
   const HOLD = .12;           // if the flight's first frames are not in yet, it waits here: the title just setting
   // the night keeps its own clock, in seconds from the words' arrival, and runs once
   const NIGHT = [0, 4.0];     // the sun goes down across Europe
@@ -168,7 +169,7 @@
   let W = 0, Hh = 0, dpr = 1, thrift = 1, desk = false, cfg = CFG.mob, scale = 1, ox = 0, oy = 0;
   let navBottom = 0, settled = null, set = 'm';
 
-  let takeC = [0, 0], zEnd = 2, skyXY = [0, 0], skyDy = null, pageMax = 1;
+  let takeC = [0, 0], zEnd = 2, skyXY = [0, 0], skyDy = null;
   function layout() {
     W = stage.clientWidth;
     Hh = stage.clientHeight;
@@ -203,7 +204,6 @@
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
 
     navBottom = navEl ? navEl.offsetHeight : 0;
-    pageMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);   // how far the page scrolls on
     settle();
     place();
   }
@@ -1029,9 +1029,10 @@ onmessage = (e) => {
     const nT = after < 0 ? 0 : ss(span(after, NIGHT[0], NIGHT[1])), gT = after < 0 ? 0 : span(after, GOLD[0], GOLD[1]);
     nightP = frozen != null || nT >= nightP ? nT : Math.max(nT, nightP - dt * 2);
     goldP = frozen != null || gT >= goldP ? gT : Math.max(gT, goldP - dt * 2);
-    // as the page scrolls on to the footer, the film's lower edge gives way to space
+    // as the page scrolls on, the film's lower edge gives way to space, within the first tenth of a window: what
+    // follows it stands on that dark
     const y = frozen != null ? 0 : window.scrollY;
-    footP = !held() ? ss(y / pageMax) : 0;
+    footP = !held() ? ss(clamp(y / (FOOT * Hh), 0, 1)) : 0;
 
     // The bar: away all through the take-off; back, light on dark, with the words; away again while the page scrolls
     // on, so the words leaving under it never meet its links.
