@@ -18,6 +18,7 @@ before anything moves.
 | On seeing the orbit act (12 Dec) | Four things. The logo must be the official one, as it was. The hero's cuts must be perfect (the tree carried part of a house). After the hero the transition took too long: "an all-white screen, not smooth at all". "What we do" beside the Earth "looks very plain", and scrolling again only for three numbers to appear "is pointless"; "mediocre work, continue with better thinking, more creativity". |
 | The logo's ground (12 Dec) | Shown it on a pine disc, on a white disc and bare on the sky, he chose **bare**: the file exactly as it is, with the wordmark beside it as on the live site. |
 | Tools (12 Dec) | "Use as much usage and as many agents as needed … Figma, Figma Weave." Each Weave run is still quoted and approved before it runs. |
+| The next beat (13–14 Dec) | After the take-off, the words and the iPad ("all fine now"): go on with Youth Exchanges / Training Courses. No new photographs were brought, so the two the live site shows for them are used, only cut. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -27,7 +28,9 @@ no generated activities); the device is the gate, not a report.
 **The ground is the sky.** Every chapter stands on the real sky colour of its own photograph, and the land
 rises out of that sky in planes cut from the photograph itself. Read down the page, the sky moves through one
 day — the frames carry their real hours: the valley at 15:35, the dusk vista at 20:13, the lane at first light,
-06:30. The page ends on a morning, under "Your adventure starts here."
+06:30. The page ends on a morning, under "Your adventure starts here." (The two rooms keep to it in their own way:
+the evening of the exchange, taken at 23:02, is a lit room in the night, and the morning at the cabin stands on its
+own sky.)
 
 Once, the page leaves the ground altogether, on one scroll: the title sets like the sun, the view takes off over a
 sea of cloud and out over Cyprus, and "What we do" is said from orbit, where all of it shows at once.
@@ -63,7 +66,7 @@ One device per beat, never the same twice running. Only the first two exist yet.
 | Arrival — "We are ArtiCYa" | arrival | depth stage: five planes of one photograph; the page holds still | **built** (`/v2/`) |
 | the take-off | flight | one scroll, then it plays by itself (the words at 3.4 s): the title sets, the land swells and falls away as one piece, a film made for the page tips down over a sea of cloud that clears onto Cyprus; on its last frame our own Earth takes over and climbs to Europe. Everything moves one way | **built** (`/v2/`) |
 | What we do | scale | Europe from orbit at dusk, the words and numbers in the dark above the horizon from the moment the view settles; night falls across Europe, routes leave Cyprus, each country they reach turns gold through its own lights | **built** (`/v2/`) |
-| Youth Exchanges / Training Courses | choice | lateral: the page turns sideways between two rooms, each photograph a standing print | planned |
+| Youth Exchanges / Training Courses | choice | lateral: two rooms side by side on one pinned stage. The evening of the intercultural night (its file says 23:02) is a lit room in the dark the Earth leaves; one push turns the page across a hard wall to the morning outside the cabin, whose land rises in three planes out of its own sky | **built** (`/v2/`) |
 | What you gain | appetite | typographic: four lines at title scale on a golden-hour ground | planned |
 | "Your adventure starts here." — **the peak** | a beginning | second depth stage: dusk to first light under the hand | planned |
 
@@ -195,6 +198,59 @@ come at 3.4 s and the view is still by 3.9 s. The night (0–4.0 s, eased in and
 - `?film=0.7` and its neighbours hold the flight too; `__film.seek(s)` moves a held film without a reload, for a
   test stepping through it.
 
+## How the rooms are made
+
+Down the page is time; sideways is the choice. The page's day goes on through them: the afternoon of the hero, the
+night from orbit, the evening of the exchange (AboutImage1's own clock: 27 July 2025, 23:02), the next morning at
+the cabin. `public/v2/rooms.js`, `public/v2/rooms/`, the stylesheet's rooms section; `design/rebuild/tools/rooms.py`
+makes the pictures.
+
+- **The photographs.** Nothing is retouched. The evening is one print, resized. The morning (1536 × 2048, a file in
+  8 px blocks) is cut into three planes over a field of its own sky's colours: the near row of the circle with its
+  chairs (each person found with Segment Anything from a point or two, depth finishing the heads it stops short of,
+  the outline matted in the image and the colours either side of it parted), the cabin with the far side, and the
+  trees behind the cabin (parted from it on the roof's own line). The sky is a 25 × 29 grid of control colours that
+  a cubic B-spline runs through; the page draws the same spline as the morning room's ground, so behind the land
+  stands exactly the field the land was cut against and at rest the picture is whole.
+- **The stage.** One window high (100lvh), the two rooms on a track twice as wide. On a phone the words stand over
+  the photograph; on a desktop beside it, at the height of the people in it, the two rooms mirrored so the
+  photographs stand back to back at the wall. The wall is a hard vertical seam: night against morning.
+- **Arriving.** As the stage comes up, the lit room grows from a small window to its place (from 50% of its size on a
+  phone, 30% on a desktop). Its size keeps a clock of its own behind the scroll (time constant 0.14 s): a slow scroll
+  it follows closely; after a hard flick it is at about 70% as the stage lands and at its place 0.4 s later, so the
+  landing is not a dead stop. The words come on their clock (title 1.1 s, a line after a line; the paragraph after).
+- **One push, one turn.** The turn is measured on the scroll, over 0.55 of a window on a phone and 0.70 on a desktop,
+  and played by a spring that never crosses faster than 0.8 s wall to wall. A *push* is one deliberate act: a finger
+  put down, a swipe on a trackpad with its momentum, a notch of a wheel, a key. A push made in a room turns the page,
+  and left part way the turn finishes the way it was going (under 24 px it goes back). A push that only carried the
+  page in from outside is caught by the room it reaches, under a finger too. What is left of a hard push after its
+  work is done runs out unseen: behind the far wall of a turn there is a spare stretch of scroll (0.50 of a window
+  on touch layouts, 0.40 on a desktop) from which the page is put back, and when the push is over the page is put
+  where the room rests, 0.06 of a window from the edge on its own side, so the next push out of the room moves the
+  stage at once. The page does not leave a room it is still turning to, and a finger put on the turning page takes
+  it up from where it is seen to be. A hand that simply keeps scrolling (a wheel still pushing as hard 0.35 s after
+  its work was done) is let through. A finger moved sideways turns the page one to one; so do the arrow keys.
+- **What the reader goes through** is rest + turn + rest: 0.67 of a window on a phone, 0.82 on a desktop. The pinned
+  stretch itself is longer by the spare (1.11 and 1.16 windows), which no reader travels.
+- **Nothing takes the scroll.** Every listener is passive; the page is only ever moved while the stage is pinned,
+  where moving it shows nothing. Pinched in, the page is followed and never moved.
+- **The morning.** Once the turn is 28% across the land rises out of the sky in three planes, the nearest first
+  (1.0 s; the cabin 1.15 s after 0.11; the trees 1.25 s after 0.3), each from below the window. A plane behind is
+  never higher against the one in front than the photograph has it, so nothing has to be shown that the camera did
+  not see. The words arrive from 60%, in ink: on a phone they stand on the sky's darkest blue.
+- **The film is left as it was.** At the top of the page nothing of the rooms is a layer of its own (no sticky stage,
+  no 3D transform, no will-change, no canvas) and none of their pictures is opened; that happens when the page is
+  first scrolled on, and the layers are given up again whenever it is back at the top. The sky is drawn once to a canvas off the page and given to the room as a
+  picture, so it is part of the room's own layer.
+- **Where there is no turn:** without script, under reduced motion, and in a window too short for a room (a phone
+  must leave 0.8 of its width in height under the words, so the evening's people stand whole: about 740 px of
+  height at 390 px of width; a desktop 480 px), the two rooms stand one under the other. An iPhone SE (375 × 667)
+  and a 768 × 1024 tablet in portrait are among these; 390 × 844, 393 × 852, 412 × 915, 430 × 932 and 820 × 1180
+  turn.
+- `?debug=rooms` shows what the device measures (the stage, how far across, the push in hand, frame times while the
+  page turns, how often the page was moved unseen, and whether a push ever ran on past a room). `?rooms=0.5` holds the
+  turn that far across; `__rooms.seek(p)` moves it.
+
 ## Measured, and how far to trust it
 
 Headless Chromium, software GL — good for geometry and colour, worthless for frame times.
@@ -258,6 +314,49 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   all 270 moving frames took 17 ms (p95 17, worst 19), none over 34, the canvas at full size (thrift 1.00). The
   owner asks for it to run as smoothly as it can on every device, "without the quality dropping"; every way sends
   the same pixels.
+- **The rooms (14 Dec), all in headless Chromium.** The planes over the sky field against the photograph, where
+  there is land: mean difference 0.076 of 255, 99.9% under 12, 11,167 of 2,263,209 pixels over 8 (the sky's edge,
+  where a colour clips); along the near row's edge, 60,669 pixels, 0.0. The tool, run from the two originals, writes
+  the nine files byte for byte.
+- A finger (real touch events and the browser's own fling, 393 × 852), 18 pushes: a flick up from the words is caught
+  in the night room, as are a very hard one (600 px in 90 ms) and a slow drag that goes 150 px past the landing; a
+  slow drag of 200 px in the room, let go, finishes the turn; hard flicks either way turn once and stay (in this
+  browser a fling runs on after the page is put back: over two flicks it was put back 57 times, none of it seen);
+  15 px goes back; a finger moved sideways
+  turns it either way and does nothing where there is no room to turn to; a second flick inside the first's turn is
+  taken up and stays in the room; a drag out of each room leaves at once. Each ends at the room's rest and the stage
+  is never out of place once pinned.
+- A wheel (a push then momentum falling 6% an event, on a 16 ms beat; 760 × 500 and 1440 × 900): the same for gentle
+  flicks, hard ones of 3 and 4 windows, two swipes one inside the other, 52 px that finishes by itself and 16 px
+  that goes back. A hand scrolling steadily at 625 px a second is caught for 0.35 s, turns the page, and is let out
+  when the turn is played: 1.4 s in the rooms where plain scrolling would take 0.9. A mouse's wheel a notch at a
+  time: a notch arrives, the next turns, the next leaves; eight notches 60 ms apart turn once and stay. Page Down and
+  Page Up go room by room; the arrow keys turn it.
+- Every frame the compositor presented (CDP screencast) while the script threw the page about inside the pinned
+  stretch, 120 times, on 393 × 852 and 1000 × 700: the stage at the top in all 383 and 382 frames. The same detector
+  saw the stage 300 px down in 29 and 28 frames when the page was thrown outside the stretch, as it should. From the
+  top of the page straight into the rooms, six times: in place in all 131 and 135 frames inside the stretch.
+- The turn's curve (the spring run at 60 Hz): 10% at 0.10 s, half way at 0.45, 90% at 0.80, 99% at 0.98; at most
+  1.17 walls a second. After a flick on a phone the lit room is at 0.70 of its size as the stage lands, 0.95 after
+  0.24 s, 0.98 after 0.35.
+- Words against what is behind them (the worst pixel in each box, the words taken out; 1024 × 700 to 1920 × 1080,
+  393 × 852, 390 × 664, 820 × 1180): **0 failures in 28**. Night: title 18.3 : 1, text 16.0 : 1. Morning: 8.0 to
+  8.8 : 1 on a desktop; **4.94 : 1 on a phone**, title and text alike, on rgb(84–91, 141–149, 218–227), the top of the
+  photograph's sky. The floor for text is 4.5 and the sky is the photograph's own.
+- What could make a layer of anything in the rooms (sticky, a 3D transform, will-change, a drawn canvas, a running
+  animation): nothing at the hero, nothing at the words, nine pieces in the night room, nothing again back at the
+  top. The film's own checks (one scroll to the words, back, down and straight back up, keys, touch) pass with the
+  rooms in the page.
+- Instruments that lied here. Playwright's `page.screenshot` on an emulated phone showed the stage 258 px out of
+  place in one frame of a turn; the screencast above, which has a gate, shows it never is: the screenshot call was
+  disturbing the page. CDP wheel events arrive late and several as one when the machine is busy, which read as new
+  pushes until pauses were measured on the events' own times and the rate over 32 ms. `Page.captureScreenshot` on an
+  emulated phone returns css pixels whatever the device ratio asked for; boxes scaled by the ratio measured the wrong
+  place (eight false contrast failures).
+- **Not measured, the rooms:** anything on a device. Above all whether iOS stops a fling when the page is moved by
+  script (UIKit's scroll view does; the browser here does not, and the page is put back until the fling dies). If it
+  did not stop, a hard flick would carry the page past a room: `?debug=rooms` counts that ("pushes that ran on past a
+  room"). Also not measured: the feel of the turn's pace, the sideways swipe under a real finger, frame times.
 - **Not measured:** frame pacing, memory, WebKit's compositor. The owner felt the film lag on the iPhone 14 Pro
   (12 Dec); what was changed for it is above, and whether it worked is the iPhone's to say: `?debug=film` on the
   phone, flicked through, then a screenshot. The canvas is held to 2x, 5.2 MP on a fine pointer and 3.4 MP on
@@ -279,4 +378,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   follow the film.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
 - The cloud map is NASA's 2048 JPEG; NASA publishes an 8192 version.
-- The page ends after "What we do" (footer on space). The remaining beats go between them.
+- The page ends after the rooms: the footer comes straight under the morning room, a hard line across the window.
+  That line goes when "What you gain" is built between them.
+- **The morning photograph is 1536 px wide** and shown up to 742 css px wide on a desktop: at two device pixels to
+  the css pixel that is 0.97 of its own size at 1710 × 990 and more than its own size on larger windows. It is the
+  offer panels' known debt: an activity, people at 0.40 of the height or more, 3:4, 2880 px.
+- On a desktop the land's right edge is the photograph's edge: a straight vertical cut against the sky beside it.
+- A two-finger sideways swipe on a trackpad does not turn the page (the browser may take it as "back").
+- With the bar away from the first scroll on, the rooms have no way to the other pages but back to the top.
