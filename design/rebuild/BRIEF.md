@@ -353,6 +353,12 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   pushes until pauses were measured on the events' own times and the rate over 32 ms. `Page.captureScreenshot` on an
   emulated phone returns css pixels whatever the device ratio asked for; boxes scaled by the ratio measured the wrong
   place (eight false contrast failures).
+- The build's own guard for pictures (`verify:placements`) reads every exported page, `/v2/` too. The rooms' first
+  push failed the build there: the guard understands only width conditions in `sizes`, and the pictures declared
+  `(min-width: 720px) and (min-aspect-ratio: 9/10) 75vh`. They now declare `(min-width: 720px) 75vh, 100vw`, which
+  never under-declares what they paint; at the guard's seven windows the four pictures ask for 0.95 to 0.99 of the
+  rung they get on a phone at 3x, 0.95 and 1.00 at 768 × 1024 at 2x, 0.83 and 0.88 on the two desktops. Nothing new
+  over 1.0. The guard was not run before that push; it is run on the page before a push now.
 - **Not measured, the rooms:** anything on a device. Above all whether iOS stops a fling when the page is moved by
   script (UIKit's scroll view does; the browser here does not, and the page is put back until the fling dies). If it
   did not stop, a hard flick would carry the page past a room: `?debug=rooms` counts that ("pushes that ran on past a
