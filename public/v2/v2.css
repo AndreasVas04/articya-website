@@ -76,6 +76,10 @@ html.is-orbit-dark .nav { background: transparent; color: var(--cloud); }
 html.is-orbit-dark .nav ul a::after { background: var(--cloud); }
 html.is-orbit-dark .nav :focus-visible { outline-color: var(--cloud); }
 html.is-nav-ground .nav { background: var(--space); }
+/* Where the film does not move (no script, or reduced motion) nothing steps the bar away or turns it light: it stays
+   at the head of the page and scrolls off with it, instead of riding over every section in ink. */
+html:not(.js) .nav { position: absolute; }
+@media (prefers-reduced-motion: reduce) { .nav { position: absolute; } }
 /* The organisation's own logo, the file as it is, at the size the live site shows it. */
 .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .nav__logo { display: block; }
