@@ -21,6 +21,7 @@ before anything moves.
 | The next beat (13–14 Dec) | After the take-off, the words and the iPad ("all fine now"): go on with Youth Exchanges / Training Courses. No new photographs were brought, so the two the live site shows for them are used, only cut. |
 | The two rooms (14 Dec, on seeing them) | Rejected whole: "What we do" is wow and then the next section is "boring"; better **one scroll** from "What we do" to Youth Exchanges; the way across was "tragic, no wow factor"; the design "nonexistent: you just put the text and an image beside it, zero creativity"; the same for Training Courses. |
 | On seeing the descent (15 Dec) | "As a concept so-so": the transition's quality not good enough, the evening's page "completely black behind" with only the photograph, gaps in the cut "between the arms"; "I want more creativity in the design of every page", "a perfectly smooth result with incredible design". Figma Weave and the other tools are there for whatever is needed. The direction was again left to us. |
+| On seeing the match cut (15 Dec) | "Still many flaws, in Cyprus, in the photo … I want the cuts to be perfect. Go through as many rounds as needed until everything is perfect." Twelve flaws found at the devices' own pixels and mended (below). |
 | The direction after that (14 Dec) | Offered a descent from orbit into the evening and a dawn into the morning, he left the choice to us ("whatever is most impressive … that makes people ask how was this done"). The evening was taken **in the Gerês, Portugal**. Built: the descent and the evening, alone, for his eye; the dawn waits for it. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -69,7 +70,7 @@ One device per beat, never the same twice running. Only the first two exist yet.
 | Arrival — "We are ArtiCYa" | arrival | depth stage: five planes of one photograph; the page holds still | **built** (`/v2/`) |
 | the take-off | flight | one scroll, then it plays by itself (the words at 3.4 s): the title sets, the land swells and falls away as one piece, a film made for the page tips down over a sea of cloud that clears onto Cyprus; on its last frame our own Earth takes over and climbs to Europe. Everything moves one way | **built** (`/v2/`) |
 | What we do | scale | Europe from orbit at dusk, the words and numbers in the dark above the horizon from the moment the view settles; night falls across Europe, routes leave Cyprus, each country they reach turns gold through its own lights | **built** (`/v2/`) |
-| Youth Exchanges | arrival somewhere | a second scroll at "What we do", a match cut: down onto Cyprus, the island fills with gold and becomes the copper island on the flag on the evening's table; the photograph opens in the island's shape; the camera pulls back in a dolly zoom, the group to its place under the title, the room behind them out of focus filling the window | **built** (`/v2/`, not yet seen on a device) |
+| Youth Exchanges | arrival somewhere | a second scroll at "What we do", a match cut: down onto Cyprus as the rest of the world goes dark, the island fills with gold and becomes the copper island on the flag on the evening's table; the photograph opens in the island's shape; the camera pulls back in a dolly zoom, the group to its place under the title, the room behind them out of focus filling the window | **built and mended** (`/v2/`; the mended one not yet seen on a device) |
 | Training Courses | the next day | a third scroll: dawn. The evening's group sinks, the dark opens from the horizon to the morning's own blue, the cabin's land rises in three planes (already cut), the title behind the trees | planned, after his word on the descent |
 | What you gain | appetite | typographic: four lines at title scale on a golden-hour ground | planned |
 | "Your adventure starts here." — **the peak** | a beginning | second depth stage: dusk to first light under the hand | planned |
@@ -218,19 +219,30 @@ come at 3.4 s and the view is still by 3.9 s. The night (0–4.0 s, eased in and
   under the window's) and works out the camera that sees the real island there: from 24.6° off straight down, at the
   height that gives the same km to the px.
 - **The match.** The view comes down onto Cyprus in 1.55 s on one curve (slow to leave, fastest in the middle, slow to
-  land), turning from the north-west to the north; the rest of the world goes 90% into the dark, so only Cyprus is
-  lit. The island fills with gold from its spine to its coast (its coast a signed distance, sharp however close) and
-  turns to the flag's copper; then the flag's island comes in over it.
-- **The opening.** The photograph opens in the island's own shape, grown about the island's deepest point as a power
-  of the time (even to the eye) until it holds the window, a line of warm light just inside its edge.
+  land), turning from the north-west to the north. Everything but Cyprus goes into the page's dark in a ring closing
+  in from 4000 km to its coast (0.40–1.02 s, its distance falling as its logarithm): the night map near Cyprus is 4–6 km
+  a texel on a phone, so its towns would be smears by the match; none is left. The island fills evenly with gold from
+  its spine to its coast (a depth map of the island, its front a little brighter) and turns to the flag's copper. Its
+  coast becomes the flag's exactly (1.18–1.46 s): the flag's coast is laid on the ground as the match's camera sees it,
+  so at the match the two are the same pixels; then the flag's island comes in over it.
+- **The opening.** The flag's coast is found to a fraction of a pixel (where the chroma is half way from the cloth's to
+  the copper's, smoothed along its length over 1.2 px, and again over 4 px) and worked out in the page into an exact
+  16-bit distance map (a worker, 0.3 s in node), never through an image decoder. The photograph opens in the island's
+  own shape, grown about the island's deepest point as the square of the time (slow to leave the island, fastest as it
+  leaves the window, so the faces are crossed in about 0.04 s) and outward by 10 px as well, so it always holds the
+  whole island, its capes included; its coast goes over to the smoothed one as it grows; a hair of warm light inside it.
 - **The pull-back.** A dolly zoom: the group's photograph goes from the match to its place under the title; the room
   behind it hardly changes size (on a phone 1369 to 1355 px tall), so the people recede into it. The room goes out of
   focus in the first half second (its own picture blurred offline with a lens's disc, summed as light), before it has
   moved far from them, and its light goes down to 0.25 (plate 0.75). At rest it is large enough that its ceiling is
   above the window: it fills the window behind them, out of focus, and nothing is black.
-- **The cut.** Where the wall shows between arms and bodies it is now the room's (strokes on the wall the matte works
-  from). Behind the group, where the wall was never photographed, the colours of the clean wall around are let spread
-  in; it is only seen out of focus.
+- **The cut (re-cut 15 Dec, at the photograph's own pixels).** The people above the table are matted with a matte made
+  for people (Robust Video Matting, its ResNet-50): Segment Anything's shapes, drawn on a picture 2.5 times coarser,
+  had left a white staircase of banner on the shoulders. The table, what is on it, the flag and everything below the
+  table's top keep Segment Anything's shapes, with the floor and the panelling never the group's. Behind the group the
+  wall seen clear of it is let spread in, and the room goes over to that as the group's alpha rises, so it has no edge
+  of its own: no ghost heads in the banner when the two move apart. The room goes out of focus in 2.00–2.42 s, before
+  they have.
 - **The title** is real text under the canvas; the room adds its light over it, the group is drawn over both, so the
   title stands on the wall behind their heads.
 
@@ -305,9 +317,19 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **Instruments that lied (15 Dec).** Synthetic wheel events sent through Playwright arrive as slowly as the
   software renderer draws (700–2000 ms apart in the descent), so each reads as a new scroll: the input was tested by
   events sent from inside the page in a small window instead.
+- **The match cut, mended (15 Dec), headless Chromium at the devices' own pixels (393 x 852 at 3, 1710 x 1000 at 2).**
+  Every frame from the settled view to rest looked at whole and in crops: no stepped or streaked edge at any growth, no
+  copper outside the window, no glow or stepped line round the island, no fringe, haze, floor or ghost in the
+  photograph. Contrast at the glyphs' ink at rest, at worst: the title 10.2:1 on a phone and 11.4:1 on desktops, the
+  paragraph 7.6 and 9.8. WebGL 1 shows the evening in the film; no WebGL, reduced motion and no script show the still.
+  The stops as before.
+- **Instruments that lied, again.** The stepped line round the island came from the routes' arrival map, blended
+  across its blocky coasts; zoomed in, its wave left a line 7 km out to sea. Found by drawing half the window without
+  each term in turn.
 - **Not measured, the match cut:** anything on a device: whether the match reads as one island becoming the other,
-  the pull-back's smoothness at the device's own frame rate, and whether an iPhone fling at "What we do" ever counts
-  as two.
+  the pull-back's smoothness at the device's own frame rate, whether an iPhone fling at "What we do" ever counts as two,
+  and how sharp the photograph looks on a phone, whose canvas draws at 2 pixels to the css pixel on a 3x screen
+  (`?dpr=3` draws at 3).
 
 ## Open
 
