@@ -21,6 +21,7 @@
   --ink-soft: #3C5249;
   --sun: #F4D35E;
   --space: #05080C;
+  --eve: #4E2510;      /* the evening's ground: the flag's copper, deep (film.js, EVE.cu.ground) */
 
   --display: "Archivo", system-ui, sans-serif;
   --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
@@ -316,14 +317,11 @@ html { overscroll-behavior-y: none; }
    the screen, with the page's ground (it no longer reads theme-color), and under the footer that ground is all there
    is. The pale one framed the dark acts and the footer in two pale bands. */
 html.is-orbit-dark, html.is-orbit-dark body { background: var(--space); }
-/* The evening stands on the page's pale ground, not on the dark: its room goes into it about the group (film.js),
-   its words are ink, and from its words the bar, Safari's bars and the footer are pale as well. */
-.film.is-act.is-earth.is-eve .film__stage { background: var(--cloud); }
-html.is-eve-light, html.is-eve-light body { background: var(--cloud); }
-html.is-orbit-dark.is-eve-light .nav { color: var(--ink); }
-html.is-orbit-dark.is-eve-light .nav ul a::after { background: var(--ink); }
-html.is-orbit-dark.is-eve-light .nav :focus-visible { outline-color: var(--ink); }
-html.is-eve-light .foot { background: var(--cloud); color: var(--ink-soft); }
+/* The evening stands on its own ground, the flag's copper, neither the dark nor white: its room goes into it about
+   the group (film.js), and from its words Safari's bars and the footer are that copper as well. */
+.film.is-act.is-earth.is-eve .film__stage { background: var(--eve); }
+html.is-eve-ground, html.is-eve-ground body { background: var(--eve); }
+html.is-eve-ground .foot { background: var(--eve); }
 .film.is-act { height: 100lvh; }
 .film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
@@ -423,8 +421,6 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening::after { content: none; }
 .film.is-act .evening.is-in > * { pointer-events: auto; }
 .film.is-act .evening__text { order: 1; position: relative; z-index: 3; margin-bottom: 3.2svh; }
-.film.is-act .evening__title, .film.is-act .evening__text { color: var(--ink); }
-.film.is-act .evening :focus-visible { outline-color: var(--ink); }
 .film.is-act .evening__title {
   order: 2;
   position: relative;
