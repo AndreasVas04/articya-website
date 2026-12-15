@@ -128,8 +128,9 @@
     land: 1.55,               // the view arrives over Cyprus, the island where the flag's will be
     flood: [.50, 1.25],       // the gold fills the island
     copper: [1.15, 1.55],     // and turns to the flag's copper
-    swap: [1.48, 1.66],       // the flag's island over the Earth's
-    wipe: [1.58, 2.25],       // the photograph opens in the island's shape, from the island to the whole window
+    morph: [1.22, 1.50],      // its coast becomes the flag's, as the camera that will see the flag sees it
+    swap: [1.48, 1.66],       // the flag's island over the Earth's (then the Earth's is gone, by the wipe's start)
+    wipe: [1.70, 2.30],       // the photograph opens in the island's shape, from the island to the whole window
     pull: [2.06, 3.36],       // the pull-back, from before the opening has quite reached the window's corners
     focus: [2.08, 2.58],      // the room out of focus (before the group has gone far from it)
     dim: [2.22, 3.26],        // the room's light down
@@ -142,9 +143,10 @@
     box: [32.05, 34.80, 34.40, 35.85], perTexel: 2, kmTexel: .265,
     origin: [35.10, 33.35], pxPerKm: 4.37748, squash: .90936, turn: -.005848, at: [1545.11, 3525.36],
     copper: [122 / 255, 64 / 255, 14 / 255],              // the flag's copper as the photograph has it
-    // the flag's island as a signed distance (its box in the photograph's px, 2 px a texel), and its deepest point,
-    // with `depth` px of island all round it: the cloth opens in the island's own shape, grown about that point
-    sdfBox: [853, 2997, 1446, 1028], deep: [1496.1, 3554.1], depth: 140.9,
+    // the flag's island (evening/isle.json: its coast to an eighth of a px), worked out here into how far every px of
+    // `field` (its box in the photograph's px) is from that coast, exactly, as far as `band` px either side; and its
+    // deepest point, with `depth` px of island all round it: the cloth opens in the island's own shape, grown about it
+    field: [1059, 3203, 1034, 613], band: 48, deep: [1492.5, 3555.5], depth: 140.2,
   };
 
   // ── the hero's photograph ─────────────────────────────────────────
@@ -573,6 +575,12 @@
     k.lat -= my * .8 * lean;
     return k;
   }
+  // the camera as it is at the match, worked out once a layout
+  let eveCamK = null, eveCamFor = null;
+  function eveCam() {
+    if (eveCamFor !== eveMatch) { eveCamK = camera(divePose(DV.land)); eveCamFor = eveMatch; }
+    return eveCamK;
+  }
   // a rect on its way from one place to another as a camera moving straight toward or away from it sees it: scaled
   // about the one point that stays put
   function dolly(a, b, e) {
@@ -634,10 +642,10 @@
     'uniform vec4 uR;',       // the room's
     'uniform vec4 uBox;',     // the front piece in the photograph: left, top, 1 / width, 1 / height
     'uniform vec4 uSee;',     // how far the room is out of focus (0..1), its light, how far it hides what is under it, exposure
-    'uniform vec4 uGeo;',     // the window's height (device px), the level the room's taps read from, how present it all is, -
+    'uniform vec4 uGeo;',     // the window's height (device px), the field's band (px), how present it all is, how far in from the coast the window lies (px; out, below 0)
     'uniform vec4 uWipe;',    // how many times the island has grown, a device px in the photograph's px, the light at its edge, how far the flag's island is in
-    'uniform vec4 uIsleP;',   // the flag island's distance map: its box in the photograph's px
-    'uniform vec2 uDeep;',    // the island's deepest point, in the photograph's px
+    'uniform vec4 uIsleP;',   // the flag island's field (islandField): its box in the photograph's px
+    'uniform vec4 uDeep;',    // the island's deepest point, in the photograph's px; how far the window's coast is the smoothed one
     'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of their photographs)
     'vec4 front(vec2 q){vec2 b=(q-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),b)*step(b,vec2(1.));return texture2D(uFront,b)*e.x*e.y;}',
     // the room's light falls away at the photograph's edges, which are off the window once it is laid at rest
@@ -650,13 +658,15 @@
     ' vec2 vg=(p-uG.xy)/uG.zw, vr=(p-uR.xy)/uR.zw;',
     ' vec4 f=front(vg+uSlip.xy);vec3 r=room(vr+uSlip.zw);',
     // the opening: the island grown uWipe.x times about its deepest point; how far inside its edge, in device px
-    ' vec2 pp=vg*vec2(3024.,4032.);vec2 q=uDeep+(pp-uDeep)/uWipe.x;vec2 tq=(q-uIsleP.xy)/uIsleP.zw;',
-    ' float sd=1e4;if(tq.x>0.&&tq.x<1.&&tq.y>0.&&tq.y<1.)sd=(texture2D(uDist,tq).r*255.-128.)*2.;',
-    ' float bk=-sd*uWipe.x/uWipe.y;',
+    ' vec2 pp=vg*vec2(3024.,4032.);vec2 q=uDeep.xy+(pp-uDeep.xy)/uWipe.x;vec2 tq=(q-uIsleP.xy)/uIsleP.zw;',
+    // how far outside the coast, in the photograph's px (16 bits, red high and green low)
+    ' float sd=uGeo.y;if(tq.x>0.&&tq.x<1.&&tq.y>0.&&tq.y<1.){vec4 t=texture2D(uDist,tq);',
+    '  sd=(mix(t.r*65280.+t.g*255.,t.b*65280.+t.a*255.,uDeep.z)/65535.*2.-1.)*uGeo.y;}',
+    ' float bk=-(sd+uGeo.w)*uWipe.x/uWipe.y;',
     ' float show=smoothstep(-.8,.8,bk)*uWipe.w;',
     ' vec3 c=(f.rgb+(1.-f.a)*r*uSee.y)*uSee.w;',
     // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
-    ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/7.)*smoothstep(-.5,1.5,bk);',
+    ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/4.)*smoothstep(-.5,1.5,bk);',
     ' float al=f.a+(1.-f.a)*uSee.z;',
     ' c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*(1.-f.a);',
     ' gl_FragColor=vec4(c,al)*show*uGeo.z;}',
@@ -682,10 +692,21 @@ uniform vec3 uDeckC, uDeckR, uDeckU;   // the cloud the ascent starts on: its ce
 uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), whether it is there, how far it has broken up (0..1)
 uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive;
 #ifdef DIVE
-uniform sampler2D uIsleT;                     // Cyprus's coast as a signed distance (tools/island.py)
+uniform sampler2D uIsleT;                     // Cyprus's coast as a signed distance, and how deep in it a place is (tools/island.py)
 uniform vec4 uIsleBox;                        // its lon0, lon1, lat0, lat1 (radians)
 uniform vec4 uIsle;                           // how far the gold has filled it, how far it is copper, the coast's softness (texels), how far the rest has gone dark
 uniform vec3 uCopper;                         // the flag's copper
+uniform vec4 uIsleC;                          // -, -, -; how far the island has gone over to the photograph's
+#ifdef MORPH
+// The flag's coast laid on the ground as the camera at the match sees it: a place on the ground is where the match's
+// camera would put it on the window, and that is a place on the photograph as it lies there (uMK0)
+uniform sampler2D uField;                     // the flag island's field (islandField)
+uniform vec4 uFieldBox;                       // its box in the photograph's px
+uniform vec4 uFieldK;                         // its band (px), how far the coast is the flag's, the map's texels a px of the photograph, -
+uniform vec3 uMCam, uMR, uMU, uMF, uMLens;    // the camera at the match
+uniform vec4 uMK0;                            // the photograph on the window at the match (css px)
+uniform vec2 uMView;                          // the window (css px)
+#endif
 #else
 uniform sampler2D uDeckT;
 #endif
@@ -749,6 +770,7 @@ void main() {
   vec3 light = vec3(0.);
   vec4 deck = vec4(0.);
   float isd = 1e3;                              // how far outside Cyprus's coast, in the island map's texels
+  float cov = 0.;                               // how much of the island is here: its coast a device pixel soft (uIsle.z), whichever coast it is
   float fillIn = 0., isleLamp = 0.;             // how far the gold has reached here, and the island's own lights here
   if (dmin < 1.04 && tca > 0.) {
     vec3 n = normalize(ro + rd * (tca - sqrt(max(disc, 0.))));
@@ -771,6 +793,20 @@ void main() {
 #ifdef DIVE
     vec2 iu = vec2((l.x - uIsleBox.x) / (uIsleBox.y - uIsleBox.x), (uIsleBox.w - l.y) / (uIsleBox.w - uIsleBox.z));
     if (iu.x > 0. && iu.x < 1. && iu.y > 0. && iu.y < 1.) isd = (texture(uIsleT, iu).r * 255. - 128.) / 2.;
+#ifdef MORPH
+    if (uFieldK.y > 0.) {
+      vec3 mv = n - uMCam;
+      float mz = dot(mv, uMF), fsd = uFieldK.x;
+      if (mz > 1e-4) {
+        vec2 ms = vec2(dot(mv, uMR), dot(mv, uMU)) / mz * uMLens.x + uMLens.yz;
+        vec2 pq = (vec2(uMView.x * .5 + ms.x * uMView.y * .5, uMView.y * .5 - ms.y * uMView.y * .5) - uMK0.xy) / uMK0.zw * vec2(3024., 4032.);
+        vec2 fu = (pq - uFieldBox.xy) / uFieldBox.zw;
+        if (fu.x > 0. && fu.x < 1. && fu.y > 0. && fu.y < 1.) { vec4 t = texture(uField, fu); fsd = ((t.r * 65280. + t.g * 255.) / 65535. * 2. - 1.) * uFieldK.x; }
+      }
+      isd = mix(isd, fsd * uFieldK.z, uFieldK.y);
+    }
+#endif
+    cov = 1. - smoothstep(-uIsle.z, uIsle.z, isd);
 #endif
     lamp = pow(max(lamp - .022, 0.) / .978, 1.5);   // as light, not as a picture of light: the map's near-black noise
     glow = pow(max(glow - .022, 0.) / .978, 1.5);   // falls away and only what is lit stays
@@ -853,6 +889,9 @@ void main() {
     light = airColour(muL) * exp(-alt / .009) * 1.4 + vec3(.17, .43, 1.) * smoothstep(-.05, .30, muL) * exp(-alt / .05) * .20;
   }
 
+#ifdef DIVE
+  light *= 1. - uIsleC.w * cov;                 // the island's ground goes as it goes over to the photograph's
+#endif
   vec3 c = 1. - exp(-light * uTone.x);
   vec3 s0 = lin(SPACE);
   c = pow(s0 + c * (1. - s0), vec3(1. / 2.2));
@@ -861,10 +900,9 @@ void main() {
   c *= 1. - .36 * uTone.z * smoothstep(.70, 1.45, length(vec2(q.x * .92, (q.y + .22) * 1.05)));
   c = mix(c, SPACE, uTone.y * (1. - smoothstep(-.98, -.30, q.y)));
 #ifdef DIVE
-  // the gold, after the tone so it stays gold and does not burn to white, its towns a little brighter in it; then it
-  // settles into the flag's copper, flat, as the cloth has it
-  c = mix(c, vec3(.96, .66, .26) * (.86 + .22 * min(isleLamp * 4., 1.)), fillIn * (1. - uIsle.y));
-  c = mix(c, uCopper, (1. - smoothstep(-uIsle.z, uIsle.z, isd - .5)) * uIsle.y);
+  // The gold, after the tone so it stays gold and does not burn to white, its towns a little brighter in it; then the
+  // flag's copper, flat, as the cloth has it. One colour, laid once, so no gold shows in the copper's coast.
+  c = mix(c, mix(vec3(.96, .66, .26) * (.86 + .22 * min(isleLamp * 4., 1.)), uCopper, uIsle.y), max(fillIn, cov * uIsle.y) * (1. - uIsleC.w));
 #endif
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;   // against banding in the dark
   o = vec4(c, 1.);
@@ -992,7 +1030,10 @@ void main() {
     // map gives its place to theirs). If a card will not build them the film ends at "What we do", as it did, and the
     // evening stands under it as a still.
     if (evening) {
-      prog.dive = program(VS_QUAD, earthAs(inset ? ['DIVE', 'INSET'] : ['DIVE']), ['aP']);
+      // the flag's coast on the ground takes one more map, where the card has the room for it
+      const units = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS), defs = ['DIVE'].concat(inset ? ['INSET'] : []);
+      if (units >= defs.length + 8) defs.push('MORPH');
+      prog.dive = program(VS_QUAD, earthAs(defs), ['aP']);
       prog.scene = program(VS_RECT, FS_SCENE, ['a']);
       if (!prog.dive || !prog.scene) {
         delete prog.dive; delete prog.scene;
@@ -1041,7 +1082,7 @@ void main() {
   function setParams(kind, w, h) {
     if (kind === 'lum') kind = 'tile';
     const pot = (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
-    const mips = kind !== 'exact' && (isGL2 || pot);
+    const mips = kind !== 'exact' && kind !== 'field' && (isGL2 || pot);
     const wrapS = (kind === 'map' || kind === 'noise') && (isGL2 || pot) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     const wrapT = kind === 'noise' && (isGL2 || pot) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS);
@@ -1142,6 +1183,54 @@ void main() {
   // fetched at a time, in order, as soon as the hero is up; each decoded when the playhead is near it (need), at most
   // 28 held at once here; sent to the card only when the playhead reaches it (slotFor). Where a worker cannot decode,
   // the page does, off its thread where the browser can.
+  // The flag island's coast (evening/isle.json: every px of it, in eighths of a px from the corner of its box) made into
+  // how far each px of that box is from it, exactly, as far as `band` px either side (more than that is `band`),
+  // positive outside: the distance to the nearest piece of the coast, and inside or out from where the coast crosses
+  // each row. Written as 16 bits, high in red and low in green (the print's own coast, `pts`), and again in blue and
+  // alpha (the same smoothed, `soft`), so the card blends it as it blends any picture (blending is the same sum
+  // either way) and it never goes through a decoder: no byte of it can come back changed.
+  function islandField(o) {
+    const out = new Uint8Array(o.box[2] * o.box[3] * 4);
+    coastField(o, o.pts, out, 0);
+    coastField(o, o.soft || o.pts, out, 2);
+    return out;
+  }
+  function coastField(o, P, out, ch) {
+    const w = o.box[2], h = o.box[3], B = o.band, n = P.length >> 1;
+    const d2 = new Float32Array(w * h).fill(B * B);
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, ax = P[2 * i] / 8, ay = P[2 * i + 1] / 8, ex = P[2 * j] / 8 - ax, ey = P[2 * j + 1] / 8 - ay;
+      const ll = ex * ex + ey * ey || 1e-9;
+      const x0 = Math.max(0, Math.floor(Math.min(ax, ax + ex) - B)), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, ax + ex) + B));
+      const y0 = Math.max(0, Math.floor(Math.min(ay, ay + ey) - B)), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, ay + ey) + B));
+      for (let y = y0; y <= y1; y++) {
+        const py = y + .5 - ay;
+        for (let x = x0, k = y * w + x0; x <= x1; x++, k++) {
+          const px = x + .5 - ax;
+          let t = (px * ex + py * ey) / ll;
+          t = t < 0 ? 0 : t > 1 ? 1 : t;
+          const dx = px - t * ex, dy = py - t * ey, dd = dx * dx + dy * dy;
+          if (dd < d2[k]) d2[k] = dd;
+        }
+      }
+    }
+    const xs = [];
+    for (let y = 0; y < h; y++) {
+      const cy = y + .5;
+      xs.length = 0;
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n, ay = P[2 * i + 1] / 8, by = P[2 * j + 1] / 8;
+        if ((ay <= cy) !== (by <= cy)) xs.push(P[2 * i] / 8 + (cy - ay) / (by - ay) * (P[2 * j] / 8 - P[2 * i] / 8));
+      }
+      xs.sort((a, b) => a - b);
+      for (let x = 0, c = 0, inside = false, k = y * w; x < w; x++, k++) {
+        while (c < xs.length && xs[c] < x + .5) { inside = !inside; c++; }
+        const v = Math.round(((inside ? -1 : 1) * Math.sqrt(d2[k]) / B * .5 + .5) * 65535);
+        const q = v < 0 ? 0 : v > 65535 ? 65535 : v;
+        out[4 * k + ch] = q >> 8; out[4 * k + ch + 1] = q & 255;
+      }
+    }
+  }
   const FL = { F: null, set: '', got: 0, fetching: false, bm: new Map(), pending: new Set(), slot: [], at: [-1, -1], head: 0, dir: 1, w: null };
   let flightReady = false, flightFailed = false;
   const WORKER = `
@@ -1186,6 +1275,14 @@ onmessage = (e) => {
           postMessage({ map: m.map, y, w, h, rows: d.height, px: px.buffer, last: y + rows >= h }, [px.buffer]);
         }
       }).catch(() => postMessage({ map: m.map, failed: true }));
+  } else if (m.field) {
+    fetch(m.src).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((o) => {
+      const px = islandField(o), w = o.box[2], h = o.box[3], rows = Math.max(16, Math.floor((2 << 20) / (w * 4)));
+      for (let y = 0; y < h; y += rows) {
+        const part = px.slice(y * w * 4, Math.min(h, y + rows) * w * 4);
+        postMessage({ map: m.field, y, w, h, rows: Math.min(rows, h - y), px: part.buffer, last: y + rows >= h }, [part.buffer]);
+      }
+    }).catch(() => postMessage({ map: m.field, failed: true }));
   } else if (m.need != null) {
     const b = m.blob || blobs[m.need], how = m.mode || mode;
     if (!b) { postMessage({ miss: m.need }); return; }
@@ -1202,7 +1299,9 @@ onmessage = (e) => {
         } else postMessage({ frame: m.need, set: m.set, bm, ms: performance.now() - t0 }, [bm]);
       }, () => postMessage({ miss: m.need, set: m.set, blob: b }));
   }
-};`;
+};
+${islandField.toString()}
+${coastField.toString()}`;
   function fetchFlight() {
     const set = desk ? 'd' : 'm', F = FLIGHT[set];
     Object.assign(FL, { F, set, got: 0, fetching: true, head: 0, dir: 1, have: [], blobs: [] });
@@ -1456,7 +1555,17 @@ onmessage = (e) => {
       gl.uniform4f(pr.u.uIsleBox, ISLE.box[0] * DEG, ISLE.box[1] * DEG, ISLE.box[2] * DEG, ISLE.box[3] * DEG);
       gl.uniform4f(pr.u.uIsle, dv.flood, dv.copper, dv.soft, dv.dark);
       gl.uniform3fv(pr.u.uCopper, ISLE.copper);
+      gl.uniform4f(pr.u.uIsleC, 0, 0, 0, dv.gone);
       maps.push('uIsleT');
+      if (pr.u.uFieldK) {
+        const mc = eveCam();
+        gl.uniform3fv(pr.u.uMCam, mc.pos); gl.uniform3fv(pr.u.uMR, mc.r); gl.uniform3fv(pr.u.uMU, mc.u); gl.uniform3fv(pr.u.uMF, mc.f);
+        gl.uniform3fv(pr.u.uMLens, mc.lens);
+        gl.uniform4f(pr.u.uMK0, eveK0[0], eveK0[1], eveK0[2], eveK0[3]);
+        gl.uniform2f(pr.u.uMView, W, Hh);
+        gl.uniform4f(pr.u.uFieldBox, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
+        gl.uniform4f(pr.u.uFieldK, ISLE.band, tex.eveDist ? dv.morph : 0, 1 / (ISLE.pxPerKm * ISLE.kmTexel * Math.sqrt(ISLE.squash)), 0);
+      }
     } else {
       gl.uniform3fv(pr.u.uDeckC, deckC);
       gl.uniform3fv(pr.u.uDeckR, deckR);
@@ -1470,6 +1579,11 @@ onmessage = (e) => {
       gl.bindTexture(gl.TEXTURE_2D, tex[name] || null);
       gl.uniform1i(pr.u[name], i);
     });
+    if (dv && pr.u.uField) {
+      gl.activeTexture(gl.TEXTURE0 + maps.length);
+      gl.bindTexture(gl.TEXTURE_2D, tex.eveDist || null);
+      gl.uniform1i(pr.u.uField, maps.length);
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.tri);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1513,7 +1627,8 @@ onmessage = (e) => {
       drawEarth(T.end, clock, nightP, goldP, 0, {
         x, cam, soft: Math.max(.35, .75 * kmPx / ISLE.kmTexel),
         flood: ease(span(x, DV.flood[0], DV.flood[1])), copper: ease(span(x, DV.copper[0], DV.copper[1])),
-        dark: ease(span(x, .45, 1.30)),
+        morph: ease(span(x, DV.morph[0], DV.morph[1])), dark: ease(span(x, .45, 1.30)),
+        gone: ss(span(x, DV.swap[1], DV.wipe[0])),
       });
     }
     if (x >= DV.swap[0] && diveReady) {
@@ -1524,8 +1639,14 @@ onmessage = (e) => {
         blur: ease(span(x, DV.focus[0], DV.focus[1])),
         lit: mix(1, EVE.lit, d),
         hide: 1 - ss(span(x, DV.words - .45, DV.words - .2)),   // the room hides the Earth while it is under it, and adds to the page once the title is
-        grow: w >= 1 ? 1e4 : Math.pow(eveReach, ease(w)),   // even to the eye: as a power; once it holds the window, for good
-        ring: 1.1 * (1 - ss(w)) * ss(span(x, DV.wipe[0], DV.wipe[0] + .1)),
+        // as a power (even to the eye), slow to leave the island and fastest as it leaves the window; once it holds the
+        // window, for good
+        grow: w >= 1 ? 1e4 : Math.pow(eveReach, w * w),
+        // over the Earth's copper the window shows only the flag's, never its cloth's edge, till the Earth's is gone;
+        // then it grows outward as well as larger, so it always holds the whole island, its capes included (grown
+        // about one point alone, the island's capes that bend away from it would stand outside it for a moment)
+        inset: 1.6 * (1 - ss(span(x, DV.swap[1], DV.wipe[0]))) - 10 * ss(span(w, 0, .25)),
+        ring: .55 * (1 - ss(w)) * ss(span(x, DV.wipe[0], DV.wipe[0] + .1)),
         island: ss(span(x, DV.swap[0], DV.swap[1])),
         present: light,
         drift: ss(span(x, DV.end - .3, DV.end)),
@@ -1548,11 +1669,11 @@ onmessage = (e) => {
     const F = EVE.front;
     gl.uniform4f(pr.u.uBox, F[0], F[1], 1 / (F[2] - F[0]), 1 / (F[3] - F[1]));
     gl.uniform4f(pr.u.uSee, see.blur, see.lit, see.hide, 1);
-    gl.uniform4f(pr.u.uGeo, canvas.height, 0, see.present, 0);
+    gl.uniform4f(pr.u.uGeo, canvas.height, ISLE.band, see.present, see.inset || 0);
     const sc = G[2] / EVE.W;                              // css px to a pixel of the photograph
     gl.uniform4f(pr.u.uWipe, see.grow, 1 / (sc * dpr), see.ring, see.island);
-    gl.uniform4f(pr.u.uIsleP, ISLE.sdfBox[0], ISLE.sdfBox[1], ISLE.sdfBox[2], ISLE.sdfBox[3]);
-    gl.uniform2f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1]);
+    gl.uniform4f(pr.u.uIsleP, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
+    gl.uniform4f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1], ss(span(see.grow, 1, 1.25)), 0);
     // at rest the group and the room drift apart a few px under a fine pointer: the room is behind
     const k = see.drift * Math.min(1, W / 1440);
     gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k / G[2], -my * EVE.par.front * k * .4 / G[3], -mx * EVE.par.room * k / R[2], -my * EVE.par.room * k * .4 / R[3]);
@@ -1767,6 +1888,7 @@ onmessage = (e) => {
     // as raw strips from a worker where it can (sending one is a copy), else as bitmaps cut here
     // (a picture with an edge comes whole, decoded with its colour already times its alpha)
     const viaBitmaps = (name, src, kind, g) => kind === 'plane' ? load(src, true, true).then((img) => add([{ name, img, kind, group: g }]))
+      : kind === 'field' ? fetch(src).then((r) => r.json()).then((o) => add([{ name, kind, group: g, px: islandField(o), y: 0, w: o.box[2], h: o.box[3], rows: o.box[3], last: true }]))
       : load(src, false, true).then((img) => enqueue(name, img, kind, g));
     let mapW = null;
     if (UP === 'pixels' && typeof Worker === 'function') {
@@ -1791,7 +1913,8 @@ onmessage = (e) => {
       if (!mapW) return viaBitmaps(name, src, kind, g);
       return new Promise((done) => {
         asked[name] = { src, kind, g, done };
-        mapW.postMessage({ map: name, src: new URL(src, location.href).href, how });
+        const url = new URL(src, location.href).href;
+        mapW.postMessage(kind === 'field' ? { field: name, src: url } : { map: name, src: url, how });
       });
     };
     return framesIn.then(() => Promise.all([
@@ -1803,8 +1926,8 @@ onmessage = (e) => {
       group('uENight', `earth/eu-night${m}.webp`, 'tile', 'night'),
       group('uArrive', 'earth/arrive.webp', 'exact', 'night'),
       // last, what the descent needs: the lights of Iberia's west, and the evening's two pieces
-      prog.dive ? group('uIsleT', 'evening/isle-geo.webp', 'lum', 'dive', 'lum') : null,
-      prog.dive ? group('eveDist', 'evening/isle-photo.webp', 'lum', 'dive', 'lum') : null,
+      prog.dive ? group('uIsleT', 'evening/isle-geo.webp', 'tile', 'dive') : null,
+      prog.dive ? group('eveDist', 'evening/isle.json', 'field', 'dive') : null,
       prog.dive ? group('eveRoom', 'evening/room.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveRoomB', 'evening/room-blur.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
