@@ -133,7 +133,7 @@
     swap: [1.48, 1.66],       // the flag's island over the Earth's (then the Earth's is gone, by the wipe's start)
     wipe: [1.70, 2.30],       // the photograph opens in the island's shape, from the island to the whole window
     pull: [2.06, 3.36],       // the pull-back, from before the opening has quite reached the window's corners
-    focus: [2.08, 2.58],      // the room out of focus (before the group has gone far from it)
+    focus: [2.00, 2.42],      // the room out of focus (before the group has gone far from it: what was behind the group is only seen soft)
     dim: [2.22, 3.26],        // the room's light down
     words: 3.18,              // the words come in
     end: 3.50,                // where it stops
@@ -177,7 +177,7 @@
   const EVE = {
     W: 3024, H: 4032,
     front: [.110, .392, .9235, 1.0],
-    heads: .40512, crown: .44057, left: .12431, right: .90866,
+    heads: .4053, crown: .44063, left: .1263, right: .90774,
     anchor: [.5165, .60],
     lit: .25,                                             // the room's light at rest: 0.75 of it is the page's dark
     tuck: { desk: .75, mob: .62 },                        // how far up the title's letters the tallest head stands, in x-heights
