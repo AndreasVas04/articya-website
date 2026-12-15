@@ -427,12 +427,13 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening__text { opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
 .film.is-act .evening.is-in .evening__text { opacity: 1; transform: none; transition: opacity .8s ease .34s, transform 1s var(--ease-out) .34s; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
-  /* on a desktop the title is one line under the bar, as wide as the window lets it be, and the paragraph stands at
-     the window's foot beside the group (--eve-text is the room the group leaves it) */
+  /* on a desktop the title is one line under the bar, as wide as the window lets it be, and the paragraph is read
+     straight after it, under its first word, beside the group (--eve-text is the room the group leaves it). At the
+     window's foot it was a long way from what it goes with, under an empty dark. */
   .film.is-act .evening { display: block; padding-top: calc(var(--nav-h) + 1.6svh); }
   .film.is-act .evening__title { margin: 0 0 0 -.04em; font-size: min(calc((100vw - 2 * var(--gutter)) / 8.92), 21svh); }
   .film.is-act .evening__title .ln { display: inline-block; vertical-align: bottom; }
-  .film.is-act .evening__text { position: absolute; left: var(--gutter); bottom: 8svh; margin: 0; max-width: min(36ch, var(--eve-text, 36ch)); }
+  .film.is-act .evening__text { margin: 2.4svh 0 0; max-width: min(36ch, var(--eve-text, 36ch)); }
 }
 
 .foot {
