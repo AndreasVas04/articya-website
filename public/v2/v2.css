@@ -312,6 +312,10 @@ html:not(.js) .nav { position: absolute; }
    its bar shrank, and the page's pale ground showed under it. No pull to refresh: a pull at the top plays the
    take-off back. */
 html { overscroll-behavior-y: none; }
+/* From "What we do" on the page's ground is its dark: Safari on iOS 26 colours its bars, over the top and the foot of
+   the screen, with the page's ground (it no longer reads theme-color), and under the footer that ground is all there
+   is. The pale one framed the dark acts and the footer in two pale bands. */
+html.is-orbit-dark, html.is-orbit-dark body { background: var(--space); }
 .film.is-act { height: 100lvh; }
 .film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
