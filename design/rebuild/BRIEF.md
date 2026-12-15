@@ -20,6 +20,7 @@ before anything moves.
 | Tools (12 Dec) | "Use as much usage and as many agents as needed … Figma, Figma Weave." Each Weave run is still quoted and approved before it runs. |
 | The next beat (13–14 Dec) | After the take-off, the words and the iPad ("all fine now"): go on with Youth Exchanges / Training Courses. No new photographs were brought, so the two the live site shows for them are used, only cut. |
 | The two rooms (14 Dec, on seeing them) | Rejected whole: "What we do" is wow and then the next section is "boring"; better **one scroll** from "What we do" to Youth Exchanges; the way across was "tragic, no wow factor"; the design "nonexistent: you just put the text and an image beside it, zero creativity"; the same for Training Courses. |
+| On seeing the descent (15 Dec) | "As a concept so-so": the transition's quality not good enough, the evening's page "completely black behind" with only the photograph, gaps in the cut "between the arms"; "I want more creativity in the design of every page", "a perfectly smooth result with incredible design". Figma Weave and the other tools are there for whatever is needed. The direction was again left to us. |
 | The direction after that (14 Dec) | Offered a descent from orbit into the evening and a dawn into the morning, he left the choice to us ("whatever is most impressive … that makes people ask how was this done"). The evening was taken **in the Gerês, Portugal**. Built: the descent and the evening, alone, for his eye; the dawn waits for it. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -68,7 +69,7 @@ One device per beat, never the same twice running. Only the first two exist yet.
 | Arrival — "We are ArtiCYa" | arrival | depth stage: five planes of one photograph; the page holds still | **built** (`/v2/`) |
 | the take-off | flight | one scroll, then it plays by itself (the words at 3.4 s): the title sets, the land swells and falls away as one piece, a film made for the page tips down over a sea of cloud that clears onto Cyprus; on its last frame our own Earth takes over and climbs to Europe. Everything moves one way | **built** (`/v2/`) |
 | What we do | scale | Europe from orbit at dusk, the words and numbers in the dark above the horizon from the moment the view settles; night falls across Europe, routes leave Cyprus, each country they reach turns gold through its own lights | **built** (`/v2/`) |
-| Youth Exchanges | arrival somewhere | a second scroll at "What we do": the view follows one route down from orbit to the Gerês, Europe's lights drawn out into lines under it, and falls into the one light at its end; it opens into the evening, the group lit, the room behind them turned down, the title on the wall behind their heads | **built** (`/v2/`, not yet seen on a device) |
+| Youth Exchanges | arrival somewhere | a second scroll at "What we do", a match cut: down onto Cyprus, the island fills with gold and becomes the copper island on the flag on the evening's table; the photograph opens in the island's shape; the camera pulls back in a dolly zoom, the group to its place under the title, the room behind them out of focus filling the window | **built** (`/v2/`, not yet seen on a device) |
 | Training Courses | the next day | a third scroll: dawn. The evening's group sinks, the dark opens from the horizon to the morning's own blue, the cabin's land rises in three planes (already cut), the title behind the trees | planned, after his word on the descent |
 | What you gain | appetite | typographic: four lines at title scale on a golden-hour ground | planned |
 | "Your adventure starts here." — **the peak** | a beginning | second depth stage: dusk to first light under the hand | planned |
@@ -201,37 +202,37 @@ come at 3.4 s and the view is still by 3.9 s. The night (0–4.0 s, eased in and
 - `?film=0.7` and its neighbours hold the flight too; `__film.seek(s)` moves a held film without a reload, for a
   test stepping through it.
 
-## How the descent and the evening are made
+## How the match cut and the evening are made
 
-`public/v2/film.js` (the third stop, `DV`, `EVE`, `divePose`, `drawDescent`, `drawScene`, `layEvening`), the
-stylesheet's evening section; `design/rebuild/tools/evening.py` and `tools/iberia.py` make the pictures.
+`public/v2/film.js` (the third stop: `DV`, `ISLE`, `EVE`, `divePose`, `dolly`, `drawDescent`, `drawScene`,
+`layEvening`); `design/rebuild/tools/evening.py` and `tools/island.py` make the pictures.
 
-- **The photograph.** AboutImage1 is cut once, along the outline of what stands in front of the wall (the five
-  people, the table and what is on it, the flag across it): Segment Anything object by object from a point or two
-  each, the table's top a four-cornered shape of its own, three places where the wall shows through named as wall,
-  the outline matted in the image (closed form, in tiles) and the colours either side of it parted exactly. Laid
-  back on each other the two pieces are the photograph; the page only turns the room's light down (to 0.15, falling
-  to nothing at the photograph's edges, so it has no frame). Nothing is retouched; behind the group, where the wall
-  was never photographed, the colours around are let spread in, only ever seen out of focus.
-- **The title behind the heads.** The room is drawn as light that adds to what is under the canvas, with no alpha;
-  the group is drawn over it with its own. The title is real text under the canvas, so it shows on the wall and
-  is hidden by the people. The photograph is laid to the words: the top of the tallest head 0.62 (phone) or 0.75
-  (desktop) of an x-height up into the title's last line.
-- **The descent.** One route lights again from Cyprus to the Gerês (41.73 N, 8.16 W). The view holds a point of the
-  ground on the window's middle column, as the settled view holds Cyprus; the point slides along the route, the view
-  tips from the horizon to straight down and turns 20° into the way it is going, and comes down along a curve of
-  the logarithm of its height (from orbit to 7 km in 2.1 s, to the room's own size by 3.0 s). Over Iberia's west
-  the lights are the 500 m map. The lights are drawn as a shutter sees them, smeared along the way each pixel moved
-  in the last 0.024–0.055 s of the film, at the speed the film is in fact playing. The ground goes to the page's
-  dark between 48 and 7 km; the light at the route's end stays, opens out of focus (the whole lit room, warm), and
-  comes into focus on the group as the room's own light goes down.
-- **One scroll, one stop.** The film has three stops; short of the last the page does not scroll and a scroll is a
-  step. More of the same scroll while the film is on its way is nothing; the other way turns it round. On a
-  trackpad, what is still arriving of its momentum after the film has arrived is not a new scroll (momentum only
-  dies away; a hand pushing again makes the steps grow, 2.5 times the smallest since it arrived).
-- **Where the card cannot.** If the two new programs do not build, the film ends at "What we do" as it did and the
-  evening stands under it as a still (`evening/still.webp`), as it does without WebGL, without script and under
-  reduced motion.
+- **Why not the Gerês.** The first descent (14 Dec) fell from orbit to the Gerês. No map of the lights at night is
+  finer than NASA's 500 m, so below a few hundred kilometres the lights became smears on a phone's screen. The match
+  cut never goes lower than where the maps are sharp. (`earth/pt-night.webp` and `tools/iberia.py` stay in the tree,
+  unused.)
+- **The two islands.** The flag on the evening's table carries a map of Cyprus. `tools/island.py` finds Cyprus on the
+  film's own map and the copper island on the flag, and fits one on the other: 4.38 px of the photograph a km, squashed
+  to 0.909 north to south (seen from 24.6° off straight down), turned 0.34°. They overlap 97%. The film places the
+  photograph for the match (the island 0.30 of the window's width on a desktop, 0.80 on a phone, the photograph's foot
+  under the window's) and works out the camera that sees the real island there: from 24.6° off straight down, at the
+  height that gives the same km to the px.
+- **The match.** The view comes down onto Cyprus in 1.55 s on one curve (slow to leave, fastest in the middle, slow to
+  land), turning from the north-west to the north; the rest of the world goes 90% into the dark, so only Cyprus is
+  lit. The island fills with gold from its spine to its coast (its coast a signed distance, sharp however close) and
+  turns to the flag's copper; then the flag's island comes in over it.
+- **The opening.** The photograph opens in the island's own shape, grown about the island's deepest point as a power
+  of the time (even to the eye) until it holds the window, a line of warm light just inside its edge.
+- **The pull-back.** A dolly zoom: the group's photograph goes from the match to its place under the title; the room
+  behind it hardly changes size (on a phone 1369 to 1355 px tall), so the people recede into it. The room goes out of
+  focus in the first half second (its own picture blurred offline with a lens's disc, summed as light), before it has
+  moved far from them, and its light goes down to 0.25 (plate 0.75). At rest it is large enough that its ceiling is
+  above the window: it fills the window behind them, out of focus, and nothing is black.
+- **The cut.** Where the wall shows between arms and bodies it is now the room's (strokes on the wall the matte works
+  from). Behind the group, where the wall was never photographed, the colours of the clean wall around are let spread
+  in; it is only seen out of focus.
+- **The title** is real text under the canvas; the room adds its light over it, the group is drawn over both, so the
+  title stands on the wall behind their heads.
 
 ## Measured, and how far to trust it
 
@@ -296,21 +297,17 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   all 270 moving frames took 17 ms (p95 17, worst 19), none over 34, the canvas at full size (thrift 1.00). The
   owner asks for it to run as smoothly as it can on every device, "without the quality dropping"; every way sends
   the same pixels.
-- **The descent and the evening (15 Dec), all in headless Chromium.** The evening's outline was checked by eye at 2–5×
-  against the photograph, head by head (evening.py prints how far the files laid back differ from it). Contrast at the
-  glyphs' visible ink, at rest: the title 11.6:1 on a desktop and 13.0:1 on a phone at worst, the paragraph 15.8 and
-  15.5. How much of the canvas changes from one held 0.05 s to the next through the descent: never more than 40 of
-  255 on average, rising and falling smoothly; while the light opens (2.1–3.0 s) between 1.6 and 11 — no jump. Input, at real timing from inside the page (wheel) and with a finger: a hard trackpad fling with 1.8 s of
-  momentum goes one stop; a fling at the words goes one more; a fling up plays it back a stop; two scrolls in quick
-  succession go one stop; a scroll the other way in the middle of the descent turns it round; keys step stop by
-  stop. WebGL 1, no WebGL, reduced motion and no script all show the evening (the first in the film, the others as
-  the still), with no errors.
+- **The match cut (15 Dec), all in headless Chromium.** How much of the canvas changes from one held 0.05 s to the
+  next: rising and falling smoothly through the dive (to 17 of 255), a still beat of 0.15 s at the match (0.2–2.2),
+  then the opening and the pull-back without a stop (11–33) to rest. Contrast at the glyphs' visible ink, at rest: the
+  title 7.3:1 on a desktop and 11.2:1 on a phone at worst, the paragraph 12.4 and 9.1. WebGL 1 shows the evening in
+  the film; no WebGL, reduced motion and no script show the still. The stops' input logic is as on the 14th.
 - **Instruments that lied (15 Dec).** Synthetic wheel events sent through Playwright arrive as slowly as the
   software renderer draws (700–2000 ms apart in the descent), so each reads as a new scroll: the input was tested by
   events sent from inside the page in a small window instead.
-- **Not measured, the descent:** anything on a device. Whether the fall reads as falling, whether the light opening
-  reads as arriving, how the smear looks at the device's own frame rate, and whether an iPhone fling at "What we do"
-  ever counts as two.
+- **Not measured, the match cut:** anything on a device: whether the match reads as one island becoming the other,
+  the pull-back's smoothness at the device's own frame rate, and whether an iPhone fling at "What we do" ever counts
+  as two.
 
 ## Open
 
