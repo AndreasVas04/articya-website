@@ -181,13 +181,22 @@
     front: [.110, .392, .9235, 1.0],
     heads: .4053, crown: .44063, left: .1263, right: .90774,
     anchor: [.5165, .60],
-    // the evening's ground at rest: the flag's copper, deep at the window's edges and glowing behind the group, and the
-    // pale copper the room's light is told in as it goes into it (sRGB; ground is --eve in the stylesheet)
-    cu: { ground: [78, 37, 16], glow: [154, 84, 32], pale: [214, 150, 92] },
-    // where the room stays whole at rest, about the group (shares of the photograph): from the chins down, whole by
-    // the chests, across the group's reach, falling away in an arch over 0.15 either side of it
-    pool: [.47, .66, .15],
-    tuck: { desk: .75, mob: .62 },                        // how far up the title's letters the tallest head stands, in x-heights
+    // the room at rest away from the group, where the words stand: far out of focus and this share of its light (0.40
+    // keeps even its lamps' light under the paragraph at 4.5:1)
+    shade: .40,
+    // where the room stays whole at rest: across the group's reach and `margin` past it, from `whole` down (just over
+    // the tallest head), the top corners rounded by `corner` (heights of the photograph). There it is the photograph
+    // exactly, so no cut edge of the group stands on anything but its own wall: the wall's light is in the edges of
+    // their hair, and on a darker wall it shows as a rim. Away from it the room goes out of focus within `focus` and
+    // down to `shade` of its light within 1.8 times the room the title leaves it (below), the same every way out
+    whole: .392, margin: .012, corner: .25, focus: .08,
+    // beside the group the photograph goes on only 0.07 of its height past their reach: there the room is down to
+    // `shade` and out of focus within this, so its own edge (and the room turned back past it) is never seen lit
+    side: .06,
+    // how far the title's baseline stands over the top of the tallest head: ems of the title (its g's tail) and heights
+    // of the photograph. What it leaves over the whole wall is where the light comes down: at 1.8 times it the light
+    // is at `shade`, at the letters' feet it is down to 0.65 (3:1 for the title on the white wall at its brightest)
+    clear: [.21, .0774],
     wide: 1.22,                                           // on a phone the photograph is this many windows wide (of the narrower of the window and 0.62 of its height)
     par: { front: 5, room: 2 },                           // pointer drift in px at the edge of the window (fine pointers only)
   };
@@ -282,8 +291,9 @@
   }
 
   // ── the evening's place on the window ─────────────────────────────
-  // The stylesheet lays out the words; the photograph is laid to them: the top of the tallest head a part of the way
-  // up the letters of the title's last line (EVE.tuck), the photograph's foot on the window's foot, never under it, so
+  // The stylesheet lays out the words; the photograph is laid to them: the top of the tallest head far enough under the
+  // title's last line for the wall over the heads to be whole and its light to come down before the letters
+  // (EVE.clear), the photograph's foot on the window's foot, never under it, so
   // the flag hanging down the table is whole. The window's foot is where a phone's bars leave it at their largest
   // (100svh: on iOS 26 the stage reaches under them); below it the page's own dark, which the footer goes on from. On
   // a phone the title is first put where a photograph EVE.wide windows wide would have its heads (--eve-foot), as far
@@ -291,6 +301,7 @@
   // photograph is made smaller to stand on the foot all the same. On a desktop the title stands under the bar and the
   // photograph is as tall as that makes it, the group far enough right of the middle for the paragraph to have its
   // measure at the left (--eve-text is what is left for it).
+  let eveFall = .115;
   let eveRect = [0, 0, 300, 400], eveRoom = [0, 0, 300, 400], eveK0 = [0, 0, 300, 400], eveMatch = null, eveReach = 1, eveSet = 'm';
   const svhProbe = document.createElement('div');
   svhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
@@ -302,27 +313,32 @@
     const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
     const fs = parseFloat(getComputedStyle(eveTitle).fontSize) || 60;
     const last = eveTitle.querySelector('.ln:last-child') || eveTitle;
-    const ar = EVE.W / EVE.H, below = 1 - EVE.heads, tuck = (desk ? EVE.tuck.desk : EVE.tuck.mob) * TYPE.xh * fs;
+    const ar = EVE.W / EVE.H, below = 1 - EVE.heads;
+    const cl = query.has('clear') ? query.get('clear').split(',').map(Number) : EVE.clear, ce = cl[0] * fs, cp = cl[1];
+    eveFall = 1.8 * Math.max(.02, cp - (EVE.heads - EVE.whole));
     const gut = parseFloat(getComputedStyle(evening).paddingLeft) || 20;
     const baseline = () => last.getBoundingClientRect().bottom - top - (TYPE.pad + TYPE.base) * fs;
     let pw, ph, px, headY;
     if (!desk) {
       const ph0 = EVE.wide * Math.min(W, .62 * Hh) / ar;
-      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 + Hh - foot - tuck - TYPE.base * fs).toFixed(1) + 'px');
-      headY = baseline() - tuck;
-      ph = Math.max(.45 * ph0, (foot - headY) / below);
+      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 + Hh - foot + ce + cp * ph0 - TYPE.base * fs).toFixed(1) + 'px');
+      const b = baseline();
+      ph = Math.max(.45 * ph0, (foot - b - ce) / (below + cp));
+      headY = b + ce + cp * ph;
       pw = ph * ar;
       px = W / 2 - pw * (EVE.left + EVE.right) / 2;
     } else {
-      headY = baseline() - tuck;
-      ph = (foot - headY) / below;
+      const b = baseline();
+      ph = (foot - b - ce) / (below + cp);
+      headY = b + ce + cp * ph;
       pw = ph * ar;
       const probe = document.createElement('span');
       probe.style.cssText = 'position:absolute;visibility:hidden;width:36ch;height:0';
       eveText.appendChild(probe);
       const want = probe.getBoundingClientRect().width || 400;
       probe.remove();
-      const gw = (EVE.right - EVE.left) * pw, gap = .028 * W;
+      // the paragraph stands where the light is down to 0.44 (4.5:1 on the white wall at its brightest)
+      const gw = (EVE.right - EVE.left) * pw, gap = Math.max(.028 * W, (.83 * Math.min(eveFall, EVE.side) + EVE.margin) * ph);
       const cx = clamp(gut + want + gap + gw / 2, .54 * W, Math.max(.54 * W, W - gut * .6 - gw / 2));
       px = cx - pw * (EVE.left + EVE.right) / 2;
       evening.style.setProperty('--eve-text', Math.max(180, px + EVE.left * pw - gut - gap).toFixed(1) + 'px');
@@ -656,48 +672,44 @@
     ' float k=max(1.-smoothstep(edge-soft,edge,gl_FragCoord.y),sky);gl_FragColor=vec4(c,1.)*alpha*k;}',
   ].join('\n');
 
-  // The evening: the group over the room, premultiplied. v is a place in the photograph (0..1 across and down). The
-  // room is light added to whatever is under the canvas (it carries no alpha), so the title, which is real text under
-  // the canvas, stands in front of the wall and behind the people. blur: both pieces out of focus by so many widths of
-  // the photograph, twelve taps on a disc, each from a level of the picture as coarse as the taps are apart, the
-  // light summed as light (squared) and not as paint. The room's light falls to nothing toward the photograph's
-  // edges, so the wall never has a frame.
+  // The evening: the group over the room, premultiplied. v is a place in the photograph (0..1 across and down). Away
+  // from the group the room is light added to whatever is under the canvas (it carries no alpha), so the title, which
+  // is real text under the canvas, stands in front of the wall; where the wall is whole it covers it. Out of focus is
+  // three levels of the room (sharp, blurred, a wide-open lens's blur) mixed as light (squared) and not as paint.
   const FS_SCENE = [
     '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-    'uniform sampler2D uFront,uRoom,uRoomB,uDist;',
+    'uniform sampler2D uFront,uRoom,uRoomB,uDist,uRoomH;',
     'uniform vec4 uG;',       // the group's photograph on the window: left, top, width, height (device px, from the top)
     'uniform vec4 uR;',       // the room's
     'uniform vec4 uBox;',     // the front piece in the photograph: left, top, 1 / width, 1 / height
-    'uniform vec4 uSee;',     // how far the room is out of focus (0..1), -, -, exposure
+    'uniform vec4 uSee;',     // how far the room is out of focus (0..1), its light at rest away from the group, -, exposure
     'uniform vec4 uGeo;',     // the window's height (device px), the field's band (px), how present it all is, how far in from the coast the window lies (px; out, below 0)
     'uniform vec4 uWipe;',    // how many times the island has grown, a device px in the photograph's px, the light at its edge, how far the flag's island is in
     'uniform vec4 uIsleP;',   // the flag island's field (islandField): its box in the photograph's px
     'uniform vec4 uDeep;',    // the island's deepest point, in the photograph's px; how far the window's coast is the smoothed one
     'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of their photographs)
-    'uniform vec4 uPool;',    // where the room stays whole: from, whole by (heights in the photograph), how far it has drawn in (0: all of it), how far it reaches past the group (widths)
+    'uniform vec4 uPool;',    // the room away from the whole part: how far out it is out of focus, the whole part's top (heights of the photograph), how far it has drawn in (0: all of it), how far out it is at `shade`
     'const vec2 GROUP=vec2(' + EVE.left + ',' + EVE.right + ');',
-    ['GROUND', 'GLOW', 'PALE'].map((k, i) => 'const vec3 ' + k + '=vec3(' + Object.values(EVE.cu)[i].map((v) => (v / 255).toFixed(4)).join(',') + ');').join(''),
+    'const float AR=' + (EVE.W / EVE.H) + ',M=' + EVE.margin + ',CR=' + EVE.corner + ',SIDE=' + EVE.side + ';',
+    'const vec3 SPACE=vec3(.0196,.0314,.0471);',
     'vec4 front(vec2 q){vec2 b=(q-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),b)*step(b,vec2(1.));return texture2D(uFront,b)*e.x*e.y;}',
-    // the room's light falls away at the photograph's edges, which are off the window once it is laid at rest
-    'vec3 room(vec2 q){vec2 e=step(vec2(0.),q)*step(q,vec2(1.));',
-    ' float w=smoothstep(0.,.05,q.x)*smoothstep(0.,.05,1.-q.x)*smoothstep(0.,.05,q.y);',
-    ' vec3 a=texture2D(uRoom,q).rgb,b=texture2D(uRoomB,q).rgb;',
-    // out of focus: the sharp room gives way to the blurred one as light (squared), never as a picture over a picture
-    ' return sqrt(mix(a*a,b*b,uSee.x))*e.x*e.y*w;}',
-    // The room's own pixels laid with the group, sharp, at their own light: where the group stands (from the chests
-    // down, across their reach) this is the photograph exactly, the group's cut edges on what was behind them. Round
-    // it, in an arch that falls away to the sides, the room's light turns to the flag's copper and then is the copper
-    // ground itself: deep at the window's edges, where the words are, glowing behind the group. Never black, never
-    // white.
+    // At rest the window is the room, all of it, never a ground of any colour. Where the group stands (from just over
+    // the heads down, across their reach) it is the photograph's own room laid with them, sharp and at its own light:
+    // the photograph exactly, so no cut edge of the group is seen. Away from it the same room, still laid with them,
+    // goes out of focus and down to 0.40 of its light, as a lens wide open and one lamp on the group would have it,
+    // the same every way out (over the heads as far as the title leaves it, beside them within the photograph's own
+    // margin), and the words stand on that.
     'float frame(vec2 q){return smoothstep(0.,.06,q.x)*smoothstep(0.,.06,1.-q.x)*smoothstep(0.,.04,q.y)*step(q.y,1.);}',
-    'float pool(vec2 q){',
-    ' float o=max(max(GROUP.x-q.x,q.x-GROUP.y),0.);',
-    ' return smoothstep(uPool.x+.6*o,uPool.y+.6*o,q.y)*(1.-smoothstep(0.,uPool.w,o))*(1.-smoothstep(.95,1.,q.y))*frame(q);}',
-    'vec3 copper(vec2 q){return mix(GROUND,GLOW,1.-smoothstep(0.,1.,length((q-vec2(.5165,.62))*vec2(1.,1.3333))/.85));}',
-    'vec3 told(vec3 c,vec3 g){return mix(g,mix(GROUND,PALE,dot(c,vec3(.2126,.7152,.0722))),.6);}',
+    // how far outside the whole part, in heights of the photograph over it (beside it, counted the more so that the
+    // room is down as near as `side`): a box the group's reach wide, open below, its top corners rounded
+    'float outside(vec2 q){float kx=max(1.,uPool.w/SIDE);',
+    ' vec2 P=vec2(q.x*AR*kx,q.y),c=vec2((GROUP.x+GROUP.y)*.5*AR*kx,uPool.y+5.),b=vec2(((GROUP.y-GROUP.x)*.5*AR+M)*kx,5.);',
+    ' vec2 d=abs(P-c)-b+CR;return length(max(d,0.))+min(max(d.x,d.y),0.)-CR;}',
+    'vec3 roomAt(vec2 u,float b){vec3 a=texture2D(uRoom,u).rgb,c=texture2D(uRoomB,u).rgb,h=texture2D(uRoomH,u).rgb;',
+    ' return sqrt(mix(mix(a*a,c*c,clamp(b*2.,0.,1.)),h*h,clamp(b*2.-1.,0.,1.)));}',
     'void main(){vec2 p=vec2(gl_FragCoord.x,uGeo.x-gl_FragCoord.y);',
     ' vec2 vg=(p-uG.xy)/uG.zw, vr=(p-uR.xy)/uR.zw;',
-    ' vec4 f=front(vg+uSlip.xy);vec3 r=room(vr+uSlip.zw);',
+    ' vec4 f=front(vg+uSlip.xy);',
     // the opening: the island grown uWipe.x times about its deepest point; how far inside its edge, in device px
     ' vec2 pp=vg*vec2(3024.,4032.);vec2 q=uDeep.xy+(pp-uDeep.xy)/uWipe.x;vec2 tq=(q-uIsleP.xy)/uIsleP.zw;',
     // how far outside the coast, in the photograph's px (16 bits, red high and green low)
@@ -705,12 +717,21 @@
     '  sd=(mix(t.r*65280.+t.g*255.,t.b*65280.+t.a*255.,uDeep.z)/65535.*2.-1.)*uGeo.y;}',
     ' float bk=-(sd+uGeo.w)*uWipe.x/uWipe.y;',
     ' float show=smoothstep(-.8,.8,bk)*uWipe.w;',
-    ' vec2 vn=vg+uSlip.xy;float k=pool(vn);vec3 N=texture2D(uRoom,vn).rgb;',
-    ' vec3 Rm=mix(r,N,frame(vn));',
-    ' vec3 cg=copper(vg);vec3 Rr=mix(mix(cg,told(N,cg),smoothstep(0.,.5,k)),N,smoothstep(.5,1.,k));',
-    ' vec3 R=mix(Rm,Rr,uPool.z);',
-    ' float A=mix(1.,smoothstep(0.,.35,k),uPool.z);',
-    ' vec3 c=(f.rgb+(1.-f.a)*(R-(1.-A)*GROUND))*uSee.w;',
+    ' vec2 vn=vg+uSlip.xy,vf=vr+uSlip.zw;float s=outside(vn);',
+    ' float k=(1.-smoothstep(0.,uPool.x,s))*(1.-smoothstep(.95,1.,vn.y))*frame(vn);',
+    ' float L=mix(1.,mix(uSee.y,1.,1.-smoothstep(0.,uPool.w,s)),uPool.z);',
+    ' vec3 C=roomAt(vn,uPool.z*(1.-k))*L;',
+    // past the photograph's own edges its own room turned back at the edge (out of focus there, so it has no seam and
+    // the light can go on falling across it), going over to the far room of the dolly further out
+    ' vec2 ov=max(max(-vn,vn-1.),0.);',
+    ' vec3 Fn=roomAt(1.-abs(1.-abs(vn)),1.);',
+    ' vec3 Ff=roomAt(vf,uSee.x)*step(0.,vf.x)*step(vf.x,1.)*step(0.,vf.y)*step(vf.y,1.);',
+    ' float d4=uPool.z*uPool.z;d4*=d4;',
+    ' vec3 F=mix(Fn,Ff,max(smoothstep(.06,.30,max(ov.x*AR,ov.y)),1.-d4))*L;',
+    ' float inF=step(0.,vn.x)*step(vn.x,1.)*step(0.,vn.y)*step(vn.y,1.);',
+    ' vec3 R=mix(F,C,mix(frame(vn),inF,uPool.z));',
+    ' float A=mix(1.,1.-smoothstep(0.,.012,s),uPool.z);',
+    ' vec3 c=(f.rgb+(1.-f.a)*max(R-(1.-A)*SPACE,0.))*uSee.w;',
     // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
     ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/4.)*smoothstep(-.5,1.5,bk);',
     ' float al=f.a+(1.-f.a)*A;',
@@ -1552,10 +1573,6 @@ ${coastField.toString()}`;
     const dx = S - T.end;                                   // seconds into the descent
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0) && dx < .06);
     if (LAST > 1) flag(evening, 'is-in', dx > DV.words - (flags['is-in'] ? .03 : 0));
-    // the evening stands on its copper ground: the stage's under the canvas from the moment the opening starts (the
-    // Earth and then the room cover it till the room goes into it), the page's own (Safari's bars, the footer) from
-    // the evening's words
-    flag(film, 'is-eve', LAST > 1 && dx >= DV.wipe[0]);
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
     if (goal && S >= T.words && arrivedAt == null) arrivedAt = now;
@@ -1576,7 +1593,6 @@ ${coastField.toString()}`;
     // with the evening's; away again while the page scrolls on, so the words leaving under it never meet its links.
     flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (S >= T.words && y > 4));
     flag(html, 'is-orbit-dark', S >= T.words - .05);
-    flag(html, 'is-eve-ground', LAST > 1 && dx >= DV.words - .1);
     flag(html, 'is-held', held());
   }
   let titleY = 0;
@@ -1777,16 +1793,18 @@ ${coastField.toString()}`;
     gl.uniform4f(pr.u.uR, R[0] * dpr, R[1] * dpr, R[2] * dpr, R[3] * dpr);
     const F = EVE.front;
     gl.uniform4f(pr.u.uBox, F[0], F[1], 1 / (F[2] - F[0]), 1 / (F[3] - F[1]));
-    gl.uniform4f(pr.u.uSee, see.blur, 0, 0, 1);
+    gl.uniform4f(pr.u.uSee, see.blur, EVE.shade, 0, 1);
     gl.uniform4f(pr.u.uGeo, canvas.height, ISLE.band, see.present, see.inset || 0);
     const sc = G[2] / EVE.W;                              // css px to a pixel of the photograph
     gl.uniform4f(pr.u.uWipe, see.grow, 1 / (sc * dpr), see.ring, see.island);
     gl.uniform4f(pr.u.uIsleP, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
     gl.uniform4f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1], ss(span(see.grow, 1, 1.25)), 0);
-    gl.uniform4f(pr.u.uPool, EVE.pool[0], EVE.pool[1], see.pool || 0, EVE.pool[2]);
+    gl.uniform4f(pr.u.uPool, EVE.focus, EVE.whole, see.pool || 0, eveFall);
     // at rest the group and the room drift apart a few px under a fine pointer: the room is behind
     const k = see.drift * Math.min(1, W / 1440);
     gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k / G[2], -my * EVE.par.front * k * .4 / G[3], -mx * EVE.par.room * k / R[2], -my * EVE.par.room * k * .4 / R[3]);
+    gl.activeTexture(gl.TEXTURE4);
+    gl.bindTexture(gl.TEXTURE_2D, tex.eveRoomH || null);
     gl.activeTexture(gl.TEXTURE3);
     gl.bindTexture(gl.TEXTURE_2D, tex.eveRoomB || null);
     gl.activeTexture(gl.TEXTURE2);
@@ -1799,6 +1817,7 @@ ${coastField.toString()}`;
     gl.uniform1i(pr.u.uRoom, 1);
     gl.uniform1i(pr.u.uDist, 2);
     gl.uniform1i(pr.u.uRoomB, 3);
+    gl.uniform1i(pr.u.uRoomH, 4);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // under the photograph's foot, where it stands above the window's (layEvening), the page's own dark that the footer
     // goes on from, and not the room under a cut edge
@@ -2049,6 +2068,7 @@ ${coastField.toString()}`;
       prog.dive ? group('eveDist', 'evening/isle.json', 'field', 'dive') : null,
       prog.dive ? group('eveRoom', 'evening/room.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveRoomB', 'evening/room-blur.webp', 'tile', 'dive') : null,
+      prog.dive ? group('eveRoomH', 'evening/room-bokeh.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
     ])).then(wake);
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });

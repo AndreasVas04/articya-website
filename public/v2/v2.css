@@ -21,7 +21,6 @@
   --ink-soft: #3C5249;
   --sun: #F4D35E;
   --space: #05080C;
-  --eve: #4E2510;      /* the evening's ground: the flag's copper, deep (film.js, EVE.cu.ground) */
 
   --display: "Archivo", system-ui, sans-serif;
   --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
@@ -317,11 +316,6 @@ html { overscroll-behavior-y: none; }
    the screen, with the page's ground (it no longer reads theme-color), and under the footer that ground is all there
    is. The pale one framed the dark acts and the footer in two pale bands. */
 html.is-orbit-dark, html.is-orbit-dark body { background: var(--space); }
-/* The evening stands on its own ground, the flag's copper, neither the dark nor white: its room goes into it about
-   the group (film.js), and from its words Safari's bars and the footer are that copper as well. */
-.film.is-act.is-earth.is-eve .film__stage { background: var(--eve); }
-html.is-eve-ground, html.is-eve-ground body { background: var(--eve); }
-html.is-eve-ground .foot { background: var(--eve); }
 .film.is-act { height: 100lvh; }
 .film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
