@@ -31,7 +31,8 @@
  *
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
  * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload. The
- * descent is S = 3.02 + x; the evening rests at 6.52.
+ * descent is S = 3.02 + x; the evening rests at 6.52. ?svh=694 lays the evening as under a phone's bars that leave
+ * the window 694 px; ?dpr=3 draws at a phone's full density.
  */
 (() => {
   'use strict';
@@ -277,15 +278,23 @@
 
   // ── the evening's place on the window ─────────────────────────────
   // The stylesheet lays out the words; the photograph is laid to them: the top of the tallest head a part of the way
-  // up the letters of the title's last line (EVE.tuck), the photograph's foot on the window's foot or under it. On a
-  // phone the title is first put where a photograph EVE.wide windows wide would have its heads (--eve-foot), as far as
-  // the paragraph above it leaves room, and the photograph is no smaller than that. On a desktop the title stands under
-  // the bar and the photograph is as tall as that makes it, the group far enough right of the middle for the paragraph
-  // to have its measure at the left (--eve-text is what is left for it).
+  // up the letters of the title's last line (EVE.tuck), the photograph's foot on the window's foot, never under it, so
+  // the flag hanging down the table is whole. The window's foot is where a phone's bars leave it at their largest
+  // (100svh: on iOS 26 the stage reaches under them); below it the page's own dark, which the footer goes on from. On
+  // a phone the title is first put where a photograph EVE.wide windows wide would have its heads (--eve-foot), as far
+  // as the paragraph above it leaves room; where it leaves less, the title follows the paragraph down and the
+  // photograph is made smaller to stand on the foot all the same. On a desktop the title stands under the bar and the
+  // photograph is as tall as that makes it, the group far enough right of the middle for the paragraph to have its
+  // measure at the left (--eve-text is what is left for it).
   let eveRect = [0, 0, 300, 400], eveRoom = [0, 0, 300, 400], eveK0 = [0, 0, 300, 400], eveMatch = null, eveReach = 1, eveSet = 'm';
+  const svhProbe = document.createElement('div');
+  svhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+  stage.appendChild(svhProbe);
   function layEvening() {
     if (LAST < 2) return;
     const top = stage.getBoundingClientRect().top;
+    const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;   // ?svh= to see a phone's bars here
+    const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
     const fs = parseFloat(getComputedStyle(eveTitle).fontSize) || 60;
     const last = eveTitle.querySelector('.ln:last-child') || eveTitle;
     const ar = EVE.W / EVE.H, below = 1 - EVE.heads, tuck = (desk ? EVE.tuck.desk : EVE.tuck.mob) * TYPE.xh * fs;
@@ -294,14 +303,14 @@
     let pw, ph, px, headY;
     if (!desk) {
       const ph0 = EVE.wide * Math.min(W, .62 * Hh) / ar;
-      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 - tuck - TYPE.base * fs).toFixed(1) + 'px');
+      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 + Hh - foot - tuck - TYPE.base * fs).toFixed(1) + 'px');
       headY = baseline() - tuck;
-      ph = Math.max(ph0, (Hh - headY) / below);
+      ph = Math.max(.45 * ph0, (foot - headY) / below);
       pw = ph * ar;
       px = W / 2 - pw * (EVE.left + EVE.right) / 2;
     } else {
       headY = baseline() - tuck;
-      ph = (Hh - headY) / below;
+      ph = (foot - headY) / below;
       pw = ph * ar;
       const probe = document.createElement('span');
       probe.style.cssText = 'position:absolute;visibility:hidden;width:36ch;height:0';
@@ -1762,6 +1771,15 @@ ${coastField.toString()}`;
     gl.uniform1i(pr.u.uDist, 2);
     gl.uniform1i(pr.u.uRoomB, 3);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // under the photograph's foot, where it stands above the window's (layEvening), the page's own dark that the footer
+    // goes on from, and not the room under a cut edge
+    const foot = G[1] + G[3];
+    if (foot < Hh - .5) {
+      gl.enable(gl.SCISSOR_TEST);
+      gl.scissor(0, 0, canvas.width, Math.ceil((Hh - foot) * dpr));
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.disable(gl.SCISSOR_TEST);
+    }
   }
 
   function view(pr, cam) {
