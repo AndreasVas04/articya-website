@@ -296,12 +296,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   all 270 moving frames took 17 ms (p95 17, worst 19), none over 34, the canvas at full size (thrift 1.00). The
   owner asks for it to run as smoothly as it can on every device, "without the quality dropping"; every way sends
   the same pixels.
-- **The descent and the evening (15 Dec), all in headless Chromium.** The evening's pieces laid back on each other
-  differ from the photograph by at most 2.6 of 255 at the outline (from the files themselves). Contrast at the
+- **The descent and the evening (15 Dec), all in headless Chromium.** The evening's outline was checked by eye at 2–5×
+  against the photograph, head by head (evening.py prints how far the files laid back differ from it). Contrast at the
   glyphs' visible ink, at rest: the title 11.6:1 on a desktop and 13.0:1 on a phone at worst, the paragraph 15.8 and
   15.5. How much of the canvas changes from one held 0.05 s to the next through the descent: never more than 40 of
-  255 on average and no step from one value to a much larger one except where the light opens (2.5 s) — no
-  jump. Input, at real timing from inside the page (wheel) and with a finger: a hard trackpad fling with 1.8 s of
+  255 on average, rising and falling smoothly; while the light opens (2.1–3.0 s) between 1.6 and 11 — no jump. Input, at real timing from inside the page (wheel) and with a finger: a hard trackpad fling with 1.8 s of
   momentum goes one stop; a fling at the words goes one more; a fling up plays it back a stop; two scrolls in quick
   succession go one stop; a scroll the other way in the middle of the descent turns it round; keys step stop by
   stop. WebGL 1, no WebGL, reduced motion and no script all show the evening (the first in the film, the others as
