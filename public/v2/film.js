@@ -1,9 +1,9 @@
-/* ArtiCYa v2 — the film. The hero and "What we do" share one frame and one WebGL canvas, so nothing between them is
- * ever an empty screen and the compositor sees a single surface the whole way.
+/* ArtiCYa v2 — the film. The hero, "What we do" and the evening of Youth Exchanges share one frame and one WebGL
+ * canvas, so nothing between them is ever an empty screen and the compositor sees a single surface the whole way.
  *
- * One scroll takes the page from the one to the other: at the hero the page does not scroll, and a scroll of any kind
- * starts the take-off, which plays by itself and stops at "What we do". From there the page scrolls on as usual, and
- * a scroll up at its top plays the take-off back. Everything in it moves one way: nothing rises to fall again.
+ * One scroll is one stop: short of the evening the page does not scroll, and a scroll of any kind plays the film on
+ * to the next stop by itself (the take-off, then the descent). At the evening the page scrolls on as usual, and a
+ * scroll up at its top plays the film back a stop. Everything in it moves one way: nothing rises to fall again.
  *
  *  1. The hero. One photograph (IMG_4585) cut into five planes whose pixels are the photograph's own; at rest the
  *     composite is the photograph.
@@ -18,13 +18,18 @@
  *  4. The night, on its own clock from the words' arrival: the sun goes down across Europe and the lights come on.
  *     Cyprus turns gold, routes leave it low over the ground, and from each landing the gold spreads through Europe's
  *     own lights until all of it is lit. Nothing has to be scrolled for it.
+ *  5. The descent (a second scroll). One route lights again, from Cyprus to the Gerês mountains in the north of
+ *     Portugal, where the evening's photograph was taken; the view follows it down, Europe's lights drawing out into
+ *     lines under it, and falls into the one light at its end, which opens into the evening (AboutImage1, cut by
+ *     tools/evening.py): the group lit, the room behind them turned down, the title on the wall behind their heads.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
- * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
+ * (tools/countries.py); the lights of Iberia's west in the descent are the 500 m map (tools/iberia.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
  * organisation can vouch for.
  *
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
- * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload.
+ * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload. The
+ * descent is S = 3.02 + x; the evening rests at 6.02.
  */
 (() => {
   'use strict';
@@ -35,6 +40,9 @@
   const canvas = film.querySelector('.film__canvas');
   const hero = film.querySelector('[data-hero]');
   const orbit = film.querySelector('[data-orbit]');
+  const evening = film.querySelector('[data-evening]');
+  const eveTitle = evening && evening.querySelector('.evening__title');
+  const eveText = evening && evening.querySelector('.evening__text');
   const sky = film.querySelector('.hero__sky');
   const cta = hero.querySelector('.hero__cta');
   const navEl = document.querySelector('.nav');
@@ -105,6 +113,28 @@
   const TITLE_SET = .30;      // how far the title sets, in window heights
   const TAKE_C = .28;         // the point the land swells from: in the sky over the middle, this far down the window
 
+  // ── the descent, in seconds from the moment it starts (S - T.end) ──
+  // A second scroll, at "What we do". One route lights again, from Cyprus to the Gerês mountains in the north of
+  // Portugal, where the evening's photograph was taken; the view goes down along it, Europe's lights passing under,
+  // and falls toward the one light at its end. The lights around draw out into lines, the ground goes to the dark of
+  // the page, and the light opens: out of focus at first, the whole lit room, then the people in it as the room's own
+  // light goes down. Then the words, on their own clock.
+  const DV = {
+    route: [.02, 1.05],       // the route's head leaves Cyprus and lands
+    slide: [.10, 1.80],       // the point the view holds slides along the route to its end
+    tip: [.12, 1.95],         // the view tips from looking out at the horizon to looking down
+    focus: [2.14, 2.72],      // the light comes into focus
+    dim: [2.24, 2.70],        // the room's own light goes down, the people's stays
+    words: 2.80,              // the words come in
+    end: 3.00,                // where it stops
+  };
+  DV.dark = [.0075, .0011];   // the altitudes (Earth radii) between which the ground goes dark: 48 km to 7 km
+  DV.low = 1e-4;              // the altitude at which the room is its own size on the screen: what the fall ends at
+  DV.turn = -20;              // how far the view turns into the way it is going, in degrees from the settled heading
+  const GERES = [41.73, -8.16];
+  const PT = [-16, 0, 35.5, 47.5];                         // the sharper map of the lights around it (tools/iberia.py): lon0, lon1, lat0, lat1
+  const SHUTTER = [.024, .055];   // how long the lights are exposed for in each frame, in seconds of the film: over Europe, and in the fall
+
   // ── the hero's photograph ─────────────────────────────────────────
   const META = {
     W: 2880, H: 3840,
@@ -122,6 +152,26 @@
     mob:  { zoom: 1.50, focus: .06, par: { far: 0, ranges: 0, valley: 0, near: 0, fern: 0 } },
   };
   const HAZE = [228 / 255, 236 / 255, 245 / 255];
+
+  // ── the evening's photograph ──────────────────────────────────────
+  // AboutImage1, parted once along the outline of what stands in front of the wall (tools/evening.py): the group (five
+  // people, the table, the flag across it) and the room behind them. Laid back on each other they are the photograph;
+  // the page only turns the room's light down, so the group stands lit in the dark and the photograph has no frame.
+  // front: the piece of the photograph the group is kept in (shares of it). heads, crown: the top of the tallest head
+  // and of the others. left, right: the group's reach, elbow to elbow. anchor: the point the light opens from.
+  const EVE = {
+    W: 3024, H: 4032,
+    front: [.110, .392, .9235, 1.0],
+    heads: .40512, crown: .44057, left: .12431, right: .90866,
+    anchor: [.5165, .60],
+    lit: .15,                                             // the room's light at rest: 0.85 of it is the page's dark
+    tuck: { desk: .75, mob: .62 },                        // how far up the title's letters the tallest head stands, in x-heights
+    wide: 1.22,                                           // on a phone the photograph is this many windows wide (of the narrower of the window and 0.62 of its height)
+    par: { front: 5, room: 2 },                           // pointer drift in px at the edge of the window (fine pointers only)
+  };
+  // Archivo at line-height 0.9: the baseline above the line's foot, the x-height, and the room the stylesheet leaves
+  // under a line for its descenders (ems)
+  const TYPE = { base: .115, xh: .53, pad: .12 };
 
   // ── the flight ────────────────────────────────────────────────────
   // A film made for this page: its first frame a sea of cloud under the hero's own sky, its last our own frame of
@@ -206,6 +256,51 @@
     navBottom = navEl ? navEl.offsetHeight : 0;
     settle();
     place();
+    layEvening();
+    buildFall();
+  }
+
+  // ── the evening's place on the window ─────────────────────────────
+  // The stylesheet lays out the words; the photograph is laid to them: the top of the tallest head a part of the way
+  // up the letters of the title's last line (EVE.tuck), the photograph's foot on the window's foot or under it. On a
+  // phone the title is first put where a photograph EVE.wide windows wide would have its heads (--eve-foot), as far as
+  // the paragraph above it leaves room, and the photograph is no smaller than that. On a desktop the title stands under
+  // the bar and the photograph is as tall as that makes it, the group far enough right of the middle for the paragraph
+  // to have its measure at the left (--eve-text is what is left for it).
+  let eveRect = [0, 0, 300, 400], eveAim = { ya: 0, xs: 0 }, eveSet = 'm';
+  function layEvening() {
+    if (LAST < 2) return;
+    const top = stage.getBoundingClientRect().top;
+    const fs = parseFloat(getComputedStyle(eveTitle).fontSize) || 60;
+    const last = eveTitle.querySelector('.ln:last-child') || eveTitle;
+    const ar = EVE.W / EVE.H, below = 1 - EVE.heads, tuck = (desk ? EVE.tuck.desk : EVE.tuck.mob) * TYPE.xh * fs;
+    const gut = parseFloat(getComputedStyle(evening).paddingLeft) || 20;
+    const baseline = () => last.getBoundingClientRect().bottom - top - (TYPE.pad + TYPE.base) * fs;
+    let pw, ph, px, headY;
+    if (!desk) {
+      const ph0 = EVE.wide * Math.min(W, .62 * Hh) / ar;
+      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 - tuck - TYPE.base * fs).toFixed(1) + 'px');
+      headY = baseline() - tuck;
+      ph = Math.max(ph0, (Hh - headY) / below);
+      pw = ph * ar;
+      px = W / 2 - pw * (EVE.left + EVE.right) / 2;
+    } else {
+      headY = baseline() - tuck;
+      ph = (Hh - headY) / below;
+      pw = ph * ar;
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;width:36ch;height:0';
+      eveText.appendChild(probe);
+      const want = probe.getBoundingClientRect().width || 400;
+      probe.remove();
+      const gw = (EVE.right - EVE.left) * pw, gap = .028 * W;
+      const cx = clamp(gut + want + gap + gw / 2, .54 * W, Math.max(.54 * W, W - gut * .6 - gw / 2));
+      px = cx - pw * (EVE.left + EVE.right) / 2;
+      evening.style.setProperty('--eve-text', Math.max(180, px + EVE.left * pw - gut - gap).toFixed(1) + 'px');
+    }
+    const py = headY - EVE.heads * ph;
+    eveRect = [px, py, pw, ph];
+    eveAim = { ya: 1 - 2 * (py + EVE.anchor[1] * ph) / Hh, xs: (px + EVE.anchor[0] * pw - W / 2) * 2 / Hh };
   }
 
   const titleEl = hero.querySelector('.hero__title');
@@ -251,22 +346,34 @@
     settled = { lat, lon, alt, head, pitch: phi / DEG, phi, yc };
   }
 
-  // ── one scroll ────────────────────────────────────────────────────
-  // At the hero the page does not scroll: a scroll of any kind (a flick, a turn of the wheel, a key) sets the goal to
-  // "What we do", and the film (S, in seconds) plays toward it on its own clock, a critically damped spring whose top
-  // speed is one second a second, so however hard the scroll the film neither hurries nor skips. At "What we do" the
-  // page scrolls on as usual; a scroll up from its very top sets the goal back to the hero, played at BACK times the
-  // speed. A scroll the other way while it plays turns it round where it is.
+  // ── one scroll, one stop ──────────────────────────────────────────
+  // The film has three stops: the hero, "What we do", the evening. Short of the last the page does not scroll: a
+  // scroll of any kind (a flick, a turn of the wheel, a key) only sets the goal to the next stop, and the film (S, in
+  // seconds) plays toward it on its own clock, a critically damped spring whose top speed is one second a second, so
+  // however hard the scroll the film neither hurries nor skips. One scroll is one stop: more of it while the film is
+  // on its way is not counted. At the last stop the page scrolls on as usual; a scroll up from its very top sets the
+  // goal back a stop, played at BACK times the speed. A scroll the other way while it plays turns it round where it is.
+  const STOPS = evening ? [0, T.end, T.end + DV.end] : [0, T.end];
+  let LAST = STOPS.length - 1, END = STOPS[LAST];
   let St = 0, S = 0, Sv = 0, goal = 0;
   const StRaw = () => St;
+  const goalAt = (s) => { let g = 0; for (let i = 1; i <= LAST; i++) if (s >= STOPS[i] - .07) g = i; return g; };   // the stop a held film stands at, or last passed
   let mxT = 0, myT = 0, mx = 0, my = 0;
-  const held = () => frozen == null && (goal === 0 || S < T.end - 1e-3);
+  const held = () => frozen == null && (goal < LAST || S < END - 1e-3);
+  const there = () => Math.abs(S - STOPS[goal]) < .09;      // as good as arrived: the next scroll is a new one
   function go(to) {
+    to = clamp(to, 0, LAST);
     if (frozen != null || goal === to) return;
     goal = to;
-    St = to ? T.end : 0;
+    St = STOPS[to];
     arm();
     wake();
+  }
+  // one scroll: on a stop (1) or back one (-1)
+  function nudge(dir) {
+    if (frozen != null) return;
+    if (!there() && dir === Math.sign(STOPS[goal] - S)) return;   // it is on its way there already
+    go(goal + dir);
   }
   // The frame the flight shows at a share u of its scroll, and the share at which it shows frame f.
   function frameOf(u, F) {
@@ -293,6 +400,8 @@
       if (FL.fetching && FL.got < FL.F.n) x = Math.min(x, T.flight[0] + shareOf(Math.max(0, FL.got - 1), FL.F) * (T.flight[1] - T.flight[0]));
     }
     if (!earthReady && heroReady) x = Math.min(x, flightFailed ? HOLD : T.flight[1] - SEAM.x);
+    // and the descent does not leave the words until its pictures are on the card
+    if (!diveReady && S < T.end + .05) x = Math.min(x, T.end);
     return x;
   }
   // a critically damped spring with a top speed (after Unity's SmoothDamp)
@@ -300,7 +409,10 @@
     const St = flightHold(frozen != null ? frozen : StRaw());
     if (frozen != null || dt <= 0) { S = St; Sv = 0; return; }
     const tau = fine ? .18 : .14;
-    const vmax = goal ? clamp((T.end - S) / LAND, .02, 1) : BACK;
+    // Going on, the last of each stretch glides in. Going back to the hero it runs in as it always has; going back to
+    // a stop that is not the hero it glides in too, from as far out as its speed needs.
+    const stop = frozen != null ? St : STOPS[goal];
+    const vmax = St >= S ? clamp((stop - S) / LAND, .02, 1) : goal ? BACK * clamp((S - stop) / (LAND * BACK), .02, 1) : BACK;
     const omega = 2 / tau, x = omega * dt;
     const e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
     const change = clamp(S - St, -vmax * tau, vmax * tau);
@@ -372,6 +484,64 @@
     k.lat -= my * .8 * lean;
     return k;
   }
+
+  // ── the descent's camera ──────────────────────────────────────────
+  // a curve through points, never overshooting them and level at both ends (monotone cubic, after Fritsch and Carlson)
+  function curve(pts) {
+    const n = pts.length, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), d = [], m = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) d[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    return (x) => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0;
+      while (x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+  function slerp(a, b, t) {
+    const om = Math.acos(clamp(dot(a, b), -1, 1)), so = Math.sin(om);
+    if (so < 1e-6) return a.slice();
+    const ka = Math.sin((1 - t) * om) / so, kb = Math.sin(t * om) / so;
+    return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
+  }
+  const geres = geo(GERES[0], GERES[1]);
+  // The fall: the view's height against the descent's seconds, as the logarithm of it, so the ground grows at the rate
+  // the height falls. It leaves the settled view level, comes down over the Mediterranean while the view slides west,
+  // falls fastest once it looks straight down (DV.dark is crossed in a quarter of a second) and comes to rest at
+  // DV.low, where the room is its own size.
+  let fall = null;
+  function buildFall() {
+    const a0 = Math.log(settled.alt);
+    fall = curve([[0, a0], [.32, a0 - .03], [1.0, Math.log(.21)], [1.80, Math.log(.030)], [2.14, Math.log(.0011)], [2.42, Math.log(2.0e-4)], [2.66, Math.log(1.13e-4)], [DV.end, Math.log(DV.low)]]);
+  }
+  // Where the camera is x seconds into the descent. It holds one point of the ground on the window's middle column,
+  // as the settled view holds Cyprus: that point slides along the route to its end, down the window to where the light
+  // will open, while the view tips from looking out at the horizon to looking straight down and turns a little into
+  // the way it is going.
+  function divePose(x) {
+    const P = settled, n = nightP;
+    const tg = slerp(home, geres, ease(span(x, DV.slide[0], DV.slide[1])));
+    const tip = ease(span(x, DV.tip[0], DV.tip[1]));
+    const phi = mix(P.phi, -Math.atan(eveAim.ya / FOCAL), tip);
+    const ya = mix(P.yc, eveAim.ya, tip);
+    const alt = Math.exp(fall(x)) * (1 + .035 * n * (1 - ss(span(x, .3, 1.2))));
+    const head = mix(P.head + 1.6 * n, P.head + DV.turn, ease(span(x, .1, 1.7)));
+    const D = 1 + alt, nu = phi + Math.atan(ya / FOCAL);
+    const theta = Math.asin(clamp(D * Math.sin(nu), -1, 1)) - nu;
+    const [lat, lon] = travel(Math.asin(clamp(tg[1], -1, 1)) / DEG, Math.atan2(tg[0], tg[2]) / DEG, head + 180, theta);
+    const k = { lat, lon, alt, head, pitch: phi / DEG, lens: 1, shift: eveAim.xs * ease(span(x, 1.1, 2.3)) };
+    const lean = 1 - ss(span(x, 0, .5));
+    k.lon += mx * 1.2 * lean;
+    k.lat -= my * .8 * lean;
+    return k;
+  }
+  // where a point of the Earth lies on the window, in css px
+  function project(cam, p) {
+    const v = [p[0] - cam.pos[0], p[1] - cam.pos[1], p[2] - cam.pos[2]], z = dot(v, cam.f);
+    return [W / 2 + (dot(v, cam.r) / z * cam.lens[0] + cam.lens[1]) * Hh / 2, Hh / 2 - (dot(v, cam.u) / z * cam.lens[0] + cam.lens[2]) * Hh / 2];
+  }
   function camera(k) {
     const s = geo(k.lat, k.lon);
     const east = [Math.cos(k.lon * DEG), 0, -Math.sin(k.lon * DEG)];
@@ -383,7 +553,8 @@
     const u = [u0[0] * cp + s[0] * sp, u0[1] * cp + s[1] * sp, u0[2] * cp + s[2] * sp];
     const d = 1 + k.alt;
     const l = k.lens == null ? 1 : k.lens;               // 0: cut as the film's last frame, 1: the lens as it is
-    return { pos: [s[0] * d, s[1] * d, s[2] * d], r, u, f, alt: k.alt, lens: [mix(seamLens[0], FOCAL, l), mix(seamLens[1], 0, l), mix(seamLens[2], 0, l)] };
+    // shift: the picture moved across the window by so many half-heights, with nothing in it changing
+    return { pos: [s[0] * d, s[1] * d, s[2] * d], r, u, f, alt: k.alt, lens: [mix(seamLens[0], FOCAL, l), mix(seamLens[1], 0, l) + (k.shift || 0), mix(seamLens[2], 0, l)] };
   }
 
   // ── GL ────────────────────────────────────────────────────────────
@@ -406,6 +577,42 @@
     ' float k=max(1.-smoothstep(edge-soft,edge,gl_FragCoord.y),sky);gl_FragColor=vec4(c,1.)*alpha*k;}',
   ].join('\n');
 
+  // The evening: the group over the room, premultiplied. v is a place in the photograph (0..1 across and down). The
+  // room is light added to whatever is under the canvas (it carries no alpha), so the title, which is real text under
+  // the canvas, stands in front of the wall and behind the people. blur: both pieces out of focus by so many widths of
+  // the photograph, twelve taps on a disc, each from a level of the picture as coarse as the taps are apart, the
+  // light summed as light (squared) and not as paint. The room's light falls to nothing toward the photograph's
+  // edges, so the wall never has a frame.
+  const FS_SCENE = [
+    '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
+    'varying vec2 v;uniform sampler2D uFront,uRoom;',
+    'uniform vec4 uBox;',     // the front piece in the photograph: left, top, 1 / width, 1 / height
+    'uniform vec4 uSee;',     // blur (widths of the photograph), the room's light, exposure, how far the foot has gone to the dark
+    'uniform vec4 uGeo;',     // the photograph's height over its width, the level the taps read from, the window's height (device px), how present it is
+    'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of the photograph)
+    'uniform vec4 uOpen;',    // while it is on its way: how far the photograph's foot is held back, how warm its light is, how round the room's light is
+    // the photograph's foot is the camera's edge, not the room's: until the picture is its own size it dissolves there
+    'float foot(vec2 p){return 1.-uOpen.x*smoothstep(.66,.98,p.y);}',
+    'float far(vec2 p){vec2 c=(p-vec2(.5,.60))/vec2(.50,.42);return mix(1.,1.-smoothstep(.45,1.2,dot(c,c)),uOpen.z);}',
+    'vec4 front(vec2 p,float lod){vec2 q=(p-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),q)*step(q,vec2(1.));return texture2D(uFront,q,lod)*e.x*e.y*foot(p)*far(p);}',
+    // the room's light: none at the photograph's edges, so the wall never has a frame; from afar, a round light
+    'vec3 room(vec2 p,float lod){vec2 e=step(vec2(0.),p)*step(p,vec2(1.));',
+    ' float win=smoothstep(0.,.20,p.x)*smoothstep(0.,.20,1.-p.x)*smoothstep(.03,.30,p.y);',
+    ' vec2 c=(p-vec2(.5,.58))/(vec2(.56,.60)*(1.-.22*uOpen.z));win*=1.-smoothstep(.30,1.,dot(c,c));',
+    ' return texture2D(uRoom,p,lod).rgb*e.x*e.y*win*foot(p);}',
+    'void main(){vec4 f;vec3 r;',
+    ' if(uSee.x>0.){f=vec4(0.);r=vec3(0.);',
+    '  for(int i=0;i<12;i++){float a=float(i)*2.39996,d=sqrt((float(i)+.5)/12.)*uSee.x;',
+    '   vec2 p=v+vec2(cos(a),sin(a)/uGeo.x)*d;vec4 s=front(p+uSlip.xy,uGeo.y);vec3 t=room(p+uSlip.zw,uGeo.y);',
+    '   f+=vec4(s.rgb*s.rgb/max(s.a,.004),s.a);r+=t*t;}',
+    '  f/=12.;r=sqrt(r/12.);f.rgb=sqrt(f.rgb*f.a);',
+    ' }else{f=front(v+uSlip.xy,0.);r=room(v+uSlip.zw,0.);}',
+    ' vec3 c=(f.rgb+(1.-f.a)*r*uSee.y)*uSee.z*mix(vec3(1.),vec3(1.,.84,.62),uOpen.y);',
+    ' float keep=uGeo.w*(1.-uSee.w*(1.-smoothstep(.02,.34,gl_FragCoord.y/uGeo.z)));',
+    ' c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*step(.002,r.g*uSee.y)*(1.-f.a);',
+    ' gl_FragColor=vec4(c,f.a)*keep;}',
+  ].join('\n');
+
   const VS_QUAD = `#version 300 es
 in vec2 aP;
 void main() { gl_Position = vec4(aP, 0., 1.); }`;
@@ -424,7 +631,16 @@ uniform vec4 uAir;      // clock (s), how far the weather has turned (rad), the 
 uniform vec4 uTone;     // exposure, how far the foot has gone to space, how far the edges fall away, the lights (0 until their maps are in)
 uniform vec3 uDeckC, uDeckR, uDeckU;   // the cloud the ascent starts on: its centre and its axes on the ground
 uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), whether it is there, how far it has broken up (0..1)
-uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive, uDeckT;
+uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive;
+#ifdef DIVE
+uniform vec3 uCam0, uR0, uU0, uF0, uLens0;   // the view a shutter's time ago
+uniform sampler2D uPNight;                    // the lights of Iberia's west, sharper
+uniform vec4 uPt;                             // its lon0, lon1, lat0, lat1 (radians)
+uniform vec4 uFall;                           // how far the ground has gone to the dark, how much of the shutter's smear shows, the lights' strength
+uniform vec4 uGlow;                           // the light at the route's end: x, y, radius (device px), strength
+#else
+uniform sampler2D uDeckT;
+#endif
 #ifdef INSET
 uniform sampler2D uCyDay;
 uniform vec4 uCy;       // the inset over Cyprus: lon0, lon1, lat0, lat1 (radians)
@@ -454,6 +670,7 @@ vec3 airColour(float mu) {
   float dusk = exp(-pow((mu + .02) / .075, 2.));
   return mix(vec3(.17, .43, 1.), vec3(1., .45, .20), dusk * .7) * lit;
 }
+#ifndef DIVE
 // the deck, premultiplied, at a point on its shell
 vec4 deckAt(vec3 p) {
   vec2 uv = vec2(.5 + dot(p, uDeckR) / uDeck.x * .5, .5 - dot(p, uDeckU) / uDeck.x * .5);
@@ -466,6 +683,7 @@ vec4 deckAt(vec3 p) {
   float dens = c.a * (.78 + .44 * texture(uNoise, uv * 3.7).g);
   return c * smoothstep(uDeck.w * 1.36 - .14, uDeck.w * 1.36 + .02, dens);
 }
+#endif
 
 void main() {
   vec2 q = gl_FragCoord.xy / uRes * 2. - 1.;
@@ -500,6 +718,40 @@ void main() {
 #endif
     float lamp = mix(texture(uGNight, gu).r, texture(uENight, eu).r, em);
     float glow = mix(texture(uGNight, gu, 2.5).r, texture(uENight, eu, 3.5).r, em);
+#ifdef DIVE
+    // over Iberia's west the lights are the sharper map's, blended in across its outer edge
+    vec2 pu = vec2((l.x - uPt.x) / (uPt.y - uPt.x), (uPt.w - l.y) / (uPt.w - uPt.z));
+    vec2 pe = min(pu, 1. - pu);
+    float pm = smoothstep(0., .07, pe.x) * smoothstep(0., .07, pe.y);
+    if (pm > 0.) {
+      lamp = mix(lamp, texture(uPNight, pu).r, pm);
+      glow = mix(glow, texture(uPNight, pu, 3.).r, pm);
+    }
+    if (uFall.y > 0. && em > 0.) {
+      // The lights as a shutter sees them: where this pixel looked a moment ago, and all the way between, six looks
+      // each started at a different point of the way from pixel to pixel so no step shows.
+      vec3 rd0 = normalize(uF0 * uLens0.x + uR0 * (sp.x - uLens0.y) + uU0 * (sp.y - uLens0.z));
+      float b0 = dot(uCam0, rd0);
+      float d0 = b0 * b0 - (dot(uCam0, uCam0) - 1.);
+      if (d0 > 0.) {
+        vec3 n0 = normalize(uCam0 + rd0 * (-b0 - sqrt(d0)));
+        vec2 dl = vec2(atan(n0.x, n0.z), asin(clamp(n0.y, -1., 1.))) - l;
+        vec2 de = vec2(dl.x / (uReg.y - uReg.x), -dl.y / (uReg.w - uReg.z));
+        vec2 dp = vec2(dl.x / (uPt.y - uPt.x), -dl.y / (uPt.w - uPt.z));
+        float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+        float acc = 0.;
+        for (int i = 0; i < 6; i++) {
+          float t = (float(i) + jit) / 6.;
+          float a = texture(uENight, clamp(eu + de * t, 0., 1.)).r;
+          if (pm > 0.) a = mix(a, texture(uPNight, pu + dp * t).r, pm);
+          acc += a;
+        }
+        lamp = mix(lamp, mix(texture(uGNight, gu).r, acc / 6., em), uFall.y);
+      }
+    }
+    lamp *= uFall.z;
+    glow *= uFall.z;
+#endif
     lamp = pow(max(lamp - .022, 0.) / .978, 1.5);   // as light, not as a picture of light: the map's near-black noise
     glow = pow(max(glow - .022, 0.) / .978, 1.5);   // falls away and only what is lit stays
     vec3 dim = lin(mix(texture(uGDay, gu, 2.2).rgb, texture(uEDay, eu, 3.2).rgb, em));
@@ -522,7 +774,9 @@ void main() {
 
     // the deck's shadow on the sea, long in the low sun
     float dsh = 0.;
+#ifndef DIVE
     if (uDeck.z > 0.) dsh = deckAt(normalize(n + (uSun - n * mu) * (uDeck.y / max(mu, .06)))).a * uDeck.z;
+#endif
 
     vec3 g = alb * sunC * sunUp * 2.5 * (1. - .58 * smoothstep(.20, .62, sh) * sunUp) * (1. - .62 * dsh);
     vec3 hv = normalize(uSun - rd);
@@ -557,12 +811,14 @@ void main() {
     vec3 halo = airColour(muL) * exp(-alt / .009) * 1.4 + vec3(.17, .43, 1.) * smoothstep(-.05, .30, muL) * exp(-alt / .05) * .20;
     light = mix(halo, g, hit);
 
+#ifndef DIVE
     // the deck, between the eye and the sea
     if (uDeck.z > 0.) {
       float rD = 1. + uDeck.y;
       float dD = b * b - (cc - rD * rD);
       if (dD > 0.) deck = deckAt(normalize(ro + rd * (-b - sqrt(dD)))) * uDeck.z * hit;
     }
+#endif
   } else if (tca > 0.) {
     vec3 nL = normalize(ro + rd * tca);
     float alt = dmin - 1.;
@@ -570,6 +826,13 @@ void main() {
     light = airColour(muL) * exp(-alt / .009) * 1.4 + vec3(.17, .43, 1.) * smoothstep(-.05, .30, muL) * exp(-alt / .05) * .20;
   }
 
+#ifdef DIVE
+  // under the fall the ground goes to the dark of the page, and the light at the route's end stays
+  light *= 1. - uFall.x;
+  vec2 gd = (gl_FragCoord.xy - uGlow.xy) / uGlow.z;
+  float g2 = dot(gd, gd);
+  light += vec3(1., .78, .46) * uGlow.w * (exp(-g2) * 2.6 + exp(-g2 / 9.) * .34 + .028 / (1. + g2 * .2));
+#endif
   vec3 c = 1. - exp(-light * uTone.x);
   vec3 s0 = lin(SPACE);
   c = pow(s0 + c * (1. - s0), vec3(1. / 2.2));
@@ -695,9 +958,22 @@ void main() {
     prog.plane = program(VS_RECT, FS_PLANE, ['a']);
     prog.flight = program(VS_RECT, FS_FLIGHT, ['a']);
     inset = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) >= 9;       // a ninth map, where the card has the room
-    prog.earth = program(VS_QUAD, inset ? FS_EARTH.replace('#version 300 es\n', '#version 300 es\n#define INSET 1\n') : FS_EARTH, ['aP']);
+    const earthAs = (defs) => FS_EARTH.replace('#version 300 es\n', '#version 300 es\n' + defs.map((d) => `#define ${d} 1\n`).join(''));
+    prog.earth = program(VS_QUAD, earthAs(inset ? ['INSET'] : []), ['aP']);
     prog.arc = program(VS_ARC, FS_ARC, ['aArc']);
     if (Object.values(prog).some((p) => !p)) return false;
+    // The descent and the evening have programs of their own (the Earth's with the fall's lights in it; the deck's
+    // map gives its place to theirs). If a card will not build them the film ends at "What we do", as it did, and the
+    // evening stands under it as a still.
+    if (evening) {
+      prog.dive = program(VS_QUAD, earthAs(inset ? ['DIVE', 'INSET'] : ['DIVE']), ['aP']);
+      prog.scene = program(VS_RECT, FS_SCENE, ['a']);
+      if (!prog.dive || !prog.scene) {
+        delete prog.dive; delete prog.scene;
+        STOPS.pop(); LAST = STOPS.length - 1; END = STOPS[LAST];
+        film.after(evening);
+      }
+    }
 
     buf.rect = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.rect);
@@ -712,6 +988,7 @@ void main() {
     }
     buf.arc = gl.createBuffer();
     buf.arcN = N * SEG * 6;
+    buf.arcOne = SEG * 6;
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.arc);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arc), gl.STATIC_DRAW);
 
@@ -721,7 +998,8 @@ void main() {
   }
 
   // kind: 'plane' (alpha, clamped), 'plate' (alpha, clamped, no mips on WebGL 1), 'map' (opaque, repeat across),
-  // 'tile' (opaque, clamped), 'exact' (no filtering between texels' meaning: linear, no mips), 'noise' (repeat).
+  // 'tile' (opaque, clamped), 'exact' (no filtering between texels' meaning: linear, no mips), 'noise' (repeat),
+  // 'lum' (a tile of one channel, a quarter of the memory: only ever sent as raw bytes).
   // RGBA throughout: the card keeps RGB as RGBA anyway, and asking for RGB makes the browser repack every pixel first.
   function upload(img, kind) {
     const t = gl.createTexture();
@@ -736,6 +1014,7 @@ void main() {
     return t;
   }
   function setParams(kind, w, h) {
+    if (kind === 'lum') kind = 'tile';
     const pot = (w & (w - 1)) === 0 && (h & (h - 1)) === 0;
     const mips = kind !== 'exact' && (isGL2 || pot);
     const wrapS = (kind === 'map' || kind === 'noise') && (isGL2 || pot) ? gl.REPEAT : gl.CLAMP_TO_EDGE;
@@ -759,9 +1038,9 @@ void main() {
   // Then what the view needs at the seam (the day maps, Cyprus, the weather); then the night's (the lights and the
   // gold), which come in softly over half a second when they are on the card.
   const queue = [];
-  let heroReady = false, earthReady = false, nightReady = false, nightAt = 0, seq = 0;
-  const left = { earth: 0, night: 0 }, building = {};
-  const PRI = { earth: 1, night: 2 };
+  let heroReady = false, earthReady = false, nightReady = false, nightAt = 0, diveReady = false, diveAt = 0, seq = 0;
+  const left = { earth: 0, night: 0, dive: 0 }, building = {};
+  const PRI = { earth: 1, night: 2, dive: 3 };
   function pump(now) {
     if (!queue.length) return '';
     const job = queue.shift();
@@ -770,13 +1049,18 @@ void main() {
     if (job.img) tex[job.name] = upload(job.img, job.kind);
     else {
       gl.activeTexture(gl.TEXTURE0);
+      // one channel where the bytes came as one (a 'lum' map sent as a bitmap is a tile like any other)
+      const one = job.kind === 'lum' && job.px && job.px.length === job.w * job.rows;
+      const fmt = one ? (isGL2 ? gl.RED : gl.LUMINANCE) : gl.RGBA;
+      if (one) gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       if (job.y === 0) {
         building[job.name] = gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D, building[job.name]);
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, job.w, job.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+        gl.texImage2D(gl.TEXTURE_2D, 0, one ? (isGL2 ? gl.R8 : gl.LUMINANCE) : gl.RGBA, job.w, job.h, 0, fmt, gl.UNSIGNED_BYTE, null);
       } else gl.bindTexture(gl.TEXTURE_2D, building[job.name]);
-      if (job.px) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, job.w, job.rows, gl.RGBA, gl.UNSIGNED_BYTE, job.px);
+      if (job.px) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, job.w, job.rows, fmt, gl.UNSIGNED_BYTE, job.px);
       else { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, job.y, gl.RGBA, gl.UNSIGNED_BYTE, job.b); job.b.close(); }
+      if (one) gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
       done = job.y + (job.px ? job.rows : job.b.height) >= job.h || job.last;
       if (done) { setParams(job.kind, job.w, job.h); tex[job.name] = building[job.name]; delete building[job.name]; }
     }
@@ -784,6 +1068,7 @@ void main() {
     if (done && --left[job.group] === 0) {
       if (job.group === 'earth') { tex.uNoise = tex.uDeckT = tex.noise; earthReady = true; }
       if (job.group === 'night') { nightReady = true; nightAt = now; }
+      if (job.group === 'dive') { diveReady = true; diveAt = now; }
     }
     return job.name;
   }
@@ -809,6 +1094,7 @@ void main() {
   function add(jobs) {
     for (const j of jobs) { j.pri = PRI[j.group]; j.seq = seq++; queue.push(j); }
     queue.sort((a, b) => a.pri - b.pri || a.seq - b.seq);
+    wake();
   }
 
   const image = (src, low) => new Promise((res, rej) => {
@@ -860,7 +1146,19 @@ onmessage = (e) => {
         bm.close();
         for (let y = 0; y < h; y += rows) {
           const d = x.getImageData(0, y, w, Math.min(rows, h - y));
-          postMessage({ map: m.map, y, w, h, rows: d.height, px: d.data.buffer, last: y + rows >= h }, [d.data.buffer]);
+          let px = d.data;
+          if (m.how === 'premul') {
+            // colour times alpha, as the card wants a picture with an edge
+            for (let i = 0; i < px.length; i += 4) {
+              const a = px[i + 3];
+              if (a < 255) { px[i] = (px[i] * a + 127) / 255 | 0; px[i + 1] = (px[i + 1] * a + 127) / 255 | 0; px[i + 2] = (px[i + 2] * a + 127) / 255 | 0; }
+            }
+          } else if (m.how === 'lum') {
+            const g = new Uint8Array(px.length >> 2);
+            for (let i = 0, j = 0; j < g.length; i += 4, j++) g[j] = px[i];
+            px = g;
+          }
+          postMessage({ map: m.map, y, w, h, rows: d.height, px: px.buffer, last: y + rows >= h }, [px.buffer]);
         }
       }).catch(() => postMessage({ map: m.map, failed: true }));
   } else if (m.need != null) {
@@ -988,6 +1286,11 @@ onmessage = (e) => {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     drawEarth(T.end, 0, 0, .3, 0);                         // the ray cast, and the routes over it
+    if (LAST > 1) {                                        // the descent's Earth with its one route, and the evening
+      const cam = camera(divePose(1.9));
+      drawEarth(T.end, 0, 1, 1, 0, { x: 1.9, cam, cam0: cam, dark: .5, smear: 1, lamps: 1, glow: [0, 0, 4, 1], route: [1, .01, 1] });
+      drawScene([0, 0, W, Hh], { blur: .1, lit: 1, gain: 1, present: 1, drift: 0, foot: .5, warm: .5, round: .5 });
+    }
     gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1020,13 +1323,20 @@ onmessage = (e) => {
     if (dy !== skyDy) { skyDy = dy; sky.style.transform = `translate(${skyXY[0]}px, ${skyXY[1] + dy}px)`; }
     // once the flight covers the window, the photograph's sky and the title are never seen again until it comes back
     flag(film, 'is-earth', S > T.deepen[1] + .02 && (flightReady || (flightFailed && earthReady)));
-    flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0));
+    // the words of "What we do" are there from the view's settling until the descent starts; the evening's from the
+    // moment its light is in focus
+    const dx = S - T.end;                                   // seconds into the descent
+    flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0) && dx < .06);
+    if (LAST > 1) flag(evening, 'is-in', dx > DV.words - (flags['is-in'] ? .03 : 0));
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
     if (goal && S >= T.words && arrivedAt == null) arrivedAt = now;
     if (!goal) arrivedAt = null;
+    // going down before the night has fallen, it falls on the way, and has fallen for good
+    if (dx > .9 && arrivedAt != null) arrivedAt = Math.min(arrivedAt, now - 2e4);
     const after = arrivedAt == null ? -1 : frozen != null ? frozenAfter : (now - arrivedAt) / 1000;
-    const nT = after < 0 ? 0 : ss(span(after, NIGHT[0], NIGHT[1])), gT = after < 0 ? 0 : span(after, GOLD[0], GOLD[1]);
+    let nT = after < 0 ? 0 : ss(span(after, NIGHT[0], NIGHT[1])), gT = after < 0 ? 0 : span(after, GOLD[0], GOLD[1]);
+    if (dx > 0) { nT = Math.max(nT, ss(dx / .9)); gT = Math.max(gT, span(dx, 0, .9)); }
     nightP = frozen != null || nT >= nightP ? nT : Math.max(nT, nightP - dt * 2);
     goldP = frozen != null || gT >= goldP ? gT : Math.max(gT, goldP - dt * 2);
     // as the page scrolls on, the film's lower edge gives way to space, within the first tenth of a window: what
@@ -1034,9 +1344,9 @@ onmessage = (e) => {
     const y = frozen != null ? 0 : window.scrollY;
     footP = !held() ? ss(clamp(y / (FOOT * Hh), 0, 1)) : 0;
 
-    // The bar: away all through the take-off; back, light on dark, with the words; away again while the page scrolls
-    // on, so the words leaving under it never meet its links.
-    flag(html, 'is-nav-away', (S > .02 && S < T.words) || (S >= T.words && y > 4));
+    // The bar: away all through the take-off; back, light on dark, with the words; away through the descent and back
+    // with the evening's; away again while the page scrolls on, so the words leaving under it never meet its links.
+    flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (S >= T.words && y > 4));
     flag(html, 'is-orbit-dark', S >= T.words - .05);
     flag(html, 'is-held', held());
   }
@@ -1045,6 +1355,8 @@ onmessage = (e) => {
   // ── draw ──────────────────────────────────────────────────────────
   const t0 = performance.now();
   const fly = new Float32Array(N * 3), toV = new Float32Array(N * 3);
+  const flyD = new Float32Array(N * 3), toD = new Float32Array(N * 3);   // the descent's one route, in the first place
+  toD.set(geres, 0);
   places.forEach((pl, i) => { toV.set(pl.v, i * 3); fly[i * 3 + 1] = .0016 + .0065 * pl.w; });   // low: a path of light over the ground, not a flight
   const clipRect = (x, y, w, h) => [x / W * 2 - 1, 1 - y / Hh * 2, w / W * 2, -h / Hh * 2];
 
@@ -1097,15 +1409,16 @@ onmessage = (e) => {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
-  function drawEarth(s, clock, n, g, f) {
-    const cam = camera(poseAt(s));
+  // dv: the descent's own (drawDescent). Without it this is the ascent and the settled view, as they always were.
+  function drawEarth(s, clock, n, g, f, dv) {
+    const cam = dv ? dv.cam : camera(poseAt(s));
     const u = span(s, T.ascent[0], T.ascent[1]);
     // the night's sun goes on from wherever the climb's has got to, so the evening's edge never jumps as the words come
     const sunLon = mix(SUN.ascent[0], SUN.ascent[1], u) + (SUN.night[1] - SUN.night[0]) * n;
     const sun = geo(SUN_LAT, sunLon);
     const q = mix(-.1, 1, g);
 
-    let pr = prog.earth;
+    let pr = dv ? prog.dive : prog.earth;
     gl.useProgram(pr.pr);
     gl.disable(gl.BLEND);
     view(pr, cam);
@@ -1113,15 +1426,30 @@ onmessage = (e) => {
     gl.uniform4f(pr.u.uReg, REGION[0] * DEG, REGION[1] * DEG, REGION[2] * DEG, REGION[3] * DEG);
     gl.uniform4f(pr.u.uAir, clock, (-.42 + clock * .0011) % (2 * Math.PI), q, 1);
     const lights = !nightReady ? 0 : frozen != null ? 1 : ss((performance.now() - nightAt) / 500);
-    gl.uniform4f(pr.u.uTone, 1.15, f, ss(span(u, .7, 1)), lights);
-    gl.uniform3fv(pr.u.uDeckC, deckC);
-    gl.uniform3fv(pr.u.uDeckR, deckR);
-    gl.uniform3fv(pr.u.uDeckU, deckU);
-    gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, 0, 1);    // the cloud is the film's now: the ray cast draws none of its own
-    if (inset) gl.uniform4f(pr.u.uCy, CY[0] * DEG, CY[1] * DEG, CY[2] * DEG, CY[3] * DEG);
-    ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive', 'uDeckT'].concat(inset ? ['uCyDay'] : []).forEach((name, i) => {
+    // the settled view's falling-away edges go as the descent starts: its last frames are the page's own dark
+    gl.uniform4f(pr.u.uTone, 1.15, f, ss(span(u, .7, 1)) * (dv ? 1 - ss(span(dv.x, .1, 1.2)) : 1), lights);
+    const maps = ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive'];
+    if (dv) {
+      gl.uniform3fv(pr.u.uCam0, dv.cam0.pos);
+      gl.uniform3fv(pr.u.uR0, dv.cam0.r);
+      gl.uniform3fv(pr.u.uU0, dv.cam0.u);
+      gl.uniform3fv(pr.u.uF0, dv.cam0.f);
+      gl.uniform3fv(pr.u.uLens0, dv.cam0.lens);
+      gl.uniform4f(pr.u.uPt, PT[0] * DEG, PT[1] * DEG, PT[2] * DEG, PT[3] * DEG);
+      gl.uniform4f(pr.u.uFall, dv.dark, dv.smear, dv.lamps, 0);
+      gl.uniform4f(pr.u.uGlow, dv.glow[0] * dpr, (Hh - dv.glow[1]) * dpr, Math.max(.5, dv.glow[2] * dpr), dv.glow[3]);
+      maps.push('uPNight');
+    } else {
+      gl.uniform3fv(pr.u.uDeckC, deckC);
+      gl.uniform3fv(pr.u.uDeckR, deckR);
+      gl.uniform3fv(pr.u.uDeckU, deckU);
+      gl.uniform4f(pr.u.uDeck, DECK.half, DECK.h, 0, 1);  // the cloud is the film's now: the ray cast draws none of its own
+      maps.push('uDeckT');
+    }
+    if (inset) { gl.uniform4f(pr.u.uCy, CY[0] * DEG, CY[1] * DEG, CY[2] * DEG, CY[3] * DEG); maps.push('uCyDay'); }
+    maps.forEach((name, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
-      gl.bindTexture(gl.TEXTURE_2D, tex[name]);
+      gl.bindTexture(gl.TEXTURE_2D, tex[name] || null);
       gl.uniform1i(pr.u[name], i);
     });
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.tri);
@@ -1130,26 +1458,112 @@ onmessage = (e) => {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
 
-    if (q <= 0) return;
-    for (let i = 0; i < N; i++) {
-      const x = (q - START[i]) / DUR;
-      fly[i * 3] = ease(x);
-      fly[i * 3 + 2] = 1 - ss((q - START[i] - DUR) / .10);       // once landed, the light has gone into the land
-    }
+    const routes = q > 0 && g < 1 + 1e-6 && !(dv && g >= 1);   // once all have landed there is none to draw
+    if (!routes && !(dv && dv.route[2] > 0)) return;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);                          // light adds to what is under it
     pr = prog.arc;
     gl.useProgram(pr.pr);
     view(pr, cam);
     gl.uniform3fv(pr.u.uHome, home);
-    gl.uniform3fv(pr.u.uTo, toV);
-    gl.uniform3fv(pr.u.uFly, fly);
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.arc);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     const thin = desk ? 1 : .8;
-    gl.uniform4f(pr.u.uW, 5 * dpr * thin, 1, 7, dpr * thin);
-    gl.drawArrays(gl.TRIANGLES, 0, buf.arcN);
+    if (routes) {
+      for (let i = 0; i < N; i++) {
+        const x = (q - START[i]) / DUR;
+        fly[i * 3] = ease(x);
+        fly[i * 3 + 2] = 1 - ss((q - START[i] - DUR) / .10);     // once landed, the light has gone into the land
+      }
+      gl.uniform3fv(pr.u.uTo, toV);
+      gl.uniform3fv(pr.u.uFly, fly);
+      gl.uniform4f(pr.u.uW, 5 * dpr * thin, 1, 7, dpr * thin);
+      gl.drawArrays(gl.TRIANGLES, 0, buf.arcN);
+    }
+    if (dv && dv.route[2] > 0) {
+      // the one route the descent follows: the first of the buffer's, sent to the Gerês
+      flyD[0] = dv.route[0]; flyD[1] = dv.route[1]; flyD[2] = dv.route[2];
+      gl.uniform3fv(pr.u.uTo, toD);
+      gl.uniform3fv(pr.u.uFly, flyD);
+      gl.uniform4f(pr.u.uW, 6 * dpr * thin, 1.25, 3.2, dpr * thin);
+      gl.drawArrays(gl.TRIANGLES, 0, buf.arcOne);
+    }
+  }
+
+  // The descent, x seconds in. The Earth under the falling view, with the one route and the light at its end; then,
+  // out of that light, the evening. The light is a point on the ground until the fall is near enough for the room to
+  // have a size: from there the room is drawn at that size, out of focus and with its own light up (which is what the
+  // light was), and comes into focus as it reaches its place while the room's light goes down to EVE.lit.
+  function drawDescent(x, clock) {
+    const alt = Math.exp(fall(x));
+    const dark = ss(span(-Math.log(alt), -Math.log(DV.dark[0]), -Math.log(DV.dark[1])));
+    const sc = Math.min(1, DV.low / alt);
+    const cam = camera(divePose(x));
+    const r = eveRect, A = [r[0] + EVE.anchor[0] * r[2], r[1] + EVE.anchor[1] * r[3]];
+    // where the light is: at the route's end on the ground, which by the fall's end is where the group's middle rests
+    const P = project(cam, geres), settleIn = ss(span(x, 2.05, DV.end - .12));
+    P[0] = mix(P[0], A[0], settleIn); P[1] = mix(P[1], A[1], settleIn);
+    const opens = ss(span(x, DV.focus[0] - .10, DV.focus[0] + .20));
+    const landed = ss(span(x, DV.route[1] - .10, DV.route[1] + .12));
+    const glowOut = ss(span(x, DV.focus[0] + .02, DV.focus[0] + .34));
+    if (dark < 1 || glowOut < 1) {
+      // the shutter: the view a moment of the film ago, at the speed the film is in fact playing
+      const v = frozen != null ? 1 : clamp(Sv, -1.6, 1.6);
+      const cam0 = camera(divePose(x - mix(SHUTTER[0], SHUTTER[1], ss(span(x, 1.35, 1.85))) * v));
+      const head = ease(span(x, DV.route[0], DV.route[1]));
+      drawEarth(T.end, clock, nightP, goldP, 0, {
+        x, cam, cam0, dark, smear: Math.abs(v) > .02 ? ss(span(x, .45, 1.15)) : 0,
+        lamps: mix(1, .5, ss(span(x, 1.5, 1.95))),         // close over a lit coast the lights would fill the frame
+        glow: [P[0], P[1], 2.4 + 30 * Math.pow(ss(span(x, 1.45, DV.focus[0] + .22)), 1.5), landed * (1 - glowOut) * (1 + 1.6 * ss(span(x, 1.6, DV.focus[0])))],
+        route: [head, .0016 + .0065 * Math.acos(clamp(dot(home, geres), -1, 1)), (1 - dark) * (1 - .5 * ss(span(x, DV.route[1], DV.route[1] + .5)))],
+      });
+    }
+    if (opens > 0 && diveReady) {
+      const f = ease(span(x, DV.focus[0], DV.focus[1]));
+      const light = frozen != null ? 1 : ss((performance.now() - diveAt) / 500);   // arriving straight here (a reload): its pictures come in softly
+      drawScene([P[0] + (r[0] - A[0]) * sc, P[1] + (r[1] - A[1]) * sc, r[2] * sc, r[3] * sc], {
+        blur: .36 * Math.pow(1 - f, 1.25),
+        lit: mix(1, EVE.lit, ease(span(x, DV.dim[0], DV.dim[1]))),
+        gain: mix(2.2, 1, ease(span(x, DV.focus[0] + .04, DV.focus[1] - .04))),
+        present: opens * light,
+        drift: ss(span(x, DV.end - .3, DV.end)),
+        foot: 1 - ss(span(sc, .80, .995)),
+        warm: 1 - ease(span(x, DV.focus[0] + .02, DV.focus[1] - .08)),
+        round: 1 - ss(span(sc, .45, .97)),
+      });
+    }
+  }
+
+  // The evening's photograph at `rect` on the window (css px), as `see` has it.
+  function drawScene(rect, see) {
+    const m = see.blur * rect[2] * 1.06;
+    const x0 = Math.max(0, rect[0] - m), x1 = Math.min(W, rect[0] + rect[2] + m);
+    const y0 = Math.max(0, rect[1] - m), y1 = Math.min(Hh, rect[1] + rect[3] + m);
+    if (x1 - x0 < .5 || y1 - y0 < .5 || see.present <= 0) return;
+    const pr = prog.scene;
+    useRect(pr);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const c = clipRect(x0, y0, x1 - x0, y1 - y0);
+    gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
+    gl.uniform4f(pr.u.uvr, (x0 - rect[0]) / rect[2], (y0 - rect[1]) / rect[3], (x1 - x0) / rect[2], (y1 - y0) / rect[3]);
+    const F = EVE.front;
+    gl.uniform4f(pr.u.uBox, F[0], F[1], 1 / (F[2] - F[0]), 1 / (F[3] - F[1]));
+    gl.uniform4f(pr.u.uSee, see.blur, see.lit, see.gain, footP);
+    // each tap reads from a level of the picture as coarse as the taps are apart (half the disc's radius, in device px)
+    gl.uniform4f(pr.u.uGeo, EVE.H / EVE.W, Math.log2(Math.max(1, .5 * see.blur * rect[2] * dpr)), canvas.height, see.present);
+    // at rest the group and the room drift apart a few px under a fine pointer: the room is behind
+    const k = see.drift * Math.min(1, W / 1440) / rect[2];
+    gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k, -my * EVE.par.front * k * .4 * rect[2] / rect[3], -mx * EVE.par.room * k, -my * EVE.par.room * k * .4 * rect[2] / rect[3]);
+    gl.uniform4f(pr.u.uOpen, see.foot || 0, see.warm || 0, see.round || 0, 0);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, tex.eveRoom || null);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex.eveFront || null);
+    gl.uniform1i(pr.u.uFront, 0);
+    gl.uniform1i(pr.u.uRoom, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   function view(pr, cam) {
@@ -1215,6 +1629,7 @@ onmessage = (e) => {
     // From the moment the take-off starts the flight is behind the land, and the land falls away over it. At the film's
     // last frame the ray cast takes over, cut as the frame was, the frame giving way to it over the last SEAM.x of a
     // second. Without the film (it could not be fetched) the Earth itself is behind the land.
+    if (S > T.end && LAST > 1 && earthReady) { drawDescent(S - T.end, clock); return; }
     const flying = flightReady && s > 0 && s < T.flight[1];
     const earthOn = earthReady && (s >= T.flight[1] - SEAM.x || (flightFailed && s > 0));
     if (earthOn) drawEarth(s, clock, nightP, goldP, footP);
@@ -1231,9 +1646,9 @@ onmessage = (e) => {
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:6px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.66);pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 12px);border-radius:4px';
     const iv = [], jobs = [], longs = [], sends = [], decs = [], events = [];
-    const acts = { land: [], cloud: [], climb: [], words: [] };
+    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [] };
     let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0, px = false;
-    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : 'words';
+    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < END - 1e-3 ? 'fall' : 'evening';
     const stat = (a) => a.length ? `${a.length} · p50 ${pct(a, .5).toFixed(0)} · p95 ${pct(a, .95).toFixed(0)} · ${a.filter((x) => x > 34).length} long` : '–';
     const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
     const paint = () => {
@@ -1246,8 +1661,9 @@ onmessage = (e) => {
         info + (FL.F ? ` · flight ${FL.set} ${FL.F.w}×${FL.F.h}` : ''),
         `up ${UP}${UP === 'pixels' && !px && decs.length ? ' (worker could not: bitmaps)' : ''} · film pictures sent ${sends.length}: p50 ${pct(sends, .5).toFixed(1)} · max ${(sends.length ? Math.max(...sends) : 0).toFixed(0)} ms · decoded in the worker: p50 ${pct(decs, .5).toFixed(0)} · max ${(decs.length ? Math.max(...decs) : 0).toFixed(0)} ms`,
         `frames (ms) · land ${stat(acts.land)} | cloud ${stat(acts.cloud)} | climb ${stat(acts.climb)} | words ${stat(acts.words)}`,
+        LAST > 1 ? `frames (ms) · fall ${stat(acts.fall)} | evening ${stat(acts.evening)} · its pictures ${diveReady ? 'in' : 'not in'} (${eveSet})` : '',
         events.length ? 'events: ' + events.join(' · ') : '',
-        `S ${S.toFixed(3)} s · goal ${goal ? 'words' : 'hero'} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
+        `S ${S.toFixed(3)} s · goal ${['hero', 'words', 'evening'][goal]} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
         `moving ${moving} frames · p50 ${pct(iv, .5).toFixed(1)} · p95 ${pct(iv, .95).toFixed(1)} · worst ${worst.toFixed(0)} ms`,
         `long frames: ${n34} over 34 ms · ${n50} over 50 ms`,
         longs.length ? 'last long: ' + longs.join(' | ') : '',
@@ -1301,7 +1717,7 @@ onmessage = (e) => {
     filmSent = '';
     if (heroReady) draw(now);
     lastFilm = filmSent;
-    if (frozen != null && (queue.length || !earthReady || !nightReady || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
+    if (frozen != null && (queue.length || !earthReady || !nightReady || (LAST > 1 && !diveReady) || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
     if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -1316,9 +1732,10 @@ onmessage = (e) => {
   if (frozen != null) html.classList.add('is-film-frozen');
   layout();
   // Arriving lower down the page (a reload, the back button), the film is already at the words, the night fallen.
-  if (frozen != null) { St = S = frozen; goal = frozen >= T.words ? 1 : 0; }
-  else if (window.scrollY > 4) { goal = 1; St = S = T.end; arrivedAt = performance.now() - 2e4; }
+  if (frozen != null) { St = S = frozen; goal = goalAt(frozen); }
+  else if (window.scrollY > 4) { goal = LAST; St = S = END; arrivedAt = performance.now() - 2e4; }
   set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm';
+  eveSet = eveRect[2] * (EVE.front[2] - EVE.front[0]) * dpr > 1150 ? 'd' : 'm';   // the group's piece is 2048 or 1024 px across
   const skyReady = image(`planes/${set}/sky.jpg`).then(() => { sky.src = `planes/${set}/sky.jpg`; }, () => {});
 
   // The maps of Europe go up whole only where the frame is wide enough to show them: on a phone the half-size maps
@@ -1333,9 +1750,9 @@ onmessage = (e) => {
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
-    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf }) };
+    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveAim, eveSet, queue: queue.length }) };
     // a held film (?film=) can be moved to another point without a reload
-    if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = frozen >= T.words ? 1 : 0; tail = 3; wake(); };
+    if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);
     wake();
     // then the flight's frames, and once they are in, the Earth's maps (needed only at the flight's end), sent to the
@@ -1343,7 +1760,9 @@ onmessage = (e) => {
     const framesIn = new Promise((res) => { FL.done = res; setTimeout(res, 12000); });
     fetchFlight();
     // as raw strips from a worker where it can (sending one is a copy), else as bitmaps cut here
-    const viaBitmaps = (name, src, kind, g) => load(src, false, true).then((img) => enqueue(name, img, kind, g));
+    // (a picture with an edge comes whole, decoded with its colour already times its alpha)
+    const viaBitmaps = (name, src, kind, g) => kind === 'plane' ? load(src, true, true).then((img) => add([{ name, img, kind, group: g }]))
+      : load(src, false, true).then((img) => enqueue(name, img, kind, g));
     let mapW = null;
     if (UP === 'pixels' && typeof Worker === 'function') {
       try { mapW = new Worker(URL.createObjectURL(new Blob([WORKER], { type: 'text/javascript' }))); } catch (e) { mapW = null; }
@@ -1361,12 +1780,13 @@ onmessage = (e) => {
       // if the worker dies, what it still owed comes as bitmaps
       mapW.onerror = () => { mapW = null; for (const [n, a] of Object.entries(asked)) { delete asked[n]; viaBitmaps(n, a.src, a.kind, a.g).then(a.done, a.done); } };
     }
-    const group = (name, src, kind, g) => {
+    // how: 'premul' for a picture with an edge, 'lum' for a map of one channel (see the worker)
+    const group = (name, src, kind, g, how) => {
       left[g]++;
       if (!mapW) return viaBitmaps(name, src, kind, g);
       return new Promise((done) => {
         asked[name] = { src, kind, g, done };
-        mapW.postMessage({ map: name, src: new URL(src, location.href).href });
+        mapW.postMessage({ map: name, src: new URL(src, location.href).href, how });
       });
     };
     return framesIn.then(() => Promise.all([
@@ -1377,49 +1797,73 @@ onmessage = (e) => {
       group('uGNight', 'earth/g-night.webp', 'map', 'night'),
       group('uENight', `earth/eu-night${m}.webp`, 'tile', 'night'),
       group('uArrive', 'earth/arrive.webp', 'exact', 'night'),
+      // last, what the descent needs: the lights of Iberia's west, and the evening's two pieces
+      prog.dive ? group('uPNight', 'earth/pt-night.webp', 'lum', 'dive', 'lum') : null,
+      prog.dive ? group('eveRoom', 'evening/room.webp', 'tile', 'dive') : null,
+      prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
     ])).then(wake);
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
 
   // ── the one scroll's listeners ───────────────────────────────────
-  // While the film holds the page (at the hero and all through the take-off) a scroll of any kind is caught and only
-  // sets the goal; one turned the other way, even inside the momentum of the last, turns it round. At the words the
-  // page scrolls as usual, and at its very top a scroll up is caught: a turn of the wheel that starts there plays the
-  // take-off back at once; one that carried the page up from further down only if it pushes on for 0.3 of a window
-  // more (a fling, which on any page would carry on to the top; a gentle scroll stops at the words), and a second turn
-  // inside its momentum adds to it. A finger pulled down there, or a key, plays it back too. The catching listeners
-  // are armed only while they can matter, so the page's own scrolling never waits on them.
+  // While the film holds the page (at every stop but the last, and all through what plays between them) a scroll of
+  // any kind is caught and is one step: on to the next stop, or back one. One turned the other way, even inside the
+  // momentum of the last, turns the film round where it is. A step is taken once: the rest of the same scroll, and
+  // whatever of its momentum is still arriving when the film gets there, is not another. On a wheel a new scroll is
+  // one that starts after a pause, or one notch of a mouse's wheel (a single large step), or a hand that keeps
+  // pushing well after the film has arrived (40 px more); on a finger it is the finger put down again. At the last
+  // stop the page scrolls as usual, and at its very top a scroll up is caught: a turn of the wheel that starts there
+  // plays the film back at once; one that carried the page up from further down only if it pushes on for 0.3 of a
+  // window more (a fling, which on any page would carry on to the top; a gentle scroll stops at the top), and a second
+  // turn inside its momentum adds to it. A finger pulled down there, or a key, plays it back too. The catching
+  // listeners are armed only while they can matter, so the page's own scrolling never waits on them.
   const zoomed = () => window.visualViewport && window.visualViewport.scale > 1.01;   // pinched in: a scroll pans
-  let wheelSum = 0, wheelAt = 0, wheelTop = false, touchY = null, touchTop = false, armed = false;
+  let wheelSum = 0, wheelAt = 0, wheelTop = false, wheelFresh = true, wheelLow = 1e9, touchY = null, touchTop = false, touchDir = 0, armed = false;
   function onWheel(ev) {
     if (ev.ctrlKey || zoomed()) return;                    // ctrl and a wheel is the browser's zoom
     const now = performance.now();
-    if (now - wheelAt > 180) { wheelSum = 0; wheelTop = window.scrollY <= 0; }   // a new turn of the wheel
+    if (now - wheelAt > 180) { wheelSum = 0; wheelTop = window.scrollY <= 0; wheelFresh = there(); wheelLow = 1e9; }   // a new turn of the wheel
     wheelAt = now;
     const dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaMode === 2 ? ev.deltaY * Hh : ev.deltaY;
-    if (dy * wheelSum < 0) wheelSum = 0;                   // turned the other way: that is the intent now
+    if (dy * wheelSum < 0) { wheelSum = 0; wheelFresh = true; }   // turned the other way: that is the intent now
     if (held()) {
       if (ev.cancelable) ev.preventDefault();
+      const dir = dy > 0 ? 1 : -1;
+      if (!there()) {
+        // on its way: more of the same is nothing, the other way turns it round
+        if (dir !== Math.sign(STOPS[goal] - S)) { wheelSum += dy; if (Math.abs(wheelSum) > 6) { nudge(dir); wheelSum = 0; wheelFresh = false; } }
+        else { wheelSum = 0; wheelLow = Math.min(wheelLow, Math.abs(dy)); }
+        return;
+      }
+      // Arrived. A trackpad's momentum only ever dies away, so what is still arriving of the last scroll is not a new
+      // one; a hand that pushes again makes the steps grow (2.5 times the smallest since it arrived). A scroll begun
+      // here, or a notch of a wheel, is one at once.
+      const a = Math.abs(dy);
+      if (!wheelFresh && a >= Math.max(6, 2.5 * wheelLow)) wheelFresh = true;
+      wheelLow = Math.min(wheelLow, a);
       wheelSum += dy;
-      if (wheelSum > 6) go(1); else if (wheelSum < -6) go(0);
+      if (wheelFresh || a >= 48 ? Math.abs(wheelSum) > 6 : false) { nudge(dir); wheelSum = 0; wheelFresh = false; wheelLow = 1e9; }
     } else if (window.scrollY <= 0 && dy < 0) {
       if (ev.cancelable) ev.preventDefault();
       wheelSum += dy;
-      if (wheelSum < (wheelTop ? -24 : -.3 * Hh)) go(0);
+      if (wheelSum < (wheelTop ? -24 : -.3 * Hh)) { nudge(-1); wheelSum = 0; wheelFresh = false; }
     }
   }
   function onTouchStart(ev) {
     touchY = ev.touches.length === 1 ? ev.touches[0].clientY : null;
     touchTop = window.scrollY <= 0;
+    touchDir = 0;
   }
   function onTouchMove(ev) {
     if (touchY == null || ev.touches.length !== 1 || zoomed()) return;
-    const dy = touchY - ev.touches[0].clientY;            // up the screen: the page would scroll down
+    const y = ev.touches[0].clientY, dy = touchY - y;     // up the screen: the page would scroll down
     if (held()) {
       if (ev.cancelable) ev.preventDefault();
-      if (dy > 14) go(1); else if (dy < -14) go(0);
+      // one finger down is one step; brought back the other way it is a step back
+      const dir = dy > 14 ? 1 : dy < -14 ? -1 : 0;
+      if (dir && dir !== touchDir) { nudge(dir); touchDir = dir; touchY = y; }
     } else if (touchTop && window.scrollY <= 0 && dy < 0) {
       if (ev.cancelable) ev.preventDefault();             // no rubber band and no pull to refresh: the film goes back
-      if (dy < -14) go(0);
+      if (dy < -14 && touchDir !== -1) { nudge(-1); touchDir = -1; touchY = y; }
     }
   }
   function onKey(ev) {
@@ -1429,15 +1873,15 @@ onmessage = (e) => {
     if (ev.shiftKey && ev.key.startsWith('Arrow')) return;   // a selection being stretched, not a scroll
     const down = ['ArrowDown', 'PageDown', 'End'].includes(ev.key) || (ev.key === ' ' && !ev.shiftKey);
     const up = ['ArrowUp', 'PageUp', 'Home'].includes(ev.key) || (ev.key === ' ' && ev.shiftKey);
-    if (held()) { if (down || up) { ev.preventDefault(); go(down ? 1 : 0); } }
-    else if (up && window.scrollY <= 0) { ev.preventDefault(); go(0); }
+    if (held()) { if (down || up) { ev.preventDefault(); if (!ev.repeat || there()) nudge(down ? 1 : -1); } }
+    else if (up && window.scrollY <= 0) { ev.preventDefault(); nudge(-1); }
   }
   function arm() {
     const want = frozen == null && (held() || window.scrollY <= 0);
     if (want === armed) return;
     armed = want;
     // a gesture already under way when the listeners arm (momentum arriving at the top) is not one of theirs
-    touchY = null; touchTop = false; wheelTop = false; wheelAt = performance.now(); wheelSum = 0;
+    touchY = null; touchTop = false; wheelTop = false; wheelAt = performance.now(); wheelSum = 0; wheelFresh = false;
     const f = want ? 'addEventListener' : 'removeEventListener';
     window[f]('wheel', onWheel, { passive: false });
     window[f]('touchstart', onTouchStart, { passive: true });
@@ -1446,7 +1890,7 @@ onmessage = (e) => {
   window.addEventListener('keydown', onKey);
   // the page cannot be scrolled while the film holds it, but a scrollbar can still be dragged: that is a scroll down too
   window.addEventListener('scroll', () => {
-    if (held() && window.scrollY > 0) { window.scrollTo(0, 0); go(1); }
+    if (held() && window.scrollY > 0) { window.scrollTo(0, 0); nudge(1); }
     arm();
     wake();
   }, { passive: true });
