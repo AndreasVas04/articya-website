@@ -182,6 +182,9 @@
     heads: .4053, crown: .44063, left: .1263, right: .90774,
     anchor: [.5165, .60],
     lit: .25,                                             // the room's light at rest: 0.75 of it is the page's dark
+    // where the room keeps its own light at rest, about the group (shares of the photograph): from the chins down,
+    // whole by the chests, and across the group's reach and a feather either side of it
+    pool: [.47, .66, .09],
     tuck: { desk: .75, mob: .62 },                        // how far up the title's letters the tallest head stands, in x-heights
     wide: 1.22,                                           // on a phone the photograph is this many windows wide (of the narrower of the window and 0.62 of its height)
     par: { front: 5, room: 2 },                           // pointer drift in px at the edge of the window (fine pointers only)
@@ -669,6 +672,8 @@
     'uniform vec4 uIsleP;',   // the flag island's field (islandField): its box in the photograph's px
     'uniform vec4 uDeep;',    // the island's deepest point, in the photograph's px; how far the window's coast is the smoothed one
     'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of their photographs)
+    'uniform vec4 uPool;',    // where the room keeps its light: from, whole by (heights in the photograph), how far it has drawn in (0: all of it lit), its feather (widths)
+    'const vec2 GROUP=vec2(' + EVE.left + ',' + EVE.right + ');',
     'vec4 front(vec2 q){vec2 b=(q-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),b)*step(b,vec2(1.));return texture2D(uFront,b)*e.x*e.y;}',
     // the room's light falls away at the photograph's edges, which are off the window once it is laid at rest
     'vec3 room(vec2 q){vec2 e=step(vec2(0.),q)*step(q,vec2(1.));',
@@ -676,6 +681,13 @@
     ' vec3 a=texture2D(uRoom,q).rgb,b=texture2D(uRoomB,q).rgb;',
     // out of focus: the sharp room gives way to the blurred one as light (squared), never as a picture over a picture
     ' return sqrt(mix(a*a,b*b,uSee.x))*e.x*e.y*w;}',
+    // The room's own pixels laid with the group, sharp, at their own light: where the group stands (from the chins
+    // down) this is the photograph exactly, the group's cut edges on what was behind them. The rest of the room goes
+    // down into the page's dark round it and above it, where the words are.
+    'float pool(vec2 q){',
+    ' float h=smoothstep(GROUP.x-uPool.w,GROUP.x-.01,q.x)*(1.-smoothstep(GROUP.y+.01,GROUP.y+uPool.w,q.x));',
+    ' float e=smoothstep(0.,.06,q.x)*smoothstep(0.,.06,1.-q.x)*smoothstep(0.,.04,q.y)*step(q.y,1.);',
+    ' return mix(1.,smoothstep(uPool.x,uPool.y,q.y)*h,uPool.z)*e;}',
     'void main(){vec2 p=vec2(gl_FragCoord.x,uGeo.x-gl_FragCoord.y);',
     ' vec2 vg=(p-uG.xy)/uG.zw, vr=(p-uR.xy)/uR.zw;',
     ' vec4 f=front(vg+uSlip.xy);vec3 r=room(vr+uSlip.zw);',
@@ -686,7 +698,8 @@
     '  sd=(mix(t.r*65280.+t.g*255.,t.b*65280.+t.a*255.,uDeep.z)/65535.*2.-1.)*uGeo.y;}',
     ' float bk=-(sd+uGeo.w)*uWipe.x/uWipe.y;',
     ' float show=smoothstep(-.8,.8,bk)*uWipe.w;',
-    ' vec3 c=(f.rgb+(1.-f.a)*r*uSee.y)*uSee.w;',
+    ' vec2 vn=vg+uSlip.xy;float m=pool(vn);',
+    ' vec3 c=(f.rgb+(1.-f.a)*mix(r*uSee.y,texture2D(uRoom,vn).rgb,m))*uSee.w;',
     // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
     ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/4.)*smoothstep(-.5,1.5,bk);',
     ' float al=f.a+(1.-f.a)*uSee.z;',
@@ -1489,7 +1502,7 @@ ${coastField.toString()}`;
     if (LAST > 1) {                                        // the descent's Earth, and the evening
       const cam = camera(divePose(1.0));
       drawEarth(T.end, 0, 1, 1, 0, { x: 1, cam, soft: 1, flood: .5, copper: .5, dark: .5 });
-      drawScene([0, 0, W, Hh], [0, 0, W, Hh], { blur: .5, lit: .5, hide: 1, grow: 2, ring: 1, island: .5, present: 1, drift: 0 });
+      drawScene([0, 0, W, Hh], [0, 0, W, Hh], { blur: .5, lit: .5, pool: .5, hide: 1, grow: 2, ring: 1, island: .5, present: 1, drift: 0 });
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
@@ -1719,6 +1732,7 @@ ${coastField.toString()}`;
       drawScene(dolly(eveK0, eveRect, e), dolly(eveK0, eveRoom, e), {
         blur: ease(span(x, DV.focus[0], DV.focus[1])),
         lit: mix(1, EVE.lit, d),
+        pool: d,
         hide: 1 - ss(span(x, DV.words - .45, DV.words - .2)),   // the room hides the Earth while it is under it, and adds to the page once the title is
         // as a power (even to the eye), slow to leave the island and fastest as it leaves the window; once it holds the
         // window, for good
@@ -1755,6 +1769,7 @@ ${coastField.toString()}`;
     gl.uniform4f(pr.u.uWipe, see.grow, 1 / (sc * dpr), see.ring, see.island);
     gl.uniform4f(pr.u.uIsleP, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
     gl.uniform4f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1], ss(span(see.grow, 1, 1.25)), 0);
+    gl.uniform4f(pr.u.uPool, EVE.pool[0], EVE.pool[1], see.pool || 0, EVE.pool[2]);
     // at rest the group and the room drift apart a few px under a fine pointer: the room is behind
     const k = see.drift * Math.min(1, W / 1440);
     gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k / G[2], -my * EVE.par.front * k * .4 / G[3], -mx * EVE.par.room * k / R[2], -my * EVE.par.room * k * .4 / R[3]);
