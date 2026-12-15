@@ -126,9 +126,10 @@
   // fills the window behind them and nothing is black. Then the words, on their own clock.
   const DV = {
     land: 1.55,               // the view arrives over Cyprus, the island where the flag's will be
-    flood: [.50, 1.25],       // the gold fills the island
-    copper: [1.15, 1.55],     // and turns to the flag's copper
-    morph: [1.22, 1.50],      // its coast becomes the flag's, as the camera that will see the flag sees it
+    dark: [.40, 1.02],        // the rest of the world goes out, in a ring closing in on the island
+    flood: [.45, .98],        // the gold fills the island
+    copper: [1.10, 1.50],     // and turns to the flag's copper
+    morph: [1.18, 1.46],      // its coast becomes the flag's, as the camera that will see the flag sees it
     swap: [1.48, 1.66],       // the flag's island over the Earth's (then the Earth's is gone, by the wipe's start)
     wipe: [1.70, 2.30],       // the photograph opens in the island's shape, from the island to the whole window
     pull: [2.06, 3.36],       // the pull-back, from before the opening has quite reached the window's corners
@@ -696,7 +697,7 @@ uniform sampler2D uIsleT;                     // Cyprus's coast as a signed dist
 uniform vec4 uIsleBox;                        // its lon0, lon1, lat0, lat1 (radians)
 uniform vec4 uIsle;                           // how far the gold has filled it, how far it is copper, the coast's softness (texels), how far the rest has gone dark
 uniform vec3 uCopper;                         // the flag's copper
-uniform vec4 uIsleC;                          // -, -, -; how far the island has gone over to the photograph's
+uniform vec4 uIsleC;                          // the island's middle, on the unit sphere; how far it has gone over to the photograph's
 #ifdef MORPH
 // The flag's coast laid on the ground as the camera at the match sees it: a place on the ground is where the match's
 // camera would put it on the window, and that is a place on the photograph as it lies there (uMK0)
@@ -771,7 +772,8 @@ void main() {
   vec4 deck = vec4(0.);
   float isd = 1e3;                              // how far outside Cyprus's coast, in the island map's texels
   float cov = 0.;                               // how much of the island is here: its coast a device pixel soft (uIsle.z), whichever coast it is
-  float fillIn = 0., isleLamp = 0.;             // how far the gold has reached here, and the island's own lights here
+  float dep = 0.;                               // how deep in the island: 0 at its coast, 1 at its deepest
+  float off = 1e5;                              // how far from the island's coast, in km (its map's near it, the great circle's from its middle further off)
   if (dmin < 1.04 && tca > 0.) {
     vec3 n = normalize(ro + rd * (tca - sqrt(max(disc, 0.))));
     vec2 l = vec2(atan(n.x, n.z), asin(clamp(n.y, -1., 1.)));
@@ -792,7 +794,7 @@ void main() {
     float glow = mix(texture(uGNight, gu, 2.5).r, texture(uENight, eu, 3.5).r, em);
 #ifdef DIVE
     vec2 iu = vec2((l.x - uIsleBox.x) / (uIsleBox.y - uIsleBox.x), (uIsleBox.w - l.y) / (uIsleBox.w - uIsleBox.z));
-    if (iu.x > 0. && iu.x < 1. && iu.y > 0. && iu.y < 1.) isd = (texture(uIsleT, iu).r * 255. - 128.) / 2.;
+    if (iu.x > 0. && iu.x < 1. && iu.y > 0. && iu.y < 1.) { vec2 gd = texture(uIsleT, iu).rg; isd = (gd.r * 255. - 128.) / 2.; dep = gd.g; }
 #ifdef MORPH
     if (uFieldK.y > 0.) {
       vec3 mv = n - uMCam;
@@ -807,6 +809,7 @@ void main() {
     }
 #endif
     cov = 1. - smoothstep(-uIsle.z, uIsle.z, isd);
+    off = max(min(isd, 63.5) * .265, acos(clamp(dot(n, uIsleC.xyz), -1., 1.)) * 6371. - 140.);
 #endif
     lamp = pow(max(lamp - .022, 0.) / .978, 1.5);   // as light, not as a picture of light: the map's near-black noise
     glow = pow(max(glow - .022, 0.) / .978, 1.5);   // falls away and only what is lit stays
@@ -848,18 +851,14 @@ void main() {
     float reach = em * (1. - smoothstep(.97, .995, arr));
     float gold = reach * smoothstep(tA, tA + .045, uAir.z);
     float wave = reach * exp(-pow((uAir.z - tA - .02) / .016, 2.));
+#ifdef DIVE
+    wave = 0.;   // the routes are long in: what is left of their wave is a line along the arrival map's blocky coasts
+#endif
     float live = .90 + .20 * texture(uNoise, gu * 310. + uAir.x * .013).r;   // towns are not steady: a slow shimmer
     vec3 cool = vec3(.82, .88, 1.) * (lamp * .56 + lamp * lamp * .30) + vec3(.70, .80, 1.) * glow * .20;
     vec3 warm = vec3(1., .68, .30) * (lamp * 3.3 + lamp * lamp * 2.4) + vec3(1., .52, .18) * glow * 1.9;
     g += mix(cool, warm, gold) * night * live * (1. - .45 * clA) * uTone.w;
     g += (vec3(1., .66, .30) * lamp * 4.5 * wave * night + vec3(1., .60, .22) * .025 * wave * night) * uTone.w;   // the wave: the lights flare as it passes
-#ifdef DIVE
-    // the gold fills Cyprus from its spine out to its coast (64 texels, 20 km, deep at most)
-    fillIn = 1. - smoothstep(-uIsle.z, uIsle.z, isd + (1. - uIsle.x) * 64.);
-    isleLamp = lamp;
-    // and everything but Cyprus goes down into the dark, the coasts nearest it last
-    g *= 1. - uIsle.w * .9 * smoothstep(0., 48., isd);
-#endif
 
     vec3 cloudC = sunThrough(mu + .035) * sunC2 * 2.35 * (.70 + .30 * cl) + vec3(.20, .30, .56) * (.035 + .16 * smoothstep(-.20, .02, mu) * (1. - sunC2));
     g = mix(g, cloudC, clA * (.17 + .83 * sunC2));
@@ -890,7 +889,11 @@ void main() {
   }
 
 #ifdef DIVE
-  light *= 1. - uIsleC.w * cov;                 // the island's ground goes as it goes over to the photograph's
+  // Everything but Cyprus goes down into the page's dark, in a ring that closes in on it from 3000 km away to its coast,
+  // its pace even to the eye (the ring's distance falls as its logarithm, as the height does): the towns furthest off
+  // go out first, the glow of the island's own in the sea last, and nothing of the rest is left
+  float ring = 4000. * pow(1. / 4000., uIsle.w) - 1.5;
+  light *= 1. - max(smoothstep(0., .08, uIsle.w) * smoothstep(ring * .2 - 3., ring * 3. + 3., off), uIsleC.w * cov);
 #endif
   vec3 c = 1. - exp(-light * uTone.x);
   vec3 s0 = lin(SPACE);
@@ -900,9 +903,12 @@ void main() {
   c *= 1. - .36 * uTone.z * smoothstep(.70, 1.45, length(vec2(q.x * .92, (q.y + .22) * 1.05)));
   c = mix(c, SPACE, uTone.y * (1. - smoothstep(-.98, -.30, q.y)));
 #ifdef DIVE
-  // The gold, after the tone so it stays gold and does not burn to white, its towns a little brighter in it; then the
-  // flag's copper, flat, as the cloth has it. One colour, laid once, so no gold shows in the copper's coast.
-  c = mix(c, mix(vec3(.96, .66, .26) * (.86 + .22 * min(isleLamp * 4., 1.)), uCopper, uIsle.y), max(fillIn, cov * uIsle.y) * (1. - uIsleC.w));
+  // The gold, after the tone so it stays gold and does not burn to white: even, from the island's spine out to its
+  // coast, its front a little brighter as it goes. Then the flag's copper, flat, as the cloth has it.
+  float front = 1. - uIsle.x * 1.08;
+  float fill = smoothstep(-.012, .012, dep - front) * cov;      // the island all over once it has filled, its coast included
+  float lead = exp(-pow((dep - front) / .035, 2.)) * (1. - smoothstep(.8, 1., uIsle.x));
+  c = mix(c, mix(vec3(.96, .66, .26) * (1. + .45 * lead), uCopper, uIsle.y), fill * (1. - uIsleC.w));   // one colour, laid once: no gold rim in the copper's coast
 #endif
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;   // against banding in the dark
   o = vec4(c, 1.);
@@ -1555,7 +1561,7 @@ ${coastField.toString()}`;
       gl.uniform4f(pr.u.uIsleBox, ISLE.box[0] * DEG, ISLE.box[1] * DEG, ISLE.box[2] * DEG, ISLE.box[3] * DEG);
       gl.uniform4f(pr.u.uIsle, dv.flood, dv.copper, dv.soft, dv.dark);
       gl.uniform3fv(pr.u.uCopper, ISLE.copper);
-      gl.uniform4f(pr.u.uIsleC, 0, 0, 0, dv.gone);
+      gl.uniform4f(pr.u.uIsleC, isleAt[0], isleAt[1], isleAt[2], dv.gone);
       maps.push('uIsleT');
       if (pr.u.uFieldK) {
         const mc = eveCam();
@@ -1627,7 +1633,7 @@ ${coastField.toString()}`;
       drawEarth(T.end, clock, nightP, goldP, 0, {
         x, cam, soft: Math.max(.35, .75 * kmPx / ISLE.kmTexel),
         flood: ease(span(x, DV.flood[0], DV.flood[1])), copper: ease(span(x, DV.copper[0], DV.copper[1])),
-        morph: ease(span(x, DV.morph[0], DV.morph[1])), dark: ease(span(x, .45, 1.30)),
+        morph: ease(span(x, DV.morph[0], DV.morph[1])), dark: ease(span(x, DV.dark[0], DV.dark[1])),
         gone: ss(span(x, DV.swap[1], DV.wipe[0])),
       });
     }
