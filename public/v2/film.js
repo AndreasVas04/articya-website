@@ -18,18 +18,20 @@
  *  4. The night, on its own clock from the words' arrival: the sun goes down across Europe and the lights come on.
  *     Cyprus turns gold, routes leave it low over the ground, and from each landing the gold spreads through Europe's
  *     own lights until all of it is lit. Nothing has to be scrolled for it.
- *  5. The descent (a second scroll). One route lights again, from Cyprus to the Gerês mountains in the north of
- *     Portugal, where the evening's photograph was taken; the view follows it down, Europe's lights drawing out into
- *     lines under it, and falls into the one light at its end, which opens into the evening (AboutImage1, cut by
- *     tools/evening.py): the group lit, the room behind them turned down, the title on the wall behind their heads.
+ *  5. The descent (a second scroll), a match cut. The view comes down onto Cyprus, the rest of the world going dark,
+ *     and turns to look at it as the camera that took the evening's photograph looked at the flag on the table; the
+ *     island fills with gold and turns to the flag's copper, and is the island printed on the flag (tools/island.py).
+ *     The photograph opens in the island's shape, growing out to the whole window, and the camera pulls back from the
+ *     flag: the group goes to its place under the title while the room behind it hardly moves (a dolly zoom), going
+ *     out of focus and its light down (AboutImage1, cut by tools/evening.py).
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
- * (tools/countries.py); the lights of Iberia's west in the descent are the 500 m map (tools/iberia.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
+ * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
  * organisation can vouch for.
  *
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
  * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload. The
- * descent is S = 3.02 + x; the evening rests at 6.02.
+ * descent is S = 3.02 + x; the evening rests at 6.52.
  */
 (() => {
   'use strict';
@@ -114,26 +116,36 @@
   const TAKE_C = .28;         // the point the land swells from: in the sky over the middle, this far down the window
 
   // ── the descent, in seconds from the moment it starts (S - T.end) ──
-  // A second scroll, at "What we do". One route lights again, from Cyprus to the Gerês mountains in the north of
-  // Portugal, where the evening's photograph was taken; the view goes down along it, Europe's lights passing under,
-  // and falls toward the one light at its end. The lights around draw out into lines, the ground goes to the dark of
-  // the page, and the light opens: out of focus at first, the whole lit room, then the people in it as the room's own
-  // light goes down. Then the words, on their own clock.
+  // A second scroll, at "What we do": a match cut. The view comes down onto Cyprus and turns to look at it as the
+  // camera that took the evening's photograph looked at the flag on the table, from 24.6° off straight down, the rest
+  // of the world going down into the dark; the gold fills the island from its spine to its coast and turns to the
+  // flag's copper. Then the island is the one printed on the flag (the two coasts overlap 97%: tools/island.py), and
+  // the photograph opens in the island's own shape, growing out from it, a line of light at its edge, until it is the
+  // whole window. Then the camera pulls back: the group goes to its place under
+  // the title and the room behind them hardly moves (a dolly zoom), going out of focus and its light down, so the room
+  // fills the window behind them and nothing is black. Then the words, on their own clock.
   const DV = {
-    route: [.02, 1.05],       // the route's head leaves Cyprus and lands
-    slide: [.10, 1.80],       // the point the view holds slides along the route to its end
-    tip: [.12, 1.95],         // the view tips from looking out at the horizon to looking down
-    focus: [2.14, 2.72],      // the light comes into focus
-    dim: [2.24, 2.70],        // the room's own light goes down, the people's stays
-    words: 2.80,              // the words come in
-    end: 3.00,                // where it stops
+    land: 1.55,               // the view arrives over Cyprus, the island where the flag's will be
+    flood: [.50, 1.25],       // the gold fills the island
+    copper: [1.15, 1.55],     // and turns to the flag's copper
+    swap: [1.48, 1.66],       // the flag's island over the Earth's
+    wipe: [1.58, 2.25],       // the photograph opens in the island's shape, from the island to the whole window
+    pull: [2.06, 3.36],       // the pull-back, from before the opening has quite reached the window's corners
+    focus: [2.08, 2.58],      // the room out of focus (before the group has gone far from it)
+    dim: [2.22, 3.26],        // the room's light down
+    words: 3.18,              // the words come in
+    end: 3.50,                // where it stops
   };
-  DV.dark = [.0075, .0011];   // the altitudes (Earth radii) between which the ground goes dark: 48 km to 7 km
-  DV.low = 1e-4;              // the altitude at which the room is its own size on the screen: what the fall ends at
-  DV.turn = -20;              // how far the view turns into the way it is going, in degrees from the settled heading
-  const GERES = [41.73, -8.16];
-  const PT = [-16, 0, 35.5, 47.5];                         // the sharper map of the lights around it (tools/iberia.py): lon0, lon1, lat0, lat1
-  const SHUTTER = [.024, .055];   // how long the lights are exposed for in each frame, in seconds of the film: over Europe, and in the fall
+  // the island on the Earth and on the flag (tools/island.py): the map of its coast, and how the ground (km east and
+  // south of `origin`) lies on the photograph (its pixels): scale, the north-south squash, the turn, where `origin` is
+  const ISLE = {
+    box: [32.05, 34.80, 34.40, 35.85], perTexel: 2, kmTexel: .265,
+    origin: [35.10, 33.35], pxPerKm: 4.37748, squash: .90936, turn: -.005848, at: [1545.11, 3525.36],
+    copper: [122 / 255, 64 / 255, 14 / 255],              // the flag's copper as the photograph has it
+    // the flag's island as a signed distance (its box in the photograph's px, 2 px a texel), and its deepest point,
+    // with `depth` px of island all round it: the cloth opens in the island's own shape, grown about that point
+    sdfBox: [853, 2997, 1446, 1028], deep: [1496.1, 3554.1], depth: 140.9,
+  };
 
   // ── the hero's photograph ─────────────────────────────────────────
   const META = {
@@ -164,7 +176,7 @@
     front: [.110, .392, .9235, 1.0],
     heads: .40512, crown: .44057, left: .12431, right: .90866,
     anchor: [.5165, .60],
-    lit: .15,                                             // the room's light at rest: 0.85 of it is the page's dark
+    lit: .25,                                             // the room's light at rest: 0.75 of it is the page's dark
     tuck: { desk: .75, mob: .62 },                        // how far up the title's letters the tallest head stands, in x-heights
     wide: 1.22,                                           // on a phone the photograph is this many windows wide (of the narrower of the window and 0.62 of its height)
     par: { front: 5, room: 2 },                           // pointer drift in px at the edge of the window (fine pointers only)
@@ -257,7 +269,6 @@
     settle();
     place();
     layEvening();
-    buildFall();
   }
 
   // ── the evening's place on the window ─────────────────────────────
@@ -267,7 +278,7 @@
   // the paragraph above it leaves room, and the photograph is no smaller than that. On a desktop the title stands under
   // the bar and the photograph is as tall as that makes it, the group far enough right of the middle for the paragraph
   // to have its measure at the left (--eve-text is what is left for it).
-  let eveRect = [0, 0, 300, 400], eveAim = { ya: 0, xs: 0 }, eveSet = 'm';
+  let eveRect = [0, 0, 300, 400], eveRoom = [0, 0, 300, 400], eveK0 = [0, 0, 300, 400], eveMatch = null, eveReach = 1, eveSet = 'm';
   function layEvening() {
     if (LAST < 2) return;
     const top = stage.getBoundingClientRect().top;
@@ -300,7 +311,39 @@
     }
     const py = headY - EVE.heads * ph;
     eveRect = [px, py, pw, ph];
-    eveAim = { ya: 1 - 2 * (py + EVE.anchor[1] * ph) / Hh, xs: (px + EVE.anchor[0] * pw - W / 2) * 2 / Hh };
+
+    // The room at rest: the group's photograph enlarged about the group's middle until it covers the window, 3% over
+    // every edge, and never less than 1.25 times (on a phone covering alone would hardly move it).
+    const ax = px + EVE.anchor[0] * pw, ay = py + EVE.anchor[1] * ph, o = .03;
+    const ceil = (ay - py) - .16 * ph;
+    const m = Math.max(1.25, (ax + o * W) / (ax - px), ((1 + o) * W - ax) / (px + pw - ax), (ay + o * Hh) / (ay - py), ((1 + o) * Hh - ay) / (py + ph - ay),
+      ceil > 0 ? ay / ceil : 1);
+    eveRoom = [ax - (ax - px) * m, ay - (ay - py) * m, pw * m, ph * m];
+
+    // The match: the photograph as large as covers the window's width, or as makes the island 0.30 (desktop) or 0.80
+    // (phone) of it, whichever is larger; the island's middle on the window's middle column if the photograph still
+    // covers it there, and as low as keeps the photograph's foot under the window's.
+    const sc = Math.max(1.02 * W / EVE.W, (desk ? .30 : .80) * W / 926);
+    const [tx, ty] = ISLE.at;
+    const Xc = clamp(W / 2, W - (EVE.W - tx) * sc + 2, tx * sc - 2);
+    const Yc = Math.max(.62 * Hh, Hh - (EVE.H - ty) * sc + 2);
+    eveK0 = [Xc - tx * sc, Yc - ty * sc, EVE.W * sc, EVE.H * sc];
+    // how many times the island must grow about its deepest point to hold the whole window: the circle of island
+    // about that point reaching the farthest corner
+    eveReach = 1.08 * Math.max(...[[0, 0], [W, 0], [0, Hh], [W, Hh]].map(([x, y]) => Math.hypot((x - eveK0[0]) / sc - ISLE.deep[0], (y - eveK0[1]) / sc - ISLE.deep[1]))) / ISLE.depth;
+    // The camera that sees the island so: `origin` at (Xc, Yc), from the angle whose cosine is the squash, so many css
+    // px to a km. Its distance along the line of sight from the scale; its height from that and the angle (law of
+    // cosines on the sphere, by halving).
+    const ya = 1 - 2 * Yc / Hh, xs = (Xc - W / 2) * 2 / Hh, alpha = Math.acos(ISLE.squash);
+    const perKm = sc * ISLE.pxPerKm;
+    const L = FOCAL * Hh / (2 * perKm) / Math.cos(Math.atan(ya / FOCAL)) / 6371;
+    let lo = 1.00001, hi = 3;
+    for (let i = 0; i < 60; i++) {
+      const D = (lo + hi) / 2, nu = Math.asin(Math.sin(alpha) / D);
+      if (L * L + D * D - 2 * L * D * Math.cos(nu) - 1 > 0) hi = D; else lo = D;
+    }
+    const D = (lo + hi) / 2, nu = Math.asin(Math.sin(alpha) / D);
+    eveMatch = { alt: D - 1, phi: nu - Math.atan(ya / FOCAL), ya, xs, head: ISLE.turn / DEG, sc };
   }
 
   const titleEl = hero.querySelector('.hero__title');
@@ -506,36 +549,37 @@
     const ka = Math.sin((1 - t) * om) / so, kb = Math.sin(t * om) / so;
     return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
   }
-  const geres = geo(GERES[0], GERES[1]);
-  // The fall: the view's height against the descent's seconds, as the logarithm of it, so the ground grows at the rate
-  // the height falls. It leaves the settled view level, comes down over the Mediterranean while the view slides west,
-  // falls fastest once it looks straight down (DV.dark is crossed in a quarter of a second) and comes to rest at
-  // DV.low, where the room is its own size.
-  let fall = null;
-  function buildFall() {
-    const a0 = Math.log(settled.alt);
-    fall = curve([[0, a0], [.32, a0 - .03], [1.0, Math.log(.21)], [1.80, Math.log(.030)], [2.14, Math.log(.0011)], [2.42, Math.log(2.0e-4)], [2.66, Math.log(1.13e-4)], [DV.end, Math.log(DV.low)]]);
-  }
-  // Where the camera is x seconds into the descent. It holds one point of the ground on the window's middle column,
-  // as the settled view holds Cyprus: that point slides along the route to its end, down the window to where the light
-  // will open, while the view tips from looking out at the horizon to looking straight down and turns a little into
-  // the way it is going.
+  const isleAt = geo(ISLE.origin[0], ISLE.origin[1]);
+  // Where the camera is x seconds into the descent. From the settled view it keeps Cyprus on the window's middle
+  // column and comes down onto it, turning from the north-west to the north and tipping from the horizon to the
+  // flag's angle, the island moving to where the flag's will lie: everything on one curve, slow to leave, fastest in
+  // the middle, slow to land (DV.land). The height falls as its logarithm, so the ground grows at an even rate.
   function divePose(x) {
-    const P = settled, n = nightP;
-    const tg = slerp(home, geres, ease(span(x, DV.slide[0], DV.slide[1])));
-    const tip = ease(span(x, DV.tip[0], DV.tip[1]));
-    const phi = mix(P.phi, -Math.atan(eveAim.ya / FOCAL), tip);
-    const ya = mix(P.yc, eveAim.ya, tip);
-    const alt = Math.exp(fall(x)) * (1 + .035 * n * (1 - ss(span(x, .3, 1.2))));
-    const head = mix(P.head + 1.6 * n, P.head + DV.turn, ease(span(x, .1, 1.7)));
+    const P = settled, M = eveMatch, n = nightP;
+    const e = (a, b) => { const t = span(x, a * DV.land, b * DV.land); return t * t * t * (t * (t * 6 - 15) + 10); };
+    const tg = slerp(home, isleAt, e(0, .8));
+    const h0 = P.head + 1.6 * n;
+    let dh = M.head - h0; dh -= 360 * Math.round(dh / 360);
+    const head = h0 + dh * e(.05, 1);
+    const tip = e(.1, 1);
+    const phi = mix(P.phi, M.phi, tip), ya = mix(P.yc, M.ya, tip);
+    const alt = Math.exp(mix(Math.log(P.alt * (1 + .035 * n)), Math.log(M.alt), e(0, 1)));
     const D = 1 + alt, nu = phi + Math.atan(ya / FOCAL);
     const theta = Math.asin(clamp(D * Math.sin(nu), -1, 1)) - nu;
     const [lat, lon] = travel(Math.asin(clamp(tg[1], -1, 1)) / DEG, Math.atan2(tg[0], tg[2]) / DEG, head + 180, theta);
-    const k = { lat, lon, alt, head, pitch: phi / DEG, lens: 1, shift: eveAim.xs * ease(span(x, 1.1, 2.3)) };
+    const k = { lat, lon, alt, head, pitch: phi / DEG, lens: 1, shift: M.xs * tip };
     const lean = 1 - ss(span(x, 0, .5));
     k.lon += mx * 1.2 * lean;
     k.lat -= my * .8 * lean;
     return k;
+  }
+  // a rect on its way from one place to another as a camera moving straight toward or away from it sees it: scaled
+  // about the one point that stays put
+  function dolly(a, b, e) {
+    const r = b[2] / a[2];
+    if (Math.abs(r - 1) < 1e-6) return [mix(a[0], b[0], e), mix(a[1], b[1], e), a[2], a[3]];
+    const k = Math.pow(r, e), fx = (b[0] - r * a[0]) / (1 - r), fy = (b[1] - r * a[1]) / (1 - r);
+    return [fx + (a[0] - fx) * k, fy + (a[1] - fy) * k, a[2] * k, a[3] * k];
   }
   // where a point of the Earth lies on the window, in css px
   function project(cam, p) {
@@ -585,32 +629,37 @@
   // edges, so the wall never has a frame.
   const FS_SCENE = [
     '#ifdef GL_FRAGMENT_PRECISION_HIGH', 'precision highp float;', '#else', 'precision mediump float;', '#endif',
-    'varying vec2 v;uniform sampler2D uFront,uRoom;',
+    'uniform sampler2D uFront,uRoom,uRoomB,uDist;',
+    'uniform vec4 uG;',       // the group's photograph on the window: left, top, width, height (device px, from the top)
+    'uniform vec4 uR;',       // the room's
     'uniform vec4 uBox;',     // the front piece in the photograph: left, top, 1 / width, 1 / height
-    'uniform vec4 uSee;',     // blur (widths of the photograph), the room's light, exposure, how far the foot has gone to the dark
-    'uniform vec4 uGeo;',     // the photograph's height over its width, the level the taps read from, the window's height (device px), how present it is
-    'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of the photograph)
-    'uniform vec4 uOpen;',    // while it is on its way: how far the photograph's foot is held back, how warm its light is, how round the room's light is
-    // the photograph's foot is the camera's edge, not the room's: until the picture is its own size it dissolves there
-    'float foot(vec2 p){return 1.-uOpen.x*smoothstep(.66,.98,p.y);}',
-    'float far(vec2 p){vec2 c=(p-vec2(.5,.60))/vec2(.50,.42);return mix(1.,1.-smoothstep(.45,1.2,dot(c,c)),uOpen.z);}',
-    'vec4 front(vec2 p,float lod){vec2 q=(p-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),q)*step(q,vec2(1.));return texture2D(uFront,q,lod)*e.x*e.y*foot(p)*far(p);}',
-    // the room's light: none at the photograph's edges, so the wall never has a frame; from afar, a round light
-    'vec3 room(vec2 p,float lod){vec2 e=step(vec2(0.),p)*step(p,vec2(1.));',
-    ' float win=smoothstep(0.,.20,p.x)*smoothstep(0.,.20,1.-p.x)*smoothstep(.03,.30,p.y);',
-    ' vec2 c=(p-vec2(.5,.58))/(vec2(.56,.60)*(1.-.22*uOpen.z));win*=1.-smoothstep(.30,1.,dot(c,c));',
-    ' return texture2D(uRoom,p,lod).rgb*e.x*e.y*win*foot(p);}',
-    'void main(){vec4 f;vec3 r;',
-    ' if(uSee.x>0.){f=vec4(0.);r=vec3(0.);',
-    '  for(int i=0;i<12;i++){float a=float(i)*2.39996,d=sqrt((float(i)+.5)/12.)*uSee.x;',
-    '   vec2 p=v+vec2(cos(a),sin(a)/uGeo.x)*d;vec4 s=front(p+uSlip.xy,uGeo.y);vec3 t=room(p+uSlip.zw,uGeo.y);',
-    '   f+=vec4(s.rgb*s.rgb/max(s.a,.004),s.a);r+=t*t;}',
-    '  f/=12.;r=sqrt(r/12.);f.rgb=sqrt(f.rgb*f.a);',
-    ' }else{f=front(v+uSlip.xy,0.);r=room(v+uSlip.zw,0.);}',
-    ' vec3 c=(f.rgb+(1.-f.a)*r*uSee.y)*uSee.z*mix(vec3(1.),vec3(1.,.84,.62),uOpen.y);',
-    ' float keep=uGeo.w*(1.-uSee.w*(1.-smoothstep(.02,.34,gl_FragCoord.y/uGeo.z)));',
-    ' c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*step(.002,r.g*uSee.y)*(1.-f.a);',
-    ' gl_FragColor=vec4(c,f.a)*keep;}',
+    'uniform vec4 uSee;',     // how far the room is out of focus (0..1), its light, how far it hides what is under it, exposure
+    'uniform vec4 uGeo;',     // the window's height (device px), the level the room's taps read from, how present it all is, -
+    'uniform vec4 uWipe;',    // how many times the island has grown, a device px in the photograph's px, the light at its edge, how far the flag's island is in
+    'uniform vec4 uIsleP;',   // the flag island's distance map: its box in the photograph's px
+    'uniform vec2 uDeep;',    // the island's deepest point, in the photograph's px
+    'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of their photographs)
+    'vec4 front(vec2 q){vec2 b=(q-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),b)*step(b,vec2(1.));return texture2D(uFront,b)*e.x*e.y;}',
+    // the room's light falls away at the photograph's edges, which are off the window once it is laid at rest
+    'vec3 room(vec2 q){vec2 e=step(vec2(0.),q)*step(q,vec2(1.));',
+    ' float w=smoothstep(0.,.05,q.x)*smoothstep(0.,.05,1.-q.x)*smoothstep(0.,.05,q.y);',
+    ' vec3 a=texture2D(uRoom,q).rgb,b=texture2D(uRoomB,q).rgb;',
+    // out of focus: the sharp room gives way to the blurred one as light (squared), never as a picture over a picture
+    ' return sqrt(mix(a*a,b*b,uSee.x))*e.x*e.y*w;}',
+    'void main(){vec2 p=vec2(gl_FragCoord.x,uGeo.x-gl_FragCoord.y);',
+    ' vec2 vg=(p-uG.xy)/uG.zw, vr=(p-uR.xy)/uR.zw;',
+    ' vec4 f=front(vg+uSlip.xy);vec3 r=room(vr+uSlip.zw);',
+    // the opening: the island grown uWipe.x times about its deepest point; how far inside its edge, in device px
+    ' vec2 pp=vg*vec2(3024.,4032.);vec2 q=uDeep+(pp-uDeep)/uWipe.x;vec2 tq=(q-uIsleP.xy)/uIsleP.zw;',
+    ' float sd=1e4;if(tq.x>0.&&tq.x<1.&&tq.y>0.&&tq.y<1.)sd=(texture2D(uDist,tq).r*255.-128.)*2.;',
+    ' float bk=-sd*uWipe.x/uWipe.y;',
+    ' float show=smoothstep(-.8,.8,bk)*uWipe.w;',
+    ' vec3 c=(f.rgb+(1.-f.a)*r*uSee.y)*uSee.w;',
+    // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
+    ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/7.)*smoothstep(-.5,1.5,bk);',
+    ' float al=f.a+(1.-f.a)*uSee.z;',
+    ' c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*(1.-f.a);',
+    ' gl_FragColor=vec4(c,al)*show*uGeo.z;}',
   ].join('\n');
 
   const VS_QUAD = `#version 300 es
@@ -633,11 +682,10 @@ uniform vec3 uDeckC, uDeckR, uDeckU;   // the cloud the ascent starts on: its ce
 uniform vec4 uDeck;     // half-size (rad), height above the sea (radii), whether it is there, how far it has broken up (0..1)
 uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive;
 #ifdef DIVE
-uniform vec3 uCam0, uR0, uU0, uF0, uLens0;   // the view a shutter's time ago
-uniform sampler2D uPNight;                    // the lights of Iberia's west, sharper
-uniform vec4 uPt;                             // its lon0, lon1, lat0, lat1 (radians)
-uniform vec4 uFall;                           // how far the ground has gone to the dark, how much of the shutter's smear shows, the lights' strength
-uniform vec4 uGlow;                           // the light at the route's end: x, y, radius (device px), strength
+uniform sampler2D uIsleT;                     // Cyprus's coast as a signed distance (tools/island.py)
+uniform vec4 uIsleBox;                        // its lon0, lon1, lat0, lat1 (radians)
+uniform vec4 uIsle;                           // how far the gold has filled it, how far it is copper, the coast's softness (texels), how far the rest has gone dark
+uniform vec3 uCopper;                         // the flag's copper
 #else
 uniform sampler2D uDeckT;
 #endif
@@ -700,6 +748,8 @@ void main() {
 
   vec3 light = vec3(0.);
   vec4 deck = vec4(0.);
+  float isd = 1e3;                              // how far outside Cyprus's coast, in the island map's texels
+  float fillIn = 0., isleLamp = 0.;             // how far the gold has reached here, and the island's own lights here
   if (dmin < 1.04 && tca > 0.) {
     vec3 n = normalize(ro + rd * (tca - sqrt(max(disc, 0.))));
     vec2 l = vec2(atan(n.x, n.z), asin(clamp(n.y, -1., 1.)));
@@ -719,38 +769,8 @@ void main() {
     float lamp = mix(texture(uGNight, gu).r, texture(uENight, eu).r, em);
     float glow = mix(texture(uGNight, gu, 2.5).r, texture(uENight, eu, 3.5).r, em);
 #ifdef DIVE
-    // over Iberia's west the lights are the sharper map's, blended in across its outer edge
-    vec2 pu = vec2((l.x - uPt.x) / (uPt.y - uPt.x), (uPt.w - l.y) / (uPt.w - uPt.z));
-    vec2 pe = min(pu, 1. - pu);
-    float pm = smoothstep(0., .07, pe.x) * smoothstep(0., .07, pe.y);
-    if (pm > 0.) {
-      lamp = mix(lamp, texture(uPNight, pu).r, pm);
-      glow = mix(glow, texture(uPNight, pu, 3.).r, pm);
-    }
-    if (uFall.y > 0. && em > 0.) {
-      // The lights as a shutter sees them: where this pixel looked a moment ago, and all the way between, six looks
-      // each started at a different point of the way from pixel to pixel so no step shows.
-      vec3 rd0 = normalize(uF0 * uLens0.x + uR0 * (sp.x - uLens0.y) + uU0 * (sp.y - uLens0.z));
-      float b0 = dot(uCam0, rd0);
-      float d0 = b0 * b0 - (dot(uCam0, uCam0) - 1.);
-      if (d0 > 0.) {
-        vec3 n0 = normalize(uCam0 + rd0 * (-b0 - sqrt(d0)));
-        vec2 dl = vec2(atan(n0.x, n0.z), asin(clamp(n0.y, -1., 1.))) - l;
-        vec2 de = vec2(dl.x / (uReg.y - uReg.x), -dl.y / (uReg.w - uReg.z));
-        vec2 dp = vec2(dl.x / (uPt.y - uPt.x), -dl.y / (uPt.w - uPt.z));
-        float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-        float acc = 0.;
-        for (int i = 0; i < 6; i++) {
-          float t = (float(i) + jit) / 6.;
-          float a = texture(uENight, clamp(eu + de * t, 0., 1.)).r;
-          if (pm > 0.) a = mix(a, texture(uPNight, pu + dp * t).r, pm);
-          acc += a;
-        }
-        lamp = mix(lamp, mix(texture(uGNight, gu).r, acc / 6., em), uFall.y);
-      }
-    }
-    lamp *= uFall.z;
-    glow *= uFall.z;
+    vec2 iu = vec2((l.x - uIsleBox.x) / (uIsleBox.y - uIsleBox.x), (uIsleBox.w - l.y) / (uIsleBox.w - uIsleBox.z));
+    if (iu.x > 0. && iu.x < 1. && iu.y > 0. && iu.y < 1.) isd = (texture(uIsleT, iu).r * 255. - 128.) / 2.;
 #endif
     lamp = pow(max(lamp - .022, 0.) / .978, 1.5);   // as light, not as a picture of light: the map's near-black noise
     glow = pow(max(glow - .022, 0.) / .978, 1.5);   // falls away and only what is lit stays
@@ -797,6 +817,13 @@ void main() {
     vec3 warm = vec3(1., .68, .30) * (lamp * 3.3 + lamp * lamp * 2.4) + vec3(1., .52, .18) * glow * 1.9;
     g += mix(cool, warm, gold) * night * live * (1. - .45 * clA) * uTone.w;
     g += (vec3(1., .66, .30) * lamp * 4.5 * wave * night + vec3(1., .60, .22) * .025 * wave * night) * uTone.w;   // the wave: the lights flare as it passes
+#ifdef DIVE
+    // the gold fills Cyprus from its spine out to its coast (64 texels, 20 km, deep at most)
+    fillIn = 1. - smoothstep(-uIsle.z, uIsle.z, isd + (1. - uIsle.x) * 64.);
+    isleLamp = lamp;
+    // and everything but Cyprus goes down into the dark, the coasts nearest it last
+    g *= 1. - uIsle.w * .9 * smoothstep(0., 48., isd);
+#endif
 
     vec3 cloudC = sunThrough(mu + .035) * sunC2 * 2.35 * (.70 + .30 * cl) + vec3(.20, .30, .56) * (.035 + .16 * smoothstep(-.20, .02, mu) * (1. - sunC2));
     g = mix(g, cloudC, clA * (.17 + .83 * sunC2));
@@ -826,13 +853,6 @@ void main() {
     light = airColour(muL) * exp(-alt / .009) * 1.4 + vec3(.17, .43, 1.) * smoothstep(-.05, .30, muL) * exp(-alt / .05) * .20;
   }
 
-#ifdef DIVE
-  // under the fall the ground goes to the dark of the page, and the light at the route's end stays
-  light *= 1. - uFall.x;
-  vec2 gd = (gl_FragCoord.xy - uGlow.xy) / uGlow.z;
-  float g2 = dot(gd, gd);
-  light += vec3(1., .78, .46) * uGlow.w * (exp(-g2) * 2.6 + exp(-g2 / 9.) * .34 + .028 / (1. + g2 * .2));
-#endif
   vec3 c = 1. - exp(-light * uTone.x);
   vec3 s0 = lin(SPACE);
   c = pow(s0 + c * (1. - s0), vec3(1. / 2.2));
@@ -840,6 +860,12 @@ void main() {
   // once the view has settled, the edges of the frame fall away a little, so Europe holds the eye and not a corner
   c *= 1. - .36 * uTone.z * smoothstep(.70, 1.45, length(vec2(q.x * .92, (q.y + .22) * 1.05)));
   c = mix(c, SPACE, uTone.y * (1. - smoothstep(-.98, -.30, q.y)));
+#ifdef DIVE
+  // the gold, after the tone so it stays gold and does not burn to white, its towns a little brighter in it; then it
+  // settles into the flag's copper, flat, as the cloth has it
+  c = mix(c, vec3(.96, .66, .26) * (.86 + .22 * min(isleLamp * 4., 1.)), fillIn * (1. - uIsle.y));
+  c = mix(c, uCopper, (1. - smoothstep(-uIsle.z, uIsle.z, isd - .5)) * uIsle.y);
+#endif
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;   // against banding in the dark
   o = vec4(c, 1.);
 }`;
@@ -988,7 +1014,6 @@ void main() {
     }
     buf.arc = gl.createBuffer();
     buf.arcN = N * SEG * 6;
-    buf.arcOne = SEG * 6;
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.arc);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arc), gl.STATIC_DRAW);
 
@@ -1286,10 +1311,10 @@ onmessage = (e) => {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     drawEarth(T.end, 0, 0, .3, 0);                         // the ray cast, and the routes over it
-    if (LAST > 1) {                                        // the descent's Earth with its one route, and the evening
-      const cam = camera(divePose(1.9));
-      drawEarth(T.end, 0, 1, 1, 0, { x: 1.9, cam, cam0: cam, dark: .5, smear: 1, lamps: 1, glow: [0, 0, 4, 1], route: [1, .01, 1] });
-      drawScene([0, 0, W, Hh], { blur: .1, lit: 1, gain: 1, present: 1, drift: 0, foot: .5, warm: .5, round: .5 });
+    if (LAST > 1) {                                        // the descent's Earth, and the evening
+      const cam = camera(divePose(1.0));
+      drawEarth(T.end, 0, 1, 1, 0, { x: 1, cam, soft: 1, flood: .5, copper: .5, dark: .5 });
+      drawScene([0, 0, W, Hh], [0, 0, W, Hh], { blur: .5, lit: .5, hide: 1, grow: 2, ring: 1, island: .5, present: 1, drift: 0 });
     }
     gl.disable(gl.SCISSOR_TEST);
     gl.clearColor(0, 0, 0, 0);
@@ -1355,8 +1380,6 @@ onmessage = (e) => {
   // ── draw ──────────────────────────────────────────────────────────
   const t0 = performance.now();
   const fly = new Float32Array(N * 3), toV = new Float32Array(N * 3);
-  const flyD = new Float32Array(N * 3), toD = new Float32Array(N * 3);   // the descent's one route, in the first place
-  toD.set(geres, 0);
   places.forEach((pl, i) => { toV.set(pl.v, i * 3); fly[i * 3 + 1] = .0016 + .0065 * pl.w; });   // low: a path of light over the ground, not a flight
   const clipRect = (x, y, w, h) => [x / W * 2 - 1, 1 - y / Hh * 2, w / W * 2, -h / Hh * 2];
 
@@ -1430,15 +1453,10 @@ onmessage = (e) => {
     gl.uniform4f(pr.u.uTone, 1.15, f, ss(span(u, .7, 1)) * (dv ? 1 - ss(span(dv.x, .1, 1.2)) : 1), lights);
     const maps = ['uGDay', 'uEDay', 'uGNight', 'uENight', 'uCloud', 'uNoise', 'uArrive'];
     if (dv) {
-      gl.uniform3fv(pr.u.uCam0, dv.cam0.pos);
-      gl.uniform3fv(pr.u.uR0, dv.cam0.r);
-      gl.uniform3fv(pr.u.uU0, dv.cam0.u);
-      gl.uniform3fv(pr.u.uF0, dv.cam0.f);
-      gl.uniform3fv(pr.u.uLens0, dv.cam0.lens);
-      gl.uniform4f(pr.u.uPt, PT[0] * DEG, PT[1] * DEG, PT[2] * DEG, PT[3] * DEG);
-      gl.uniform4f(pr.u.uFall, dv.dark, dv.smear, dv.lamps, 0);
-      gl.uniform4f(pr.u.uGlow, dv.glow[0] * dpr, (Hh - dv.glow[1]) * dpr, Math.max(.5, dv.glow[2] * dpr), dv.glow[3]);
-      maps.push('uPNight');
+      gl.uniform4f(pr.u.uIsleBox, ISLE.box[0] * DEG, ISLE.box[1] * DEG, ISLE.box[2] * DEG, ISLE.box[3] * DEG);
+      gl.uniform4f(pr.u.uIsle, dv.flood, dv.copper, dv.soft, dv.dark);
+      gl.uniform3fv(pr.u.uCopper, ISLE.copper);
+      maps.push('uIsleT');
     } else {
       gl.uniform3fv(pr.u.uDeckC, deckC);
       gl.uniform3fv(pr.u.uDeckR, deckR);
@@ -1459,7 +1477,7 @@ onmessage = (e) => {
     gl.activeTexture(gl.TEXTURE0);
 
     const routes = q > 0 && g < 1 + 1e-6 && !(dv && g >= 1);   // once all have landed there is none to draw
-    if (!routes && !(dv && dv.route[2] > 0)) return;
+    if (!routes) return;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);                          // light adds to what is under it
     pr = prog.arc;
@@ -1481,88 +1499,75 @@ onmessage = (e) => {
       gl.uniform4f(pr.u.uW, 5 * dpr * thin, 1, 7, dpr * thin);
       gl.drawArrays(gl.TRIANGLES, 0, buf.arcN);
     }
-    if (dv && dv.route[2] > 0) {
-      // the one route the descent follows: the first of the buffer's, sent to the Gerês
-      flyD[0] = dv.route[0]; flyD[1] = dv.route[1]; flyD[2] = dv.route[2];
-      gl.uniform3fv(pr.u.uTo, toD);
-      gl.uniform3fv(pr.u.uFly, flyD);
-      gl.uniform4f(pr.u.uW, 6 * dpr * thin, 1.25, 3.2, dpr * thin);
-      gl.drawArrays(gl.TRIANGLES, 0, buf.arcOne);
-    }
   }
 
-  // The descent, x seconds in. The Earth under the falling view, with the one route and the light at its end; then,
-  // out of that light, the evening. The light is a point on the ground until the fall is near enough for the room to
-  // have a size: from there the room is drawn at that size, out of focus and with its own light up (which is what the
-  // light was), and comes into focus as it reaches its place while the room's light goes down to EVE.lit.
+  // The descent, x seconds in: the Earth under the camera coming down onto Cyprus, until the cloth has covered the
+  // window; over it, from the moment the island is the flag's, the evening's photograph.
   function drawDescent(x, clock) {
-    const alt = Math.exp(fall(x));
-    const dark = ss(span(-Math.log(alt), -Math.log(DV.dark[0]), -Math.log(DV.dark[1])));
-    const sc = Math.min(1, DV.low / alt);
-    const cam = camera(divePose(x));
-    const r = eveRect, A = [r[0] + EVE.anchor[0] * r[2], r[1] + EVE.anchor[1] * r[3]];
-    // where the light is: at the route's end on the ground, which by the fall's end is where the group's middle rests
-    const P = project(cam, geres), settleIn = ss(span(x, 2.05, DV.end - .12));
-    P[0] = mix(P[0], A[0], settleIn); P[1] = mix(P[1], A[1], settleIn);
-    const opens = ss(span(x, DV.focus[0] - .10, DV.focus[0] + .20));
-    const landed = ss(span(x, DV.route[1] - .10, DV.route[1] + .12));
-    const glowOut = ss(span(x, DV.focus[0] + .02, DV.focus[0] + .34));
-    if (dark < 1 || glowOut < 1) {
-      // the shutter: the view a moment of the film ago, at the speed the film is in fact playing
-      const v = frozen != null ? 1 : clamp(Sv, -1.6, 1.6);
-      const cam0 = camera(divePose(x - mix(SHUTTER[0], SHUTTER[1], ss(span(x, 1.35, 1.85))) * v));
-      const head = ease(span(x, DV.route[0], DV.route[1]));
+    const M = eveMatch;
+    if (x < DV.wipe[1] + .02) {
+      const cam = camera(divePose(x));
+      // how soft the coast is drawn: a device pixel's width, in the island map's texels, where the island is
+      const v = [isleAt[0] - cam.pos[0], isleAt[1] - cam.pos[1], isleAt[2] - cam.pos[2]];
+      const kmPx = dot(v, cam.f) * 6371 / (cam.lens[0] * Hh / 2 * dpr);
       drawEarth(T.end, clock, nightP, goldP, 0, {
-        x, cam, cam0, dark, smear: Math.abs(v) > .02 ? ss(span(x, .45, 1.15)) : 0,
-        lamps: mix(1, .5, ss(span(x, 1.5, 1.95))),         // close over a lit coast the lights would fill the frame
-        glow: [P[0], P[1], 2.4 + 30 * Math.pow(ss(span(x, 1.45, DV.focus[0] + .22)), 1.5), landed * (1 - glowOut) * (1 + 1.6 * ss(span(x, 1.6, DV.focus[0])))],
-        route: [head, .0016 + .0065 * Math.acos(clamp(dot(home, geres), -1, 1)), (1 - dark) * (1 - .5 * ss(span(x, DV.route[1], DV.route[1] + .5)))],
+        x, cam, soft: Math.max(.35, .75 * kmPx / ISLE.kmTexel),
+        flood: ease(span(x, DV.flood[0], DV.flood[1])), copper: ease(span(x, DV.copper[0], DV.copper[1])),
+        dark: ease(span(x, .45, 1.30)),
       });
     }
-    if (opens > 0 && diveReady) {
-      const f = ease(span(x, DV.focus[0], DV.focus[1]));
+    if (x >= DV.swap[0] && diveReady) {
+      const e = ease(span(x, DV.pull[0], DV.pull[1])), d = ease(span(x, DV.dim[0], DV.dim[1]));
+      const w = span(x, DV.wipe[0], DV.wipe[1]);
       const light = frozen != null ? 1 : ss((performance.now() - diveAt) / 500);   // arriving straight here (a reload): its pictures come in softly
-      drawScene([P[0] + (r[0] - A[0]) * sc, P[1] + (r[1] - A[1]) * sc, r[2] * sc, r[3] * sc], {
-        blur: .36 * Math.pow(1 - f, 1.25),
-        lit: mix(1, EVE.lit, ease(span(x, DV.dim[0], DV.dim[1]))),
-        gain: mix(2.2, 1, ease(span(x, DV.focus[0] + .04, DV.focus[1] - .04))),
-        present: opens * light,
+      drawScene(dolly(eveK0, eveRect, e), dolly(eveK0, eveRoom, e), {
+        blur: ease(span(x, DV.focus[0], DV.focus[1])),
+        lit: mix(1, EVE.lit, d),
+        hide: 1 - ss(span(x, DV.words - .45, DV.words - .2)),   // the room hides the Earth while it is under it, and adds to the page once the title is
+        grow: w >= 1 ? 1e4 : Math.pow(eveReach, ease(w)),   // even to the eye: as a power; once it holds the window, for good
+        ring: 1.1 * (1 - ss(w)) * ss(span(x, DV.wipe[0], DV.wipe[0] + .1)),
+        island: ss(span(x, DV.swap[0], DV.swap[1])),
+        present: light,
         drift: ss(span(x, DV.end - .3, DV.end)),
-        foot: 1 - ss(span(sc, .80, .995)),
-        warm: 1 - ease(span(x, DV.focus[0] + .02, DV.focus[1] - .08)),
-        round: 1 - ss(span(sc, .45, .97)),
       });
     }
   }
 
-  // The evening's photograph at `rect` on the window (css px), as `see` has it.
-  function drawScene(rect, see) {
-    const m = see.blur * rect[2] * 1.06;
-    const x0 = Math.max(0, rect[0] - m), x1 = Math.min(W, rect[0] + rect[2] + m);
-    const y0 = Math.max(0, rect[1] - m), y1 = Math.min(Hh, rect[1] + rect[3] + m);
-    if (x1 - x0 < .5 || y1 - y0 < .5 || see.present <= 0) return;
+  // The evening at `G` (the group's photograph) and `R` (the room's), css px, as `see` has it.
+  function drawScene(G, R, see) {
+    if (see.present <= 0) return;
     const pr = prog.scene;
     useRect(pr);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const c = clipRect(x0, y0, x1 - x0, y1 - y0);
+    const c = clipRect(0, 0, W, Hh);
     gl.uniform4f(pr.u.r, c[0], c[1], c[2], c[3]);
-    gl.uniform4f(pr.u.uvr, (x0 - rect[0]) / rect[2], (y0 - rect[1]) / rect[3], (x1 - x0) / rect[2], (y1 - y0) / rect[3]);
+    gl.uniform4f(pr.u.uvr, 0, 0, 1, 1);
+    gl.uniform4f(pr.u.uG, G[0] * dpr, G[1] * dpr, G[2] * dpr, G[3] * dpr);
+    gl.uniform4f(pr.u.uR, R[0] * dpr, R[1] * dpr, R[2] * dpr, R[3] * dpr);
     const F = EVE.front;
     gl.uniform4f(pr.u.uBox, F[0], F[1], 1 / (F[2] - F[0]), 1 / (F[3] - F[1]));
-    gl.uniform4f(pr.u.uSee, see.blur, see.lit, see.gain, footP);
-    // each tap reads from a level of the picture as coarse as the taps are apart (half the disc's radius, in device px)
-    gl.uniform4f(pr.u.uGeo, EVE.H / EVE.W, Math.log2(Math.max(1, .5 * see.blur * rect[2] * dpr)), canvas.height, see.present);
+    gl.uniform4f(pr.u.uSee, see.blur, see.lit, see.hide, 1);
+    gl.uniform4f(pr.u.uGeo, canvas.height, 0, see.present, 0);
+    const sc = G[2] / EVE.W;                              // css px to a pixel of the photograph
+    gl.uniform4f(pr.u.uWipe, see.grow, 1 / (sc * dpr), see.ring, see.island);
+    gl.uniform4f(pr.u.uIsleP, ISLE.sdfBox[0], ISLE.sdfBox[1], ISLE.sdfBox[2], ISLE.sdfBox[3]);
+    gl.uniform2f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1]);
     // at rest the group and the room drift apart a few px under a fine pointer: the room is behind
-    const k = see.drift * Math.min(1, W / 1440) / rect[2];
-    gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k, -my * EVE.par.front * k * .4 * rect[2] / rect[3], -mx * EVE.par.room * k, -my * EVE.par.room * k * .4 * rect[2] / rect[3]);
-    gl.uniform4f(pr.u.uOpen, see.foot || 0, see.warm || 0, see.round || 0, 0);
+    const k = see.drift * Math.min(1, W / 1440);
+    gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k / G[2], -my * EVE.par.front * k * .4 / G[3], -mx * EVE.par.room * k / R[2], -my * EVE.par.room * k * .4 / R[3]);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, tex.eveRoomB || null);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D, tex.eveDist || null);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, tex.eveRoom || null);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, tex.eveFront || null);
     gl.uniform1i(pr.u.uFront, 0);
     gl.uniform1i(pr.u.uRoom, 1);
+    gl.uniform1i(pr.u.uDist, 2);
+    gl.uniform1i(pr.u.uRoomB, 3);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -1750,7 +1755,7 @@ onmessage = (e) => {
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
-    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveAim, eveSet, queue: queue.length }) };
+    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length }) };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);
@@ -1798,8 +1803,10 @@ onmessage = (e) => {
       group('uENight', `earth/eu-night${m}.webp`, 'tile', 'night'),
       group('uArrive', 'earth/arrive.webp', 'exact', 'night'),
       // last, what the descent needs: the lights of Iberia's west, and the evening's two pieces
-      prog.dive ? group('uPNight', 'earth/pt-night.webp', 'lum', 'dive', 'lum') : null,
+      prog.dive ? group('uIsleT', 'evening/isle-geo.webp', 'lum', 'dive', 'lum') : null,
+      prog.dive ? group('eveDist', 'evening/isle-photo.webp', 'lum', 'dive', 'lum') : null,
       prog.dive ? group('eveRoom', 'evening/room.webp', 'tile', 'dive') : null,
+      prog.dive ? group('eveRoomB', 'evening/room-blur.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
     ])).then(wake);
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
