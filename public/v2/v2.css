@@ -399,10 +399,10 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 
 /* With WebGL it is the film's third stop, in the same stage: one more scroll at "What we do" plays the descent into it
    (film.js). The group is drawn on the canvas, lit, the room behind them only just there; the title is real text
-   under the canvas, so it stands on the wall behind their heads, and the paragraph is over the canvas, in the dark.
-   Where the photograph goes is worked out from where these words are (film.js, layEvening). On a phone the paragraph
-   stands under the bar and the title is set from the window's foot (--eve-foot), where the photograph will have its
-   heads; if the window is too short for that the title simply follows the paragraph. */
+   under the canvas, and the paragraph is over the canvas, in the dark. Where the photograph goes is worked out from
+   where these words are (film.js, layEvening). On a phone the title comes first and the paragraph under it, set from
+   the window's foot (--eve-foot) so that it ends where the room over the heads has gone dark; if the window is too
+   short for that the words simply start under the bar. */
 .film.is-act .evening {
   position: absolute;
   inset: 0;
@@ -414,12 +414,11 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 }
 .film.is-act .evening::after { content: none; }
 .film.is-act .evening.is-in > * { pointer-events: auto; }
-.film.is-act .evening__text { order: 1; position: relative; z-index: 3; margin-bottom: 3.2svh; }
+.film.is-act .evening__text { position: relative; z-index: 3; margin-bottom: var(--eve-foot, 0px); }
 .film.is-act .evening__title {
-  order: 2;
   position: relative;
   z-index: 1;
-  margin: auto 0 var(--eve-foot, 0px) -.04em;
+  margin: auto 0 2.4svh -.04em;
   font-size: min(calc((100vw - 2 * var(--gutter)) / 5.78), 10.6svh);
   white-space: nowrap;
 }

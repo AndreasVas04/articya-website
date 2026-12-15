@@ -292,13 +292,13 @@
 
   // ── the evening's place on the window ─────────────────────────────
   // The stylesheet lays out the words; the photograph is laid to them: the top of the tallest head far enough under the
-  // title's last line for the wall over the heads to be whole and its light to come down before the letters
-  // (EVE.clear), the photograph's foot on the window's foot, never under it, so
+  // lowest of the words (on a desktop the title, on a phone the paragraph) for the wall over the heads to be whole and
+  // its light to come down before them (EVE.clear), the photograph's foot on the window's foot, never under it, so
   // the flag hanging down the table is whole. The window's foot is where a phone's bars leave it at their largest
   // (100svh: on iOS 26 the stage reaches under them); below it the page's own dark, which the footer goes on from. On
-  // a phone the title is first put where a photograph EVE.wide windows wide would have its heads (--eve-foot), as far
-  // as the paragraph above it leaves room; where it leaves less, the title follows the paragraph down and the
-  // photograph is made smaller to stand on the foot all the same. On a desktop the title stands under the bar and the
+  // a phone the title and then the paragraph are first put where a photograph EVE.wide windows wide would have its
+  // heads (--eve-foot), as far as the bar above leaves room; where it leaves less, the words start under the bar and
+  // the photograph is made smaller to stand on the foot all the same. On a desktop the title stands under the bar and the
   // photograph is as tall as that makes it, the group far enough right of the middle for the paragraph to have its
   // measure at the left (--eve-text is what is left for it).
   let eveFall = .115;
@@ -320,11 +320,13 @@
     const baseline = () => last.getBoundingClientRect().bottom - top - (TYPE.pad + TYPE.base) * fs;
     let pw, ph, px, headY;
     if (!desk) {
-      const ph0 = EVE.wide * Math.min(W, .62 * Hh) / ar;
-      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 + Hh - foot + ce + cp * ph0 - TYPE.base * fs).toFixed(1) + 'px');
-      const b = baseline();
-      ph = Math.max(.45 * ph0, (foot - b - ce) / (below + cp));
-      headY = b + ce + cp * ph;
+      // on a phone the paragraph is the lowest of the words: its foot stands where the light over the heads is down
+      // to 0.44 (4.5:1 on the white wall at its brightest). Its box, not where its entrance has it.
+      const ph0 = EVE.wide * Math.min(W, .62 * Hh) / ar, cm = (EVE.heads - EVE.whole) + .83 * eveFall;
+      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 + Hh - foot + cm * ph0).toFixed(1) + 'px');
+      const pb = eveText.offsetTop + eveText.offsetHeight;
+      ph = Math.max(.45 * ph0, (foot - pb) / (below + cm));
+      headY = pb + cm * ph;
       pw = ph * ar;
       px = W / 2 - pw * (EVE.left + EVE.right) / 2;
     } else {
