@@ -67,6 +67,15 @@ class Sam:
         pad = np.zeros((1024, 1024, 3), np.float32); pad[:683, :1024] = x
         self.emb = self.enc.run(None, {'x': pad.transpose(2, 0, 1)[None]})[0]
 
+    def all(self, pos, neg=()):
+        """every mask Segment Anything offers for the points, with its score"""
+        pts = np.array(list(pos) + list(neg) + [(0, 0)], np.float32) * (1024.0 / 1536)
+        labels = np.array([1] * len(pos) + [0] * len(neg) + [-1], np.float32)
+        out = self.dec.run(None, {'image_embeddings': self.emb, 'point_coords': pts[None], 'point_labels': labels[None],
+                                  'mask_input': np.zeros((1, 1, 256, 256), np.float32), 'has_mask_input': np.zeros(1, np.float32),
+                                  'orig_im_size': np.array([1024, 1536], np.float32)})
+        return [(out[0][0][k] > 0, float(out[1][0][k])) for k in range(out[0].shape[1])]
+
     def mask(self, pos, neg=()):
         pts = np.array(list(pos) + list(neg) + [(0, 0)], np.float32) * (1024.0 / 1536)
         labels = np.array([1] * len(pos) + [0] * len(neg) + [-1], np.float32)
@@ -116,7 +125,14 @@ TOP = [(.2882, .6968), (.7222, .6938), (.7956, .7749), (.2063, .7757)]
 # where the wall shows bright through the group, each a stroke drawn on the wall: between her jaw and her plait,
 # between his jaw and his collar, and the banner's edge down the side of a neck. (Between the legs on the right it shows too, dark against dark: left with the group,
 # since no outline can be found there that is not the matte's own guess.)
-THROUGH = [((.5179, .4918), (.5179, .4918)), ((.7535, .4981), (.7535, .4981)), ((.6644, .4815), (.6644, .4995))]
+# Each stroke: its two ends, how wide the band the image decides is, and how wide the stroke itself (px at the working
+# size). The narrow gaps between arms and bodies get a narrow band, so the matte cannot reach into a dark shirt.
+THROUGH = [((.5179, .4918), (.5179, .4918), 65, 7), ((.7535, .4981), (.7535, .4981), 65, 7), ((.6644, .4815), (.6644, .4995), 65, 7),
+           ((.1795, .5890), (.1770, .6000), 25, 3),           # the white wall between the first one's arm and his shirt
+           ((.1765, .6030), (.1730, .6170), 17, 2),           # and the strip of it below
+           ((.7395, .5880), (.7390, .6550), 19, 3),           # the wood between the white T-shirt's arm and the navy one
+           ((.8690, .5760), (.8690, .6540), 27, 5),           # the green flag between the navy one's body and arm
+           ((.7545, .5790), (.7545, .6090), 17, 3)]           # and between his body and the arm he has round his friend
 
 t0 = time.time()
 sam = Sam(win)
@@ -146,7 +162,6 @@ print('in front of the wall:')
 people = found(PEOPLE, True)                              # a print on a shirt is a hole to Segment Anything: filled, person by person
 things = found(THINGS, False)
 cv2.fillPoly(shown, [np.array([P(*p) for p in TOP], np.int32)], (60, 200, 255))
-view('found', shown)
 print('  Segment Anything', round(time.time() - t0, 1), 's')
 
 # The piece of the photograph the group is kept in (shares of it: left, top, right, bottom), and the working size:
@@ -183,11 +198,11 @@ IN, OUTR = 11, 16
 fg = cv2.erode(M.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * IN + 1, 2 * IN + 1))) > 0
 bg = cv2.dilate(M.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * OUTR + 1, 2 * OUTR + 1))) == 0
 tri = np.full((h, w), .5, np.float64); tri[fg] = 1; tri[bg] = 0
-for (ax, ay), (bx, by) in THROUGH:
+for (ax, ay), (bx, by), bw, sw in THROUGH:
     pa, pb = (int(round(ax * w)), int(round(ay * h))), (int(round(bx * w)), int(round(by * h)))
-    cv2.line(wide := np.zeros((h, w), np.uint8), pa, pb, 1, 65)
+    cv2.line(wide := np.zeros((h, w), np.uint8), pa, pb, 1, bw)
     tri[wide > 0] = .5
-    cv2.line(thin := np.zeros((h, w), np.uint8), pa, pb, 1, 7)
+    cv2.line(thin := np.zeros((h, w), np.uint8), pa, pb, 1, sw)
     tri[thin > 0] = 0
 unknown = tri == .5
 rgb = img[..., ::-1].astype(np.float64) / 255
@@ -231,7 +246,9 @@ print(f'  edge pixels {int(band.sum())} | laid back on each other they differ fr
 room = np.where(A >= 1, 0, Bx)
 k = 8
 sw, sh = w // k, h // k
-seen = (alpha < 1).astype(np.float32)
+# the wall that is seen, less a band 16 px wide along the group's outline, whose colours are the group's shadow and
+# the matte's edge: what is let spread in behind the group is the clean wall around it
+seen = (cv2.dilate((alpha > 0).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33))) == 0).astype(np.float32)
 num = cv2.resize((room * seen[..., None]).astype(np.float32), (sw, sh), interpolation=cv2.INTER_AREA)
 den = cv2.resize(seen, (sw, sh), interpolation=cv2.INTER_AREA)
 have = den > .5
@@ -292,7 +309,7 @@ def window(n_w, n_h):
     return ss(u_ / .22) * ss((1 - u_) / .22) * ss((v_ - .04) / .30)
 
 
-LIT = .15                                                 # the room's light at rest: film.js's EVE.lit
+LIT = .25                                                 # the room's light at rest: film.js's EVE.lit
 SPACE = np.array([5, 8, 12], np.float32) / 255            # --space
 fr, ro = Fx[by0:by1, bx0:bx1], room
 files = {
@@ -300,6 +317,17 @@ files = {
     'front-m': webp('front-m.webp', square(fr, 1024, alpha[by0:by1, bx0:bx1]), 90),
     'room': webp('room.webp', square(ro, 1024), 82),
 }
+# The room out of focus, as the page shows it at rest behind the group: a lens's blur (a disc 2.3% of the photograph's
+# width across each way, summed as light) of the room pressed to its square, softened by a quarter of that again.
+sq = square(ro, 1024).astype(np.float32)
+r_ = 24
+disc = np.zeros((2 * r_ + 1, 2 * r_ + 1), np.float32)
+cv2.circle(disc, (r_, r_), r_, 1, -1, lineType=cv2.LINE_AA)
+disc /= disc.sum()
+lin_ = sq ** 2.2
+bl = cv2.filter2D(lin_, -1, disc, borderType=cv2.BORDER_REFLECT)
+bl = cv2.GaussianBlur(bl, (0, 0), 6, borderType=cv2.BORDER_REFLECT) ** (1 / 2.2)
+files['room-blur'] = webp('room-blur.webp', np.clip(bl, 0, 1), 86)
 # the still: from a little above the heads to the photograph's foot
 sy0 = int(.335 * h)
 lit = A * Fx + (1 - A) * (room * (LIT * window(w, h))[..., None] + SPACE)
