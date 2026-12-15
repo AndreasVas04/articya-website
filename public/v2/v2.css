@@ -384,7 +384,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .evening::after {
   content: "";
   flex: 1 1 auto;
-  min-height: 88.7vw;
+  min-height: 101.75vw;                                   /* the still is 1200 x 1221 */
   margin: 22px calc(-1 * var(--gutter)) 0;
   background: url(evening/still.webp) 50% 100% / cover no-repeat;
 }
