@@ -118,8 +118,9 @@
   // ── the descent, in seconds from the moment it starts (S - T.end) ──
   // A second scroll, at "What we do": a match cut. The view comes down onto Cyprus and turns to look at it as the
   // camera that took the evening's photograph looked at the flag on the table, from 24.6° off straight down, the rest
-  // of the world going down into the dark; the gold fills the island from its spine to its coast and turns to the
-  // flag's copper. Then the island is the one printed on the flag (the two coasts overlap 97%: tools/island.py), and
+  // of the world going down into the dark; the flag's island comes onto the map's as a line of gold round its coast,
+  // fills in to its deepest point and turns to the flag's copper. It is the island printed on the flag from the first
+  // (the two coasts overlap 97%: tools/island.py; the map is laid on it), and at the match it is the cloth, and
   // the photograph opens in the island's own shape, growing out from it, a line of light at its edge, until it is the
   // whole window. Then the camera pulls back: the group goes to its place under
   // the title and the room behind them hardly moves (a dolly zoom), going out of focus and its light down, so the room
@@ -127,9 +128,8 @@
   const DV = {
     land: 1.55,               // the view arrives over Cyprus, the island where the flag's will be
     dark: [.40, 1.02],        // the rest of the world goes out, in a ring closing in on the island
-    flood: [.45, .98],        // the gold fills the island
+    flood: [.58, 1.04],       // the gold: a line round the coast as the dark comes near, then in to the deepest point
     copper: [1.10, 1.50],     // and turns to the flag's copper
-    morph: [1.18, 1.46],      // its coast becomes the flag's, as the camera that will see the flag sees it
     swap: [1.48, 1.66],       // the flag's island over the Earth's (then the Earth's is gone, by the wipe's start)
     wipe: [1.70, 2.30],       // the photograph opens in the island's shape, from the island to the whole window
     pull: [2.06, 3.36],       // the pull-back, from before the opening has quite reached the window's corners
@@ -142,6 +142,7 @@
   // south of `origin`) lies on the photograph (its pixels): scale, the north-south squash, the turn, where `origin` is
   const ISLE = {
     box: [32.05, 34.80, 34.40, 35.85], perTexel: 2, kmTexel: .265,
+    mapDeep: 114.7,                                       // how deep the map's island is at its deepest, in its texels (its green's 255)
     origin: [35.10, 33.35], pxPerKm: 4.37748, squash: .90936, turn: -.005848, at: [1545.11, 3525.36],
     copper: [122 / 255, 64 / 255, 14 / 255],              // the flag's copper as the photograph has it
     // the flag's island (evening/isle.json: its coast to an eighth of a px), worked out here into how far every px of
@@ -553,6 +554,17 @@
     return [a[0] * ka + b[0] * kb, a[1] * ka + b[1] * kb, a[2] * ka + b[2] * kb];
   }
   const isleAt = geo(ISLE.origin[0], ISLE.origin[1]);
+  // east and north on the ground at the island's middle, for the dive's shader
+  const ISLE_EN = [[Math.cos(ISLE.origin[1] * DEG), 0, -Math.sin(ISLE.origin[1] * DEG)],
+    [-Math.sin(ISLE.origin[0] * DEG) * Math.sin(ISLE.origin[1] * DEG), Math.cos(ISLE.origin[0] * DEG), -Math.sin(ISLE.origin[0] * DEG) * Math.cos(ISLE.origin[1] * DEG)]]
+    .map((v) => v.map((x) => x.toFixed(6)).join(', '));
+  // the fit backwards: a place on the photograph (its px less `at`) to the ground's longitude and latitude (radians),
+  // the ground's km a degree as tools/island.py has them
+  const FIT = (() => {
+    const c = Math.cos(ISLE.turn), s = Math.sin(ISLE.turn), q = ISLE.squash, k = ISLE.pxPerKm;
+    const kx = 111.32 * Math.cos(ISLE.origin[0] * DEG) * k, ky = 110.57 * k * q;
+    return { a: [c / kx * DEG, s / kx * DEG, s / ky * DEG, -c / ky * DEG], b: [ISLE.at[0], ISLE.at[1], ISLE.origin[1] * DEG, ISLE.origin[0] * DEG] };
+  })();
   // Where the camera is x seconds into the descent. From the settled view it keeps Cyprus on the window's middle
   // column and comes down onto it, turning from the north-west to the north and tipping from the horizon to the
   // flag's angle, the island moving to where the flag's will lie: everything on one curve, slow to leave, fastest in
@@ -695,18 +707,34 @@ uniform sampler2D uGDay, uEDay, uGNight, uENight, uCloud, uNoise, uArrive;
 #ifdef DIVE
 uniform sampler2D uIsleT;                     // Cyprus's coast as a signed distance, and how deep in it a place is (tools/island.py)
 uniform vec4 uIsleBox;                        // its lon0, lon1, lat0, lat1 (radians)
-uniform vec4 uIsle;                           // how far the gold has filled it, how far it is copper, the coast's softness (texels), how far the rest has gone dark
+uniform vec4 uIsle;                           // how far in from its coast the gold has come (texels), how far it is copper, the coast's softness (texels), how far the rest has gone dark
 uniform vec3 uCopper;                         // the flag's copper
 uniform vec4 uIsleC;                          // the island's middle, on the unit sphere; how far it has gone over to the photograph's
+const float DEEP = ${ISLE.mapDeep.toFixed(1)};                      // the island's deepest point, texels in from its coast
+vec2 isleUV(vec2 l) { return vec2((l.x - uIsleBox.x) / (uIsleBox.y - uIsleBox.x), (uIsleBox.w - l.y) / (uIsleBox.w - uIsleBox.z)); }
+bool inIsle(vec2 u) { return u.x > 0. && u.x < 1. && u.y > 0. && u.y < 1.; }
+// How far from the island, beyond the 17 km its map reaches: from two capsules laid along it (its body and the Karpas,
+// fitted to its coast to 4 km), km east and north on the ground about its middle. So the dark closes in on the
+// island's own shape, and not on a circle about it.
+const vec3 ISLE_E = vec3(${ISLE_EN[0]}), ISLE_N = vec3(${ISLE_EN[1]});
+float capsule(vec2 p, vec2 a, vec2 b, float r) { vec2 ab = b - a; return length(p - a - ab * clamp(dot(p - a, ab) / dot(ab, ab), 0., 1.)) - r; }
+float farFrom(vec3 n) {
+  vec2 v = vec2(dot(n, ISLE_E), dot(n, ISLE_N));
+  vec2 p = v * (acos(clamp(dot(n, uIsleC.xyz), -1., 1.)) * 6371. / max(length(v), 1e-6));
+  return min(capsule(p, vec2(-58.6, -21.1), vec2(25.2, 2.6), 32.7), capsule(p, vec2(0., -1.2), vec2(106.4, 61.), 5.2));
+}
 #ifdef MORPH
 // The flag's coast laid on the ground as the camera at the match sees it: a place on the ground is where the match's
-// camera would put it on the window, and that is a place on the photograph as it lies there (uMK0)
+// camera would put it on the window, and that is a place on the photograph as it lies there (uMK0). The island is
+// that coast from the first: the gold fills it, the copper is laid in it, and at the match the flag's own island
+// comes in over the very same pixels; its shape never changes, only what it is made of. And the map is laid on it.
 uniform sampler2D uField;                     // the flag island's field (islandField)
 uniform vec4 uFieldBox;                       // its box in the photograph's px
-uniform vec4 uFieldK;                         // its band (px), how far the coast is the flag's, the map's texels a px of the photograph, -
+uniform vec4 uFieldK;                         // its band (px), 1 where the flag's coast is there to be had, the map's texels a px of the photograph, -
 uniform vec3 uMCam, uMR, uMU, uMF, uMLens;    // the camera at the match
 uniform vec4 uMK0;                            // the photograph on the window at the match (css px)
 uniform vec2 uMView;                          // the window (css px)
+uniform vec4 uFitA, uFitB;                    // the fit backwards: a place on the photograph less uFitB.xy, to longitude and latitude less uFitB.zw
 #endif
 #else
 uniform sampler2D uDeckT;
@@ -772,11 +800,37 @@ void main() {
   vec4 deck = vec4(0.);
   float isd = 1e3;                              // how far outside Cyprus's coast, in the island map's texels
   float cov = 0.;                               // how much of the island is here: its coast a device pixel soft (uIsle.z), whichever coast it is
-  float dep = 0.;                               // how deep in the island: 0 at its coast, 1 at its deepest
+  float dep = 0.;                               // how deep in the island, in texels: 0 at its coast, DEEP at its deepest
   float off = 1e5;                              // how far from the island's coast, in km (its map's near it, the great circle's from its middle further off)
+  float out0 = 64.;                             // how far out of the map's own coast, where it is (texels, 64 at most)
   if (dmin < 1.04 && tca > 0.) {
     vec3 n = normalize(ro + rd * (tca - sqrt(max(disc, 0.))));
     vec2 l = vec2(atan(n.x, n.z), asin(clamp(n.y, -1., 1.)));
+#ifdef DIVE
+    vec2 iu = isleUV(l);
+    if (inIsle(iu)) out0 = (texture(uIsleT, iu).r * 255. - 128.) / 2.;
+#ifdef MORPH
+    // Cyprus on the map and Cyprus on the flag are one shape to 0.4 km under the fit (tools/island.py); but the flag's
+    // is laid on the ground through the camera at the match, and a camera's perspective is not the fit: the map's coast
+    // would lie up to 11 km off it. So near the island the map is read where the fit puts this place: the place on the
+    // window at the match, that on the photograph, the photograph back on the ground by the fit. The map's coast, its
+    // towns' lights and their glow then lie on the flag's island; the shift falls away 3 to 15 km out, in the dark sea,
+    // and nothing further off moves.
+    vec2 pq = vec2(-1e4);                       // this place on the photograph, as the camera at the match has it
+    vec3 mv = n - uMCam;
+    float mz = dot(mv, uMF);
+    if (mz > 1e-4) {
+      vec2 ms = vec2(dot(mv, uMR), dot(mv, uMU)) / mz * uMLens.x + uMLens.yz;
+      pq = (vec2(uMView.x * .5 + ms.x * uMView.y * .5, uMView.y * .5 - ms.y * uMView.y * .5) - uMK0.xy) / uMK0.zw * vec2(3024., 4032.);
+      float lay = 1. - smoothstep(3., 15., out0 * .265);
+      if (lay > 0.) {
+        vec2 d = pq - uFitB.xy;
+        l = mix(l, vec2(dot(uFitA.xy, d), dot(uFitA.zw, d)) + uFitB.zw, lay);
+        iu = isleUV(l);
+      }
+    }
+#endif
+#endif
     vec2 gu = vec2(l.x / (2. * PI) + .5, .5 - l.y / PI);
     vec2 eu = vec2((l.x - uReg.x) / (uReg.y - uReg.x), (uReg.w - l.y) / (uReg.w - uReg.z));
     vec2 ed = min(eu, 1. - eu);
@@ -793,26 +847,33 @@ void main() {
     float lamp = mix(texture(uGNight, gu).r, texture(uENight, eu).r, em);
     float glow = mix(texture(uGNight, gu, 2.5).r, texture(uENight, eu, 3.5).r, em);
 #ifdef DIVE
-    vec2 iu = vec2((l.x - uIsleBox.x) / (uIsleBox.y - uIsleBox.x), (uIsleBox.w - l.y) / (uIsleBox.w - uIsleBox.z));
-    if (iu.x > 0. && iu.x < 1. && iu.y > 0. && iu.y < 1.) { vec2 gd = texture(uIsleT, iu).rg; isd = (gd.r * 255. - 128.) / 2.; dep = gd.g; }
+    float sdm = 64.;                            // how far out of the map's coast, where the map is read
+    if (inIsle(iu)) { vec2 gd = texture(uIsleT, iu).rg; sdm = (gd.r * 255. - 128.) / 2.; dep = gd.g * DEEP; }
+    isd = sdm;
 #ifdef MORPH
     if (uFieldK.y > 0.) {
-      vec3 mv = n - uMCam;
-      float mz = dot(mv, uMF), fsd = uFieldK.x;
-      if (mz > 1e-4) {
-        vec2 ms = vec2(dot(mv, uMR), dot(mv, uMU)) / mz * uMLens.x + uMLens.yz;
-        vec2 pq = (vec2(uMView.x * .5 + ms.x * uMView.y * .5, uMView.y * .5 - ms.y * uMView.y * .5) - uMK0.xy) / uMK0.zw * vec2(3024., 4032.);
-        vec2 fu = (pq - uFieldBox.xy) / uFieldBox.zw;
-        if (fu.x > 0. && fu.x < 1. && fu.y > 0. && fu.y < 1.) { vec4 t = texture(uField, fu); fsd = ((t.r * 65280. + t.g * 255.) / 65535. * 2. - 1.) * uFieldK.x; }
-      }
-      isd = mix(isd, fsd * uFieldK.z, uFieldK.y);
+      float fsd = uFieldK.x;
+      vec2 fu = (pq - uFieldBox.xy) / uFieldBox.zw;
+      if (fu.x > 0. && fu.x < 1. && fu.y > 0. && fu.y < 1.) { vec4 t = texture(uField, fu); fsd = ((t.r * 65280. + t.g * 255.) / 65535. * 2. - 1.) * uFieldK.x; }
+      isd = fsd * uFieldK.z;
     }
 #endif
     cov = 1. - smoothstep(-uIsle.z, uIsle.z, isd);
-    off = max(min(isd, 63.5) * .265, acos(clamp(dot(n, uIsleC.xyz), -1., 1.)) * 6371. - 140.);
+    // how deep: near the coast the coast's own distance, exact (the field's reaches 43 texels in), further in the map's
+    dep = mix(-isd, dep, smoothstep(26., 40., -isd));
+    float near_ = mix(isd, sdm, smoothstep(28., 40., isd)) * .265;
+    off = mix(near_, max(farFrom(n), near_), smoothstep(10., 15.5, near_));
 #endif
     lamp = pow(max(lamp - .022, 0.) / .978, 1.5);   // as light, not as a picture of light: the map's near-black noise
     glow = pow(max(glow - .022, 0.) / .978, 1.5);   // falls away and only what is lit stays
+#ifdef DIVE
+    // the island's own lights go out as the gold comes: their glow in the sea round it as the gold's line is drawn (on
+    // a phone the night map is 4-6 km a texel: they would be blots on its coast), the towns inside as it comes in, so
+    // the last of the island it fills is dark and not a lit hole
+    float fed = uIsle.x / DEEP;
+    float dim_ = 1. - (1. - smoothstep(6., 16., out0 * .265)) * mix(smoothstep(0., .3, fed), smoothstep(.15, .6, fed), cov);
+    lamp *= dim_; glow *= dim_;
+#endif
     vec3 dim = lin(mix(texture(uGDay, gu, 2.2).rgb, texture(uEDay, eu, 3.2).rgb, em));
 
     float mu = dot(n, uSun);
@@ -852,7 +913,7 @@ void main() {
     float gold = reach * smoothstep(tA, tA + .045, uAir.z);
     float wave = reach * exp(-pow((uAir.z - tA - .02) / .016, 2.));
 #ifdef DIVE
-    wave = 0.;   // the routes are long in: what is left of their wave is a line along the arrival map's blocky coasts
+    wave *= 1. - smoothstep(0., .15, uIsle.w);   // the routes are long in: what is left of their wave is a line along the arrival map's blocky coasts, gone as the world goes dark
 #endif
     float live = .90 + .20 * texture(uNoise, gu * 310. + uAir.x * .013).r;   // towns are not steady: a slow shimmer
     vec3 cool = vec3(.82, .88, 1.) * (lamp * .56 + lamp * lamp * .30) + vec3(.70, .80, 1.) * glow * .20;
@@ -889,10 +950,10 @@ void main() {
   }
 
 #ifdef DIVE
-  // Everything but Cyprus goes down into the page's dark, in a ring that closes in on it from 3000 km away to its coast,
+  // Everything but Cyprus goes down into the page's dark, in a ring that closes in on it from 4000 km away to its coast,
   // its pace even to the eye (the ring's distance falls as its logarithm, as the height does): the towns furthest off
   // go out first, the glow of the island's own in the sea last, and nothing of the rest is left
-  float ring = 4000. * pow(1. / 4000., uIsle.w) - 1.5;
+  float ring = 4000. * pow(1. / 4000., uIsle.w) - 3.;          // at its end 3 km inside the coast: nothing outside it is left lit
   light *= 1. - max(smoothstep(0., .08, uIsle.w) * smoothstep(ring * .2 - 3., ring * 3. + 3., off), uIsleC.w * cov);
 #endif
   vec3 c = 1. - exp(-light * uTone.x);
@@ -903,11 +964,11 @@ void main() {
   c *= 1. - .36 * uTone.z * smoothstep(.70, 1.45, length(vec2(q.x * .92, (q.y + .22) * 1.05)));
   c = mix(c, SPACE, uTone.y * (1. - smoothstep(-.98, -.30, q.y)));
 #ifdef DIVE
-  // The gold, after the tone so it stays gold and does not burn to white: even, from the island's spine out to its
-  // coast, its front a little brighter as it goes. Then the flag's copper, flat, as the cloth has it.
-  float front = 1. - uIsle.x * 1.08;
-  float fill = smoothstep(-.012, .012, dep - front) * cov;      // the island all over once it has filled, its coast included
-  float lead = exp(-pow((dep - front) / .035, 2.)) * (1. - smoothstep(.8, 1., uIsle.x));
+  // The gold, after the tone so it stays gold and does not burn to white: first the island's coast, the flag's, all
+  // round it on the map's, then in from it, even, to its deepest point, its front a little brighter as it goes. Then
+  // the flag's copper, flat, as the cloth has it.
+  float fill = smoothstep(-uIsle.z, uIsle.z, uIsle.x - dep) * cov;   // its coast as soft as the island's own: one edge
+  float lead = exp(-pow((uIsle.x - dep) / 5., 2.)) * (1. - smoothstep(.75, 1., uIsle.x / DEEP));
   c = mix(c, mix(vec3(.96, .66, .26) * (1. + .45 * lead), uCopper, uIsle.y), fill * (1. - uIsleC.w));   // one colour, laid once: no gold rim in the copper's coast
 #endif
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;   // against banding in the dark
@@ -1570,7 +1631,9 @@ ${coastField.toString()}`;
         gl.uniform4f(pr.u.uMK0, eveK0[0], eveK0[1], eveK0[2], eveK0[3]);
         gl.uniform2f(pr.u.uMView, W, Hh);
         gl.uniform4f(pr.u.uFieldBox, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
-        gl.uniform4f(pr.u.uFieldK, ISLE.band, tex.eveDist ? dv.morph : 0, 1 / (ISLE.pxPerKm * ISLE.kmTexel * Math.sqrt(ISLE.squash)), 0);
+        gl.uniform4f(pr.u.uFieldK, ISLE.band, tex.eveDist ? 1 : 0, 1 / (ISLE.pxPerKm * ISLE.kmTexel * Math.sqrt(ISLE.squash)), 0);
+        gl.uniform4f(pr.u.uFitA, FIT.a[0], FIT.a[1], FIT.a[2], FIT.a[3]);
+        gl.uniform4f(pr.u.uFitB, FIT.b[0], FIT.b[1], FIT.b[2], FIT.b[3]);
       }
     } else {
       gl.uniform3fv(pr.u.uDeckC, deckC);
@@ -1630,10 +1693,13 @@ ${coastField.toString()}`;
       // how soft the coast is drawn: a device pixel's width, in the island map's texels, where the island is
       const v = [isleAt[0] - cam.pos[0], isleAt[1] - cam.pos[1], isleAt[2] - cam.pos[2]];
       const kmPx = dot(v, cam.f) * 6371 / (cam.lens[0] * Hh / 2 * dpr);
+      const soft = Math.max(.35, .75 * kmPx / ISLE.kmTexel);
       drawEarth(T.end, clock, nightP, goldP, 0, {
-        x, cam, soft: Math.max(.35, .75 * kmPx / ISLE.kmTexel),
-        flood: ease(span(x, DV.flood[0], DV.flood[1])), copper: ease(span(x, DV.copper[0], DV.copper[1])),
-        morph: ease(span(x, DV.morph[0], DV.morph[1])), dark: ease(span(x, DV.dark[0], DV.dark[1])),
+        x, cam, soft,
+        // the gold's front, texels in from the coast: from a few pixels out of it, so its first is a line all round
+        flood: mix(-3 * soft, ISLE.mapDeep + 3 * soft, ease(span(x, DV.flood[0], DV.flood[1]))),
+        copper: ease(span(x, DV.copper[0], DV.copper[1])),
+        dark: ease(span(x, DV.dark[0], DV.dark[1])),
         gone: ss(span(x, DV.swap[1], DV.wipe[0])),
       });
     }
