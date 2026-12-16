@@ -357,7 +357,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 /* The photograph whole and unframed, on the page's own dark; the title as the page's other titles are set, upright and
    white, and one gold route from beside "Youth" to the photograph's corner, a plane at its head (film.js draws it). On
    a desktop the title and the words stand at the left of the photograph, the title's capitals on its top edge and the
-   words' last line on its foot; on a phone the title above it and the words under it, all of it on one screen. Laid
+   words right under the title; on a phone the title above it and the words under it, all of it on one screen. Laid
    out first as a still, which is what stands without script, without WebGL and under reduced motion: the still has no
    route. */
 .evening {

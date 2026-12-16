@@ -281,8 +281,8 @@
   // At rest the photograph is whole, unframed, its corners rounded 2 px, and none of the room is seen outside it: round
   // it the page's own dark. On a desktop the frame stands at the right, as tall as the window under the bar leaves it
   // (never more than 0.47 of its width), the title over two lines at its left, its capitals on the frame's top edge and
-  // as large as leaves "Exchanges" 84 px short of the frame (the route comes down there), and the words under it, their
-  // last line on the frame's foot. On a phone the title comes first, the frame under it as wide as the window from
+  // as large as leaves "Exchanges" 84 px short of the frame (the route comes down there), and the words right under
+  // it. On a phone the title comes first, the frame under it as wide as the window from
   // under the g's tail, the words under that, all of it on one screen: the window's foot is where a phone's bars leave
   // it at their largest (100svh; on iOS 26 the stage reaches under them). The route is laid to the title's own letters
   // (eveLines).
@@ -338,16 +338,15 @@
       tx = x1; tw = fx - 72 - tx;
       // one paragraph, one size: 17 px at 1232, 19 at 1440, 20 at 1920
       eveTerms.style.setProperty('--terms', (W <= 1232 ? 17 : W <= 1440 ? 17 + 2 * (W - 1232) / 208 : Math.min(20, 19 + (W - 1440) / 480)).toFixed(1) + 'px');
-      // the capitals on the frame's top edge, the words' last line on its foot (the block's foot 4 px under it); smaller
-      // until the two stand clear of each other, the g's tail and 32 px between them
+      // the capitals on the frame's top edge and the words right under the title, the g's tail and 36 px between them;
+      // smaller until the words end no lower than the photograph's foot
       for (let i = 0; i < 8; i++) {
         B1 = fy + CAP * F; B2 = B1 + .9 * F;
         const h = setText(clamp(.3 * F, 22, 38), tx, tw);
-        ty = Math.round(fy + fh + 4 - h);
-        if (ty >= B2 + .3 * F + 32 || F <= 56) break;
+        ty = Math.round(B2 + .3 * F + 36);
+        if (ty + h <= fy + fh + 4 || F <= 56) break;
         F *= .94;
       }
-      ty = Math.max(ty, Math.round(B2 + .3 * F + 32));
     } else {
       const gx = Math.round(gut + 4);
       x1 = gx; fx = gx; fw = W - 2 * gx; tx = gx; tw = W - 2 * gx;
