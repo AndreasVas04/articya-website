@@ -24,7 +24,8 @@
  *     The photograph opens in the island's shape, growing out to the whole window, and the camera pulls back from the
  *     flag: the group goes to its place under the title while the room behind it hardly moves (a dolly zoom), going
  *     out of focus, and the photograph settles whole, unframed, while the room round it goes (AboutImage1, cut
- *     by tools/evening.py). The title over it in white, a gold orbit round "Exchanges", the plane's way.
+ *     by tools/evening.py). The title beside it in white; from by its first word one route of gold flies for the
+ *     photograph's corner, a plane at its head.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
@@ -278,11 +279,13 @@
 
   // ── the evening's place on the window ─────────────────────────────
   // At rest the photograph is whole, unframed, its corners rounded 2 px, and none of the room is seen outside it: round
-  // it the page's own dark. On a desktop the frame stands at the right, as tall as the window under the bar leaves it (never more
-  // than 0.47 of its width), the title over two lines at its left, as large as leaves the orbit 34 px clear of the
-  // frame, and the words under the title. On a phone the title comes first, the frame under it as wide as the window,
-  // the words under that, all of it on one screen: the window's foot is where a phone's bars leave it at their largest
-  // (100svh; on iOS 26 the stage reaches under them). The gold lines are laid to the title's own letters (eveLines).
+  // it the page's own dark. On a desktop the frame stands at the right, as tall as the window under the bar leaves it
+  // (never more than 0.47 of its width), the title over two lines at its left, its capitals on the frame's top edge and
+  // as large as leaves "Exchanges" 84 px short of the frame (the route comes down there), and the words under it, their
+  // last line on the frame's foot. On a phone the title comes first, the frame under it as wide as the window from
+  // under the g's tail, the words under that, all of it on one screen: the window's foot is where a phone's bars leave
+  // it at their largest (100svh; on iOS 26 the stage reaches under them). The route is laid to the title's own letters
+  // (eveLines).
   let eveRect = [0, 0, 300, 400], eveRoom = [0, 0, 300, 400], eveK0 = [0, 0, 300, 400], eveMatch = null, eveReach = 1, eveSet = 'm';
   let eveCrop = [0, 1], eveFrame = [0, 0, 300, 400], eveDim = -1;
   const svhProbe = document.createElement('div');
@@ -294,9 +297,7 @@
   const eveSvg = evening && evening.querySelector('.evening__lines');
   const eveFrameEl = evening && evening.querySelector('.evening__frame');
   const px = (el, x, y, w, h) => { el.style.left = x + 'px'; el.style.top = y + 'px'; if (w != null) el.style.width = w + 'px'; if (h != null) el.style.height = h + 'px'; };
-  // the orbit: an ellipse turned by th; t = 0 its right end, pi/2 its near side (below), 3pi/2 its far side (above)
-  const ept = (E, t) => { const c = Math.cos(E.th), s = Math.sin(E.th); return [E.cx + E.rx * Math.cos(t) * c - E.ry * Math.sin(t) * s, E.cy + E.rx * Math.cos(t) * s + E.ry * Math.sin(t) * c]; };
-  const elow = (E) => E.cy + Math.hypot(E.rx * Math.sin(E.th), E.ry * Math.cos(E.th));
+  const CAP = .686;                                       // Archivo's capitals, in ems (its own metrics: Y, H, E)
   function layEvening() {
     if (LAST < 2 || !eveLn.length) return;
     const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;
@@ -312,8 +313,7 @@
     s1.appendChild(mark);
     const baseOff = (mark.getBoundingClientRect().top - s1.getBoundingClientRect().top) / 100;
     mark.remove();
-    const th = -5.7 * DEG;
-    let F, x1, B1, B2, E, fx, fy, fw, fh, y0, y1, tx, ty, tw;
+    let F, x1, B1, B2, fx, fy, fw, fh, y0, y1, tx, ty, tw;
     const setTitle = () => {
       eveTitle.style.fontSize = F.toFixed(2) + 'px';
       // each line set by its baseline; its box reaches .22 em left of the letters and .14 em over the line (the stylesheet),
@@ -334,20 +334,20 @@
       fx = Math.round(W - gut - fw);
       y1 = EVE.crop.desk[1]; y0 = y1 - .75 * fh / fw;
       x1 = Math.round(2 * gut);
-      F = clamp((fx - 34 - x1) / (w2 + .27), 56, 150);
-      // smaller until the words stand clear of the light at the window's foot
+      F = clamp((fx - 84 - x1) / w2, 56, 140);
+      tx = x1; tw = fx - 72 - tx;
+      // one paragraph, one size: 17 px at 1232, 19 at 1440, 20 at 1920
+      eveTerms.style.setProperty('--terms', (W <= 1232 ? 17 : W <= 1440 ? 17 + 2 * (W - 1232) / 208 : Math.min(20, 19 + (W - 1440) / 480)).toFixed(1) + 'px');
+      // the capitals on the frame's top edge, the words' last line on its foot (the block's foot 4 px under it); smaller
+      // until the two stand clear of each other, the g's tail and 32 px between them
       for (let i = 0; i < 8; i++) {
-        B1 = nav + 48 + .72 * F; B2 = B1 + .88 * F;
-        const xl = x1 - .22 * F, xr = x1 + w2 * F + .27 * F;
-        E = { cx: (xl + xr) / 2, cy: B2 - .31 * F, rx: (xr - xl) / 2 / Math.cos(th), ry: .63 * F, th };
-        tx = x1; tw = fx - 72 - tx;
-        // one paragraph, one size: 17 px at 1232, 19 at 1440, 20 at 1920
-        eveTerms.style.setProperty('--terms', (W <= 1232 ? 17 : W <= 1440 ? 17 + 2 * (W - 1232) / 208 : Math.min(20, 19 + (W - 1440) / 480)).toFixed(1) + 'px');
+        B1 = fy + CAP * F; B2 = B1 + .9 * F;
         const h = setText(clamp(.3 * F, 22, 38), tx, tw);
-        ty = Math.round(Math.max(elow(E) + 34, B2 + .3 * F + 44));
-        if (ty + h <= foot - 44 || F <= 56) break;
+        ty = Math.round(fy + fh + 4 - h);
+        if (ty >= B2 + .3 * F + 32 || F <= 56) break;
         F *= .94;
       }
+      ty = Math.max(ty, Math.round(B2 + .3 * F + 32));
     } else {
       const gx = Math.round(gut + 4);
       x1 = gx; fx = gx; fw = W - 2 * gx; tx = gx; tw = W - 2 * gx;
@@ -358,10 +358,8 @@
       const spacing = (top, gap) => { eveTerms.style.marginTop = top + 'px'; [...eveTerms.children].forEach((c, j) => { c.style.marginTop = j ? gap + 'px' : ''; }); };
       spacing(10, 6);
       for (let i = 0; i < 9; i++) {
-        B1 = nav - 2 + .72 * F; B2 = B1 + .88 * F;
-        const xl = x1 - .2 * F, xr = x1 + w2 * F + .27 * F;
-        E = { cx: (xl + xr) / 2, cy: B2 - .3 * F, rx: (xr - xl) / 2 / Math.cos(th), ry: .5 * F, th };
-        fy = Math.round(elow(E) + 6);
+        B1 = nav - 2 + CAP * F; B2 = B1 + .9 * F;
+        fy = Math.round(B2 + .22 * F + 8);
         const h = setText(lf, tx, tw);
         // the frame takes what the words leave, between the most of the room over the heads a phone needs and the least
         fh = Math.round(clamp(foot - 6 - h - gapT - fy, EVE.crop.least * fw / .75, EVE.crop.most * fw / .75));
@@ -380,7 +378,7 @@
     // the photograph whole, as wide as the frame, its rows y0..y1 in it
     const ph = fw / ar;
     eveRect = [fx, fy - y0 * ph, fw, ph];
-    eveLines({ F, B1, B2, x1, E, foot, textBottom: ty + eveText.offsetHeight });
+    eveLines({ F, B1, fx, fy });
 
     // The room on the way in: the group's photograph enlarged about the group's middle until it covers the window, 3%
     // over every edge, and never less than 1.25 times (on a phone covering alone would hardly move it).
@@ -417,123 +415,67 @@
     eveMatch = { alt: D - 1, phi: nu - Math.atan(ya / FOCAL), ya, xs, head: ISLE.turn / DEG, sc };
   }
 
-  // ── the evening's gold lines ───────────────────────────────────────
-  // Studied from the page's reference. An orbit round "Exchanges", wide of it either side and well under it, thick and
-  // bright on its near side and fine on its far side, its weight and its light changing evenly all the way round (no
-  // seam anywhere). The plane's way in even dashes, from beside the orbit's left end up the left side, behind the Y
-  // and out over "Youth" to the plane. A low dome of light in a corner, under the words. Where a line meets a letter it
-  // stops short of it by `gap` and goes on after it, and its glow fades out before it.
-  function eveLines({ F, B1, B2, x1, E, foot, textBottom }) {
+  // ── the evening's route ─────────────────────────────────────────────
+  // One line of gold: one of the routes that leave Cyprus in "What we do", seen close. There their heads are points of
+  // light; here the head is a plane, drawn for this page: an airliner from above in flat gold, no glow. Behind it the
+  // way flown, solid, dimming toward where it left as theirs do; ahead of it the way still to fly, a dot every 6 px at
+  // half strength, as a flight map draws it, to a ring at the frame's corner. It leaves from a point beside "Youth": on
+  // a desktop it rises over the gap and comes down to the frame's top left; on a phone it runs out along "Youth" and
+  // down the right margin to the frame's top right, clear of "Exchanges". It crosses no letter. The plane rests 0.64 of
+  // the way along.
+  const PLANE = 'M12 0C12-.8 11.4-1.3 10.2-1.3L2.8-1.3-4.6-10.8-6.6-10.8-2.2-1.3-8-1.2-10.4-4.7-12.1-4.7-11-.9-13-.45-13 .45-11 .9-12.1 4.7-10.4 4.7-8 1.2-2.2 1.3-6.6 10.8-4.6 10.8 2.8 1.3 10.2 1.3C11.4 1.3 12 .8 12 0Z';   // nose at +x, 25 units long, 21.6 across
+  let eveRoute = null, eveFlown = false, eveRaf = 0, eveReset = 0;
+  function eveLines({ F, B1, fx, fy }) {
     if (!eveSvg) return;
-    const k = desk ? 1 : .64, H = foot, f1 = (v) => Math.round(v * 10) / 10, pp = (p) => f1(p[0]) + ' ' + f1(p[1]);
+    const f1 = (v) => Math.round(v * 10) / 10, gold = '#F4D35E';
     eveSvg.setAttribute('width', W); eveSvg.setAttribute('height', Hh); eveSvg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
-    // the letters as they stand at rest: each one where its line puts it
-    const glyphs = (sp) => { const n = sp.firstChild, r = document.createRange(); return [...n.textContent].map((ch, i) => { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return [ch, b.left - stage.getBoundingClientRect().left, b.right - stage.getBoundingClientRect().left]; }); };
-    const [s1, s2] = eveLn.map((l) => l.firstElementChild);
-    const g1 = glyphs(s1), g2 = glyphs(s2), capT = B1 - .72 * F;
-    const font = `font-family:Archivo;font-weight:720;font-stretch:113%;font-size:${f1(F)}px`;
-    const letters = (paint) => [[g1, B1], [g2, B2]].map(([g, B]) => g.map(([ch, l]) => `<text x="${f1(l)}" y="${f1(B)}" style="${font}" ${paint}>${ch}</text>`).join('')).join('');
-    const gap = Math.max(3, .055 * F);
-    const all = `x="-60" y="-60" width="${W + 120}" height="${Hh + 120}"`;
-    // the orbit's band: its outer and inner edges, the band's width at t smoothly between the near side's and the far
-    const n = 240, tb = 4.6 * k, tt = 1.1 * k, out = [], inn = [];
-    for (let i = 0; i < n; i++) {
-      const t = i / n * 2 * Math.PI, p = ept(E, t), c = Math.cos(E.th), s = Math.sin(E.th);
-      let nx = E.ry * Math.cos(t), ny = E.rx * Math.sin(t); const l = Math.hypot(nx, ny); nx /= l; ny /= l;
-      const v = [nx * c - ny * s, nx * s + ny * c], w = (tt + (tb - tt) * (1 + Math.sin(t)) / 2) / 2;
-      out.push([p[0] + v[0] * w, p[1] + v[1] * w]); inn.push([p[0] - v[0] * w, p[1] - v[1] * w]);
-    }
-    const band = 'M' + out.map(pp).join('L') + 'Z M' + inn.reverse().map(pp).join('L') + 'Z';
-    const orbitPath = Array.from({ length: 121 }, (_, i) => ept(E, Math.PI - 2 * Math.PI * i / 120)).map(pp).join('L');
-    const L = ept(E, Math.PI), Rt = ept(E, 0), top = ept(E, 1.5 * Math.PI), bot = ept(E, .5 * Math.PI);
-    // the bright part of the near side, a fine line of light fading in and out along it
-    const hi = Array.from({ length: 49 }, (_, i) => ept(E, .12 + 1.1 * i / 48)), hs = hi[0], he = hi[hi.length - 1];
-    // the plane's way (a Catmull-Rom curve through these)
-    const cr = (pts, m = 22) => { const o = [], Q = [pts[0], ...pts, pts[pts.length - 1]]; for (let i = 1; i < Q.length - 2; i++) { const [a, b, c, d] = [Q[i - 1], Q[i], Q[i + 1], Q[i + 2]]; for (let j = 0; j < m; j++) { const t = j / m, t2 = t * t, t3 = t2 * t; o.push([0, 1].map((q) => .5 * (2 * b[q] + (-a[q] + c[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * t3))); } } o.push(pts[pts.length - 1]); return o; };
-    const ox = (g1[1][1] + g1[1][2]) / 2;
-    const way = desk
-      ? cr([[L[0] - .1 * F, L[1] - .38 * F], [x1 - .5 * F, (B1 + B2) / 2 - .2 * F], [g1[0][1] + .25 * F, B1 - .28 * F], [ox, capT + .06 * F], [g1[4][2] + .7 * F, capT - .62 * F]])
-      : cr([[-6, B2 - .1 * F], [8, (B1 + B2) / 2 - .1 * F], [g1[0][1] + .3 * F, B1 - .3 * F], [ox, capT + .1 * F], [g1[4][2] + .75 * F, capT + .22 * F]], 18);
-    const pe = way[way.length - 1], pc = way[way.length - 4], ang = Math.atan2(pe[1] - pc[1], pe[0] - pc[0]) / DEG + 90, ps = (desk ? .42 : .48) * F;
-    const dash = desk ? '6 6' : '4.4 4.8', dw = desk ? 2 : 1.6;
-    // the dome of light, at the window's foot: under the words at the left on a desktop, in the right corner on a phone
-    const lift = desk ? 0 : clamp(textBottom + 10 - (H - 11), 0, 16);
-    const dome = desk ? `M -40 ${H + 16} C ${f1(W * .1)} ${H - 30} ${f1(W * .32)} ${H - 32} ${f1(W * .52)} ${H + 20}` : `M ${f1(W * .34)} ${H + 10} C ${f1(W * .6)} ${f1(H - 5 + lift)} ${f1(W * .84)} ${f1(H - 11 + lift)} ${W + 30} ${f1(H - 27 + lift)}`;
-    const rise = desk ? `M ${f1(W * .1)} ${H + 6} C ${f1(W * .06)} ${H - 8} ${f1(W * .03)} ${H - 40} -30 ${H - 96}` : `M ${f1(W * .7)} ${H + 12} C ${f1(W * .84)} ${H + 2} ${f1(W * .95)} ${f1(H - 4 + lift * .5)} ${W + 30} ${f1(H - 12 + lift * .5)}`;
-    const crest = desk ? [W * .2, H - 24] : [W * .9, H - 14 + lift], cr0 = desk ? 330 * Math.min(1.4, W / 1232) : 200;
-    const mesh = (d, op, w) => `<path d="${d}" fill="none" stroke="url(#eve-lg)" stroke-width="22" opacity="${f1(op * .28 * 100) / 100}" filter="url(#eve-b2)"/><path d="${d}" fill="none" stroke="url(#eve-lg)" stroke-width="6" opacity="${f1(op * .65 * 100) / 100}" filter="url(#eve-b1)"/><path d="${d}" fill="none" stroke="url(#eve-lg)" stroke-width="${w}" opacity="${op}"/>`;
-    const plane = 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z';
-    eveSvg.innerHTML = `<defs>
-      <mask id="eve-ko" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${letters(`fill="#000" stroke="#000" stroke-width="${f1(2 * gap)}" stroke-linejoin="round"`)}</mask>
-      <filter id="eve-kb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f1(2.5 * k + .5)}"/></filter>
-      <mask id="eve-kos" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/><g filter="url(#eve-kb)">${letters(`fill="#000" stroke="#000" stroke-width="${f1(2 * gap + 8 * k)}" stroke-linejoin="round"`)}</g></mask>
-      <linearGradient id="eve-ra" gradientUnits="userSpaceOnUse" x1="${f1(L[0])}" y1="${f1(L[1])}" x2="${f1(Rt[0])}" y2="${f1(Rt[1])}">
-        <stop offset="0" stop-color="#A06C1E"/><stop offset=".16" stop-color="#D9A03A"/><stop offset=".4" stop-color="#F2C766"/><stop offset=".62" stop-color="#FFE3A0"/>
-        <stop offset=".8" stop-color="#FFF7E0"/><stop offset=".93" stop-color="#F5CF74"/><stop offset="1" stop-color="#D59E3C"/></linearGradient>
-      <linearGradient id="eve-rf" gradientUnits="userSpaceOnUse" x1="${f1(top[0])}" y1="${f1(top[1] - 2)}" x2="${f1(bot[0])}" y2="${f1(bot[1] + 2)}">
-        <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff"/></linearGradient>
-      <mask id="eve-rm" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#eve-rf)"/></mask>
-      <linearGradient id="eve-hl" gradientUnits="userSpaceOnUse" x1="${f1(hs[0])}" y1="${f1(hs[1])}" x2="${f1(he[0])}" y2="${f1(he[1])}">
-        <stop offset="0" stop-color="#FFF7DC" stop-opacity="0"/><stop offset=".35" stop-color="#FFF7DC" stop-opacity=".8"/><stop offset=".7" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFF7DC" stop-opacity="0"/></linearGradient>
-      <filter id="eve-t" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="${f1(2.4 * k)}"/></filter>
-      <filter id="eve-w" x="-15%" y="-60%" width="130%" height="220%"><feGaussianBlur stdDeviation="${f1(12 * k)}"/></filter>
-      <linearGradient id="eve-dg" gradientUnits="userSpaceOnUse" x1="${f1(way[0][0])}" y1="${f1(way[0][1])}" x2="${f1(pe[0])}" y2="${f1(pe[1])}"><stop offset="0" stop-color="#F2C766" stop-opacity=".3"/><stop offset=".35" stop-color="#F2C766" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A6"/></linearGradient>
-      <filter id="eve-df" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>
-      <linearGradient id="eve-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#F4C95E"/><stop offset="1" stop-color="#D99A2E"/></linearGradient>
-      <filter id="eve-pf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
-      <linearGradient id="eve-lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9B54A" stop-opacity="0"/><stop offset=".25" stop-color="#E9B54A"/><stop offset=".5" stop-color="#FFF1C6"/><stop offset=".78" stop-color="#E9B54A"/><stop offset="1" stop-color="#E9B54A" stop-opacity="0"/></linearGradient>
-      <radialGradient id="eve-lr" gradientUnits="userSpaceOnUse" cx="${f1(crest[0])}" cy="${f1(crest[1])}" r="${f1(cr0)}" gradientTransform="translate(${pp(crest)}) scale(1 .55) translate(${f1(-crest[0])} ${f1(-crest[1])})"><stop offset="0" stop-color="#F2BE5C" stop-opacity="${desk ? .42 : .5}"/><stop offset=".45" stop-color="#B9822E" stop-opacity="${desk ? .17 : .2}"/><stop offset="1" stop-color="#6B4512" stop-opacity="0"/></radialGradient>
-      <filter id="eve-rb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f1(3 * k + 1)}"/></filter>
-      <mask id="eve-rv" maskUnits="userSpaceOnUse" ${all}><path class="evening__reveal" d="M${orbitPath}" pathLength="1" fill="none" stroke="#fff" stroke-width="${desk ? 84 : 52}" stroke-dasharray="1 1" filter="url(#eve-rb)"/></mask>
-      <mask id="eve-wv" maskUnits="userSpaceOnUse" ${all}><path class="evening__wayreveal" d="M${way.map(pp).join('L')}" pathLength="1" fill="none" stroke="#fff" stroke-width="${desk ? 26 : 18}" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${eveFlown ? 0 : 1}"/></mask>
-      <filter id="eve-b1" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
-      <filter id="eve-b2" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
-    </defs>
-    <g class="evening__dome"><path d="${dome} L ${W + 40} ${Hh + 40} L -40 ${Hh + 40} Z" fill="url(#eve-lr)"/>${mesh(dome, 1, 1.7)}${mesh(rise, .6, 1.1)}</g>
-    <g class="evening__orbit" mask="url(#eve-rv)">
-      <g mask="url(#eve-kos)"><g mask="url(#eve-rm)"><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd" filter="url(#eve-w)" opacity=".5"/><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd" filter="url(#eve-t)" opacity=".85"/></g></g>
-      <g mask="url(#eve-ko)"><g mask="url(#eve-rm)"><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd"/></g>
-        <path d="M${hi.map(pp).join('L')}" fill="none" stroke="url(#eve-hl)" stroke-width="${f1(.7 * k + .2)}" stroke-linecap="round"/></g>
-    </g>
-    <g class="evening__way" mask="url(#eve-wv)">
-      <path mask="url(#eve-kos)" d="M${way.map(pp).join('L')}" fill="none" stroke="url(#eve-dg)" stroke-width="${f1(dw * 2.4)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}" filter="url(#eve-df)" opacity=".5"/>
-      <path mask="url(#eve-ko)" d="M${way.map(pp).join('L')}" fill="none" stroke="url(#eve-dg)" stroke-width="${dw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}"/>
-    </g>
-    <g class="evening__plane"><g transform="scale(${f1(ps / 24 * 1000) / 1000}) translate(-11.5 -12)"><path d="${plane}" fill="#F4D35E" filter="url(#eve-pf)" opacity=".85"/><path d="${plane}" fill="url(#eve-pg)"/></g></g>`;
-    // the way by its length, for the plane to fly it
-    const cum = [0];
-    for (let i = 1; i < way.length; i++) cum.push(cum[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
-    eveWay = { pts: way, cum, plane: eveSvg.querySelector('.evening__plane'), reveal: eveSvg.querySelector('.evening__wayreveal') };
-    flyTo(eveFlown ? 1 : 0);
+    // where "Youth" ends, as its line puts it at rest
+    const r = document.createRange();
+    r.selectNodeContents(eveLn[0].firstElementChild);
+    const a = [r.getBoundingClientRect().right - stage.getBoundingClientRect().left + .33 * F, B1 - .36 * F];
+    const c = desk ? [(a[0] + fx) / 2, fy - 54] : [W - 26, a[1] - 12];
+    const b = desk ? [fx - 20, fy + 14] : [W - 34, fy - 8];
+    // the route by its length
+    const N = 240, P = [], S = [0];
+    for (let i = 0; i <= N; i++) { const t = i / N, u = 1 - t; P.push([u * u * a[0] + 2 * t * u * c[0] + t * t * b[0], u * u * a[1] + 2 * t * u * c[1] + t * t * b[1]]); }
+    for (let i = 1; i <= N; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const L = S[N], at = (s) => { let i = 1; while (i < N && S[i] < s) i++; const u = (s - S[i - 1]) / Math.max(1e-6, S[i] - S[i - 1]); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * u, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * u, Math.atan2(P[i][1] - P[i - 1][1], P[i][0] - P[i - 1][0]) / DEG]; };
+    // the plane 18..24 px long on a desktop, 15..22 on a phone; the line 1.6 / 1.4 px; the ring 5.5 / 4.5 px
+    const ps = (desk ? clamp(.22 * F, 18, 24) : clamp(.35 * F, 15, 22)) / 25, ring = desk ? 5.5 : 4.5;
+    const dots = [];
+    for (let s = 7; s < L - ring - 4; s += 6) dots.push(s);
+    eveSvg.innerHTML = `<defs><linearGradient id="eve-rg" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"><stop offset="0" stop-color="${gold}" stop-opacity=".35"/><stop offset=".4" stop-color="${gold}" stop-opacity=".95"/><stop offset="1" stop-color="${gold}"/></linearGradient></defs>
+      <g fill="${gold}">${dots.map((s) => { const p = at(s); return `<circle class="evening__dot" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${desk ? .85 : .75}" fill-opacity=".5"/>`; }).join('')}<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${desk ? 3.5 : 3}"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${desk ? 2 : 1.6}"/></g>
+      <circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${ring}" fill="none" stroke="${gold}" stroke-width="1.4"/>
+      <polyline class="evening__flown" points="${P.map((p) => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="none" stroke="url(#eve-rg)" stroke-width="${desk ? 1.6 : 1.4}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 ${Math.ceil(L + 20)}"/>
+      <g class="evening__plane"><path d="${PLANE}" transform="scale(${ps.toFixed(4)})" fill="${gold}"/></g>`;
+    eveRoute = { at, L, rest: .64 * L, behind: 13 * ps + 2.5, ahead: 12 * ps + 5, plane: eveSvg.querySelector('.evening__plane'), flown: eveSvg.querySelector('.evening__flown'), dots: [...eveSvg.querySelectorAll('.evening__dot')].map((el, i) => [dots[i], el]) };
+    flyTo(eveFlown ? 1 : 0, eveFlown ? 1 : 0);
   }
 
-  // The plane flies its way once as the words come in, the dashes coming in behind it; if the film goes back it is
-  // back at the way's start by the time it is seen again. p: how far along (0..1).
-  let eveWay = null, eveFlown = false, eveRaf = 0, eveReset = 0;
-  function flyTo(p) {
-    if (!eveWay) return;
-    const { pts, cum, plane, reveal } = eveWay, L = cum[cum.length - 1] * p;
-    let i = 1;
-    while (i < cum.length - 1 && cum[i] < L) i++;
-    const u = (L - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]), a = pts[i - 1], b = pts[i];
-    const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
-    const c = pts[Math.max(0, i - 4)], d = pts[Math.min(pts.length - 1, i + 3)];
-    const ang = Math.atan2(d[1] - c[1], d[0] - c[0]) / DEG + 90;
-    plane.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
-    plane.style.opacity = Math.min(1, p * 12).toFixed(3);
-    reveal.style.strokeDashoffset = (1 - p).toFixed(4);
+  // The plane flies once as the words come in: the route's two ends and the dots ahead come in with the lines (.4 s
+  // from .3 s); it takes off at .6 s and is where it rests 1.4 s later, quickening off the ground and slowing into its
+  // place, solid line behind it, the dots it passes gone. If the film goes back it is at the start again by the time it
+  // is seen. p: how far along to where it rests (0..1), o: how much of it is there.
+  function flyTo(p, o) {
+    if (!eveRoute) return;
+    const { at, L, rest, behind, ahead, plane, flown, dots } = eveRoute, s = Math.max(p * rest, .01), [x, y, ang] = at(s);
+    plane.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${ang.toFixed(2)})`);
+    plane.style.opacity = o.toFixed(3);
+    flown.setAttribute('stroke-dasharray', `${Math.max(0, s - behind).toFixed(2)} ${Math.ceil(L + 20)}`);
+    for (const [d, el] of dots) el.style.opacity = d > s + ahead ? '' : '0';
   }
   function eveFly(on, look) {
     cancelAnimationFrame(eveRaf); clearTimeout(eveReset);
     eveFlown = on;
-    if (!eveWay) return;
-    if (frozen != null && !look) { flyTo(on ? 1 : 0); return; }
+    if (!eveRoute) return;
+    if (frozen != null && !look) { flyTo(on ? 1 : 0, on ? 1 : 0); return; }
     // going back: back to the start once the lines have faded out
-    if (!on) { eveReset = setTimeout(() => flyTo(0), 320); return; }
-    const t0 = performance.now() + 560, dur = 1450;
+    if (!on) { eveReset = setTimeout(() => flyTo(0, 0), 320); return; }
+    const t0 = performance.now() + 600, dur = 1400;
     const go = (now) => {
       const t = clamp((now - t0) / dur, 0, 1), p = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-      flyTo(p);
+      flyTo(p, clamp((now - t0) / 140, 0, 1));
       if (t < 1 && eveFlown) eveRaf = requestAnimationFrame(go);
     };
     eveRaf = requestAnimationFrame(go);
@@ -2161,7 +2103,7 @@ ${coastField.toString()}`;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
     window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length }) };
     // a held film (?film=) can be moved to another point without a reload
-    window.__film.fly = (on) => eveFly(!!on, true);           // plays the evening's lines in (or back) again, to look at them
+    window.__film.fly = (on) => eveFly(!!on, true);           // flies the evening's plane again (or back), to look at it
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);
     wake();

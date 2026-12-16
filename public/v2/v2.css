@@ -355,11 +355,11 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 
 /* ── the evening: Youth Exchanges ────────────────────────────────── */
 /* The photograph whole and unframed, on the page's own dark; the title as the page's other titles are set, upright and
-   white, a gold orbit round
-   "Exchanges" and the plane's way coming up behind "Youth" (film.js draws those, broken where they meet a letter). On
-   a desktop the title and the words stand at the left of the photograph; on a phone the title above it and the words
-   under it, all of it on one screen. Laid out first as a still, which is what stands without script, without WebGL and
-   under reduced motion. */
+   white, and one gold route from beside "Youth" to the photograph's corner, a plane at its head (film.js draws it). On
+   a desktop the title and the words stand at the left of the photograph, the title's capitals on its top edge and the
+   words' last line on its foot; on a phone the title above it and the words under it, all of it on one screen. Laid
+   out first as a still, which is what stands without script, without WebGL and under reduced motion: the still has no
+   route. */
 .evening {
   position: relative;
   display: grid;
@@ -445,7 +445,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 
 /* With WebGL it is the film's third stop, in the same stage: one more scroll at "What we do" plays the descent into it
    (film.js). The photograph is drawn on the canvas; everything else is laid where the photograph leaves room for it
-   (film.js, layEvening), the title and the gold lines under the canvas and the words over it. The dark comes in as
+   (film.js, layEvening), the title and the route under the canvas and the words over it. The dark comes in as
    the room round the photograph goes (--eve-dim). */
 .film.is-act .evening {
   position: absolute;
@@ -466,8 +466,8 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening__frame { position: absolute; z-index: 3; margin: 0; aspect-ratio: auto; background: none; pointer-events: none; }
 .film.is-act .evening__text { position: absolute; z-index: 3; max-width: none; padding: 0; }
 .film.is-act .evening__terms > span { font-size: var(--terms, 16px); }
-/* the words keep their own clock: the title's lines come up from behind their own edge; the gold lines, the frame and
-   the paragraph after them. They leave the same way if the film goes back. */
+/* the words keep their own clock: the title's lines come up from behind their own edge; the route, the frame and the
+   paragraph after them, and then the plane flies (film.js). They leave the same way if the film goes back. */
 .film.is-act .evening__title .ln > span { transform: translateY(170%); transition: transform .3s ease-in; }
 .film.is-act .evening.is-in .evening__title .ln > span { transform: none; transition: transform 1.15s var(--ease-out); }
 .film.is-act .evening.is-in .evening__title .ln + .ln > span { transition-delay: .09s; }
@@ -475,10 +475,6 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening__frame { opacity: 0; transition: opacity .25s ease; }
 .film.is-act .evening.is-in .evening__frame { opacity: 1; transition: opacity .8s ease .1s; }
 .film.is-act .evening.is-in .evening__lines { opacity: 1; transition: opacity .4s ease .3s; }
-/* the orbit draws itself round "Exchanges" from its left end, under the word and back over it; the plane's way comes
-   in behind the plane as it flies (film.js) */
-.film.is-act .evening__reveal { stroke-dashoffset: 1; transition: stroke-dashoffset .2s ease .25s; }
-.film.is-act .evening.is-in .evening__reveal { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.45, .05, .25, 1) .35s; }
 .film.is-act .evening__text { opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
 .film.is-act .evening.is-in .evening__text { opacity: 1; transform: none; transition: opacity .8s ease .34s, transform 1s var(--ease-out) .34s; }
 
