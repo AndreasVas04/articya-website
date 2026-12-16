@@ -423,10 +423,10 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .evening__frame {
   position: relative;
   order: 1;
-  aspect-ratio: 5 / 4;
+  aspect-ratio: 5 / 4.2;
   margin: 4px 0 18px;
   border-radius: 6px;
-  background: url(evening/photo.webp) 50% 90% / 100% auto no-repeat;
+  background: url(evening/photo.webp) 50% 100% / 100% auto no-repeat;
   box-shadow: 0 0 0 1px rgba(255, 226, 150, .85), 0 0 0 2px rgba(200, 140, 40, .35), 0 0 26px rgba(244, 190, 80, .28), 0 28px 60px rgba(0, 0, 0, .6);
 }
 .evening__text { position: relative; order: 2; margin: 0; padding-left: 14px; max-width: 46ch; }
@@ -489,7 +489,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
     height: calc(100svh - var(--nav-h) - 24px - 26px);
     aspect-ratio: .867;
     margin: 0;
-    background-position: 50% 96%;
+    background-position: 50% 100%;
   }
   .evening__text { grid-column: 1; padding-left: 20px; }
   .evening__lead { font-size: clamp(24px, 2.35vw, 34px); }

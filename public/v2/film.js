@@ -182,10 +182,11 @@
     front: [.110, .392, .9235, 1.0],
     heads: .4053, crown: .44063, left: .1263, right: .90774,
     anchor: [.5165, .60],
-    // At rest the photograph is whole in its frame: the rows of it the frame shows (shares of its height), from just
-    // over the ceiling's edge on a desktop, and on a phone from just over the tallest head (the most a phone has room
-    // for, measured in layEvening), down past the feet, so the flag hanging down the table is whole.
-    crop: { desk: [.10, .965], foot: .96, least: .58, most: .80 },
+    // At rest the photograph is whole in its frame: the rows of it the frame shows (shares of its height), down to the
+    // photograph's own foot, so the flag hanging down the table is whole, its olive branches too (they end at 0.99).
+    // From over the ceiling's edge on a desktop; on a phone at least from 0.375, 0.03 over the tallest head, and at most
+    // from 0.20 (measured in layEvening).
+    crop: { desk: [.135, 1], foot: 1, least: .625, most: .80 },
     par: { front: 5, room: 2 },                           // pointer drift in px at the edge of the window (fine pointers only)
   };
 
@@ -324,6 +325,7 @@
       return eveText.offsetHeight;
     };
     if (desk) {
+      eveTerms.style.marginTop = ''; [...eveTerms.children].forEach((c) => { c.style.marginTop = ''; });
       fy = Math.round(nav + 24);
       fh = Math.round(foot - 26 - fy);
       fw = Math.round(Math.min(.75 * fh / (EVE.crop.desk[1] - EVE.crop.desk[0]), .47 * W));
@@ -351,19 +353,23 @@
       F = clamp(.117 * W, 38, 110);
       let lf = clamp(.0485 * W, 17, 30);
       eveTerms.style.setProperty('--terms', W >= 600 ? '18px' : '16px');
-      for (let i = 0; i < 8; i++) {
+      let gapT = 10;
+      const spacing = (top, gap) => { eveTerms.style.marginTop = top + 'px'; [...eveTerms.children].forEach((c, j) => { c.style.marginTop = j ? gap + 'px' : ''; }); };
+      spacing(10, 6);
+      for (let i = 0; i < 9; i++) {
         B1 = nav - 2 + .72 * F; B2 = B1 + .88 * F;
         const xl = x1 - .2 * F, xr = x1 + w2 * F + .27 * F;
         E = { cx: (xl + xr) / 2, cy: B2 - .3 * F, rx: (xr - xl) / 2 / Math.cos(th), ry: .5 * F, th };
         fy = Math.round(elow(E) + 6);
         const h = setText(lf, tx, tw);
         // the frame takes what the words leave, between the most of the room over the heads a phone needs and the least
-        fh = Math.round(clamp(foot - 6 - h - 10 - fy, EVE.crop.least * fw / .75, EVE.crop.most * fw / .75));
-        if (fy + fh + 10 + h <= foot - 6 || F <= 38) break;
+        fh = Math.round(clamp(foot - 6 - h - gapT - fy, EVE.crop.least * fw / .75, EVE.crop.most * fw / .75));
+        if (fy + fh + gapT + h <= foot - 6 || F <= 38) break;
+        if (i === 0) { gapT = 8; spacing(8, 4); continue; }
         F *= .95; lf = Math.max(16, lf * .97);
       }
       y1 = EVE.crop.foot; y0 = y1 - .75 * fh / fw;
-      ty = fy + fh + 10;
+      ty = fy + fh + gapT;
     }
     setTitle();
     eveText.style.top = ty + 'px';
