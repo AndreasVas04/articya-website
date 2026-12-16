@@ -8,6 +8,14 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Archivo";
+  src: url(fonts/archivo-italic.woff2) format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
   font-family: "Atkinson Hyperlegible Next";
   src: url(fonts/atkinson.woff2) format("woff2");
   font-weight: 200 800;
@@ -354,90 +362,178 @@ html.is-film-frozen .film.is-act .film__stage { position: fixed; inset: 0; z-ind
 html.is-film-frozen .film * { transition: none !important; animation: none !important; }
 
 /* ── the evening: Youth Exchanges ────────────────────────────────── */
-/* Laid out first as a still under "What we do": the words, then the photograph with the room's light turned down, as
-   the film leaves it. This is what stands without script, without WebGL and under reduced motion. */
+/* The photograph whole, in a gold frame, on a warm dark; the title over it in white gold, a gold orbit round
+   "Exchanges" and the plane's way coming up behind "Youth" (film.js draws those, broken where they meet a letter). On
+   a desktop the title and the words stand at the left of the photograph; on a phone the title above it and the words
+   under it, all of it on one screen. Laid out first as a still, which is what stands without script, without WebGL and
+   under reduced motion. */
 .evening {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  align-content: start;
   min-height: 100svh;
-  padding: calc(var(--nav-h) + 1.5svh) var(--gutter) 0;
-  background: var(--space);
+  padding: calc(var(--nav-h) + 1.5svh) var(--gutter) 28px;
+  background: #090807;
   color: var(--cloud);
   overflow: hidden;
 }
-.evening__title {
-  margin: 0 0 12px -.04em;
-  font-family: var(--display);
-  font-weight: 720;
-  font-stretch: 113%;
-  letter-spacing: -.042em;
-  line-height: .9;
-  font-size: min(14vw, 8.6svh);
+.evening__ground {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 50% at var(--gx, 70%) var(--gy, 52%), rgba(244, 190, 80, .15), rgba(244, 190, 80, .045) 45%, rgba(0, 0, 0, 0) 75%),
+    radial-gradient(ellipse 45% 32% at var(--tx, 28%) var(--ty, 30%), rgba(244, 200, 110, .085), rgba(0, 0, 0, 0) 70%),
+    radial-gradient(ellipse 120% 70% at 50% 116%, rgba(120, 72, 20, .32), rgba(0, 0, 0, 0) 60%),
+    linear-gradient(180deg, #0c0b0a 0%, #080808 45%, #06070a 100%);
 }
-/* each line is cut at its own edge (the lines come up from behind it); the room under it is for the g's tail */
-.evening__title .ln { display: block; overflow: hidden; padding: .08em 0 .12em; margin: -.08em 0 -.12em; }
-.evening__title .ln > span { display: block; }
-.evening__text { margin: 0; max-width: 40ch; font-weight: 460; text-wrap: pretty; color: #DDE6F3; }
+/* the gradients' steps broken up with the film's own noise, so none of them bands on an 8-bit screen */
+.evening__ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(noise.png) 0 0 / 256px 256px;
+  mix-blend-mode: overlay;
+  opacity: .06;
+}
+.evening__title {
+  position: relative;
+  margin: 0 0 18px;
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 100%;
+  letter-spacing: -.03em;
+  line-height: .9;
+  font-size: min(13vw, 8.6svh);
+}
+.evening__title .ln { display: block; }
+/* white gold, mostly white: the warmth gathers at the foot of the letters, over a fine gold edge and a soft shadow */
+.evening__title .ln > span {
+  display: block;
+  width: max-content;
+  padding: 0 .12em .1em 0;
+  background: linear-gradient(180deg, #FFFEFA 0%, #FDF8EC 45%, #F7ECD3 78%, #EBD7AC 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 .016em 0 rgba(176, 124, 36, .6)) drop-shadow(0 .06em .1em rgba(0, 0, 0, .55));
+}
+.evening__lines { display: none; }
+.evening__frame {
+  position: relative;
+  order: 1;
+  aspect-ratio: 5 / 4;
+  margin: 4px 0 18px;
+  border-radius: 6px;
+  background: url(evening/photo.webp) 50% 90% / 100% auto no-repeat;
+  box-shadow: 0 0 0 1px rgba(255, 226, 150, .85), 0 0 0 2px rgba(200, 140, 40, .35), 0 0 26px rgba(244, 190, 80, .28), 0 28px 60px rgba(0, 0, 0, .6);
+}
+.evening__text { position: relative; order: 2; margin: 0; padding-left: 14px; max-width: 46ch; }
+/* the paragraph's first sentence is its lead, its two numbers in the sun, a gold bar beside it; the other four are the
+   exchange's terms, each behind a gold point */
+.evening__lead {
+  display: block;
+  position: relative;
+  font-family: var(--display);
+  font-weight: 560;
+  font-stretch: 104%;
+  letter-spacing: -.012em;
+  line-height: 1.16;
+  font-size: clamp(19px, 4.9vw, 24px);
+  color: var(--cloud);
+  text-wrap: balance;
+}
+.evening__lead::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  top: .12em;
+  bottom: .1em;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #FFE38C, #E0A33A);
+}
+.evening__lead em { font-style: normal; color: var(--sun); white-space: nowrap; }
+.evening__terms { display: block; margin-top: 10px; }
+.evening__terms > span {
+  display: block;
+  position: relative;
+  padding-left: 22px;
+  font-family: var(--text);
+  font-size: 16px;
+  line-height: 1.36;
+  color: rgba(241, 245, 250, .9);
+}
+.evening__terms > span + span { margin-top: 6px; }
+.evening__terms > span::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: .52em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #FFF1B8, #E0A33A);
+  box-shadow: 0 0 8px rgba(244, 190, 80, .6);
+}
 .evening ::selection { background: var(--sun); color: var(--ink); }
 .evening :focus-visible { outline-color: var(--cloud); }
-.evening::after {
-  content: "";
-  flex: 1 1 auto;
-  min-height: 101.75vw;                                   /* the still is 1200 x 1221 */
-  margin: 22px calc(-1 * var(--gutter)) 0;
-  background: url(evening/still.webp) 50% 100% / cover no-repeat;
-}
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
-  .evening__title { font-size: min(7vw, 13svh); margin-bottom: 20px; }
-  .evening__text { max-width: 44ch; }
-  .evening::after { min-height: 62svh; background-size: auto 100%; }
-}
-@media (max-height: 600px) and (max-width: 719px) {
-  .evening__text { font-size: 16px; }
+  /* on a desktop the photograph stands at the right, as tall as the window under the bar; the words at its left */
+  .evening { grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; padding-left: calc(2 * var(--gutter)); }
+  .evening__title { grid-column: 1; font-size: min(7.8vw, 13.4svh); margin: 3svh 0 4svh; }
+  .evening__frame {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    height: calc(100svh - var(--nav-h) - 24px - 26px);
+    aspect-ratio: .867;
+    margin: 0;
+    background-position: 50% 96%;
+  }
+  .evening__text { grid-column: 1; padding-left: 20px; }
+  .evening__lead { font-size: clamp(24px, 2.35vw, 34px); }
+  .evening__lead::before { left: -20px; }
+  .evening__terms { margin-top: 30px; }
+  .evening__terms > span { font-size: 17px; }
+  .evening__terms > span + span { margin-top: 12px; }
 }
 
 /* With WebGL it is the film's third stop, in the same stage: one more scroll at "What we do" plays the descent into it
-   (film.js). The group is drawn on the canvas, lit, the room behind them only just there; the title is real text
-   under the canvas, and the paragraph is over the canvas, in the dark. Where the photograph goes is worked out from
-   where these words are (film.js, layEvening). On a phone the title comes first and the paragraph under it, set from
-   the window's foot (--eve-foot) so that it ends where the room over the heads has gone dark; if the window is too
-   short for that the words simply start under the bar. */
+   (film.js). The photograph is drawn on the canvas, in its frame; everything else is laid where the photograph leaves
+   room for it (film.js, layEvening), the title and the gold lines under the canvas and the words over it. The warm
+   dark comes in as the room round the photograph goes (--eve-dim). */
 .film.is-act .evening {
   position: absolute;
   inset: 0;
+  display: block;
   min-height: 0;
-  padding-top: calc(var(--nav-h) + 4.6svh);
+  padding: 0;
   background: none;
   overflow: visible;
   pointer-events: none;
 }
-.film.is-act .evening::after { content: none; }
 .film.is-act .evening.is-in > * { pointer-events: auto; }
-.film.is-act .evening__text { position: relative; z-index: 3; margin-bottom: var(--eve-foot, 0px); }
-.film.is-act .evening__title {
-  position: relative;
-  z-index: 1;
-  margin: auto 0 2.4svh -.04em;
-  font-size: min(calc((100vw - 2 * var(--gutter)) / 5.78), 10.6svh);
-  white-space: nowrap;
-}
-/* the words keep their own clock: the title's lines come up from behind their own edge, which is behind the heads;
+.film.is-act .evening__ground { z-index: 0; opacity: var(--eve-dim, 0); pointer-events: none; }
+.film.is-act .evening__title { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; white-space: nowrap; }
+/* each line is cut at its own edge, which it comes up from behind; the room round it is for the italic's lean, the
+   g's tail and the shadow */
+.film.is-act .evening__title .ln { position: absolute; overflow: hidden; padding: .14em .22em .36em; }
+.film.is-act .evening__lines { display: block; position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
+.film.is-act .evening__frame { position: absolute; z-index: 3; margin: 0; aspect-ratio: auto; background: none; pointer-events: none; }
+.film.is-act .evening__text { position: absolute; z-index: 3; max-width: none; padding: 0; }
+.film.is-act .evening__terms > span { font-size: var(--terms, 16px); }
+/* the words keep their own clock: the title's lines come up from behind their own edge; the gold lines, the frame and
    the paragraph after them. They leave the same way if the film goes back. */
-.film.is-act .evening__title .ln > span { transform: translateY(112%); transition: transform .3s ease-in; }
+.film.is-act .evening__title .ln > span { transform: translateY(170%); transition: transform .3s ease-in; }
 .film.is-act .evening.is-in .evening__title .ln > span { transform: none; transition: transform 1.15s var(--ease-out); }
 .film.is-act .evening.is-in .evening__title .ln + .ln > span { transition-delay: .09s; }
+.film.is-act .evening__lines,
+.film.is-act .evening__frame { opacity: 0; transition: opacity .25s ease; }
+.film.is-act .evening.is-in .evening__frame { opacity: 1; transition: opacity .8s ease .1s; }
+.film.is-act .evening.is-in .evening__lines { opacity: 1; transition: opacity .9s ease .35s; }
 .film.is-act .evening__text { opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
 .film.is-act .evening.is-in .evening__text { opacity: 1; transform: none; transition: opacity .8s ease .34s, transform 1s var(--ease-out) .34s; }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
-  /* on a desktop the title is one line under the bar, as wide as the window lets it be, and the paragraph is read
-     straight after it, under its first word, beside the group (--eve-text is the room the group leaves it). At the
-     window's foot it was a long way from what it goes with, under an empty dark. */
-  .film.is-act .evening { display: block; padding-top: calc(var(--nav-h) + 1.6svh); }
-  .film.is-act .evening__title { margin: 0 0 0 -.04em; font-size: min(calc((100vw - 2 * var(--gutter)) / 8.92), 21svh); }
-  .film.is-act .evening__title .ln { display: inline-block; vertical-align: bottom; }
-  .film.is-act .evening__text { margin: 2.4svh 0 0; max-width: min(36ch, var(--eve-text, 36ch)); }
-}
 
 .foot {
   background: var(--space);
