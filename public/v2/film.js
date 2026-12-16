@@ -24,7 +24,7 @@
  *     The photograph opens in the island's shape, growing out to the whole window, and the camera pulls back from the
  *     flag: the group goes to its place under the title while the room behind it hardly moves (a dolly zoom), going
  *     out of focus, and the photograph settles whole into a gold frame while the room round it goes (AboutImage1, cut
- *     by tools/evening.py). The title over it in white gold, a gold orbit round "Exchanges", the plane's way.
+ *     by tools/evening.py). The title over it in white, a gold orbit round "Exchanges", the plane's way.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
@@ -305,7 +305,7 @@
     // the title's two lines: their ink across, and where the baseline is in a line, in ems (measured at 100 px)
     const [s1, s2] = eveLn.map((l) => l.firstElementChild);
     eveTitle.style.fontSize = '100px';
-    const ink = (sp) => (sp.getBoundingClientRect().width - 12) / 100;
+    const ink = (sp) => sp.getBoundingClientRect().width / 100;
     const w1 = ink(s1), w2 = ink(s2);
     const mark = document.createElement('i');
     mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
@@ -434,7 +434,7 @@
     const glyphs = (sp) => { const n = sp.firstChild, r = document.createRange(); return [...n.textContent].map((ch, i) => { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return [ch, b.left - stage.getBoundingClientRect().left, b.right - stage.getBoundingClientRect().left]; }); };
     const [s1, s2] = eveLn.map((l) => l.firstElementChild);
     const g1 = glyphs(s1), g2 = glyphs(s2), capT = B1 - .72 * F;
-    const font = `font-family:Archivo;font-style:italic;font-weight:900;font-stretch:100%;font-size:${f1(F)}px`;
+    const font = `font-family:Archivo;font-weight:720;font-stretch:113%;font-size:${f1(F)}px`;
     const letters = (paint) => [[g1, B1], [g2, B2]].map(([g, B]) => g.map(([ch, l]) => `<text x="${f1(l)}" y="${f1(B)}" style="${font}" ${paint}>${ch}</text>`).join('')).join('');
     const gap = Math.max(3, .055 * F);
     const all = `x="-60" y="-60" width="${W + 120}" height="${Hh + 120}"`;
@@ -2137,7 +2137,7 @@ ${coastField.toString()}`;
   // the words never wait on the photograph: they arrive as soon as their typeface has
   const fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsIn, new Promise((r) => setTimeout(r, 900))]).then(() => { hero.classList.add('is-live'); if (glOK) layout(); });
-  if (evening && document.fonts && document.fonts.load) document.fonts.load('italic 900 100px Archivo').then(() => { if (glOK) { layEvening(); wake(); } }, () => {});
+  if (evening && document.fonts && document.fonts.load) document.fonts.load('720 100px Archivo').then(() => { if (glOK) { layEvening(); wake(); } }, () => {});
   if (!initGL()) return;                                  // no WebGL: the stylesheet's stills stand
   glOK = true;
   film.classList.add('is-act');
