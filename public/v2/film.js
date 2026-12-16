@@ -23,7 +23,7 @@
  *     island fills with gold and turns to the flag's copper, and is the island printed on the flag (tools/island.py).
  *     The photograph opens in the island's shape, growing out to the whole window, and the camera pulls back from the
  *     flag: the group goes to its place under the title while the room behind it hardly moves (a dolly zoom), going
- *     out of focus, and the photograph settles whole into a gold frame while the room round it goes (AboutImage1, cut
+ *     out of focus, and the photograph settles whole, unframed, while the room round it goes (AboutImage1, cut
  *     by tools/evening.py). The title over it in white, a gold orbit round "Exchanges", the plane's way.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
@@ -277,8 +277,8 @@
   }
 
   // ── the evening's place on the window ─────────────────────────────
-  // At rest the photograph is whole, in a gold frame, and none of the room is seen outside it: round it the page is a
-  // warm dark. On a desktop the frame stands at the right, as tall as the window under the bar leaves it (never more
+  // At rest the photograph is whole, unframed, its corners rounded 2 px, and none of the room is seen outside it: round
+  // it the page's own dark. On a desktop the frame stands at the right, as tall as the window under the bar leaves it (never more
   // than 0.47 of its width), the title over two lines at its left, as large as leaves the orbit 34 px clear of the
   // frame, and the words under the title. On a phone the title comes first, the frame under it as wide as the window,
   // the words under that, all of it on one screen: the window's foot is where a phone's bars leave it at their largest
@@ -379,10 +379,6 @@
     // the photograph whole, as wide as the frame, its rows y0..y1 in it
     const ph = fw / ar;
     eveRect = [fx, fy - y0 * ph, fw, ph];
-    evening.style.setProperty('--gx', ((fx + fw / 2) / W * 100).toFixed(1) + '%');
-    evening.style.setProperty('--gy', ((fy + fh / 2) / Hh * 100).toFixed(1) + '%');
-    evening.style.setProperty('--tx', ((x1 + w2 * F / 2) / W * 100).toFixed(1) + '%');
-    evening.style.setProperty('--ty', (B2 / Hh * 100).toFixed(1) + '%');
     eveLines({ F, B1, B2, x1, E, foot, textBottom: ty + eveText.offsetHeight });
 
     // The room on the way in: the group's photograph enlarged about the group's middle until it covers the window, 3%
@@ -876,7 +872,7 @@
     ' vec3 Ff=roomAt(vf,uSee.x)*step(0.,vf.x)*step(vf.x,1.)*step(0.,vf.y)*step(vf.y,1.);',
     ' vec3 Rw=mix(Ff,Sh,frame(vn));',
     // at rest: the photograph exactly (the group on its own room), inside its frame; round the frame the room has gone,
-    // and the page's warm dark under the canvas is what shows
+    // and the page's dark under the canvas is what shows
     ' float A=mix(1.,inFrame(p),uPool.z);',
     ' f*=A;',
     ' vec3 R=mix(Rw,Sh,uPool.z)*A;',
@@ -1954,7 +1950,7 @@ ${coastField.toString()}`;
     gl.uniform4f(pr.u.uWipe, see.grow, 1 / (sc * dpr), see.ring, see.island);
     gl.uniform4f(pr.u.uIsleP, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
     gl.uniform4f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1], ss(span(see.grow, 1, 1.25)), 0);
-    gl.uniform4f(pr.u.uPool, 0, 0, see.pool || 0, 6 * dpr * G[2] / eveRect[2]);
+    gl.uniform4f(pr.u.uPool, 0, 0, see.pool || 0, 2 * dpr * G[2] / eveRect[2]);
     gl.uniform4f(pr.u.uClip, G[0] * dpr, (G[1] + eveCrop[0] * G[3]) * dpr, G[2] * dpr, (eveCrop[1] - eveCrop[0]) * G[3] * dpr);
     // (the group and the room once drifted apart under the pointer; in the frame the photograph stays exactly itself)
     const k = see.drift * Math.min(1, W / 1440);
