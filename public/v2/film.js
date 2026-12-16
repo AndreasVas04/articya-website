@@ -316,8 +316,9 @@
     let F, x1, B1, B2, E, fx, fy, fw, fh, y0, y1, tx, ty, tw;
     const setTitle = () => {
       eveTitle.style.fontSize = F.toFixed(2) + 'px';
-      // each line set by its baseline; its box reaches .22 em left of the letters and .14 em over the line (the stylesheet)
-      [[eveLn[0], B1], [eveLn[1], B2]].forEach(([l, B]) => px(l, Math.round((x1 - .22 * F) * 10) / 10, Math.round((B - (baseOff + .14) * F) * 10) / 10));
+      // each line set by its baseline; its box reaches .22 em left of the letters and .14 em over the line (the stylesheet),
+      // and the line .04 em left of x1, so its letters stand flush with the words under them, as the other titles do
+      [[eveLn[0], B1], [eveLn[1], B2]].forEach(([l, B]) => px(l, Math.round((x1 - .26 * F) * 10) / 10, Math.round((B - (baseOff + .14) * F) * 10) / 10));
     };
     const setText = (lf, x, w) => {
       eveLead.style.fontSize = lf.toFixed(1) + 'px';
@@ -339,7 +340,7 @@
         B1 = nav + 48 + .72 * F; B2 = B1 + .88 * F;
         const xl = x1 - .22 * F, xr = x1 + w2 * F + .27 * F;
         E = { cx: (xl + xr) / 2, cy: B2 - .31 * F, rx: (xr - xl) / 2 / Math.cos(th), ry: .63 * F, th };
-        tx = x1 + 20; tw = fx - 56 - tx;
+        tx = x1; tw = fx - 72 - tx;
         // one paragraph, one size: 17 px at 1232, 19 at 1440, 20 at 1920
         eveTerms.style.setProperty('--terms', (W <= 1232 ? 17 : W <= 1440 ? 17 + 2 * (W - 1232) / 208 : Math.min(20, 19 + (W - 1440) / 480)).toFixed(1) + 'px');
         const h = setText(clamp(.3 * F, 22, 38), tx, tw);
@@ -349,7 +350,7 @@
       }
     } else {
       const gx = Math.round(gut + 4);
-      x1 = gx; fx = gx; fw = W - 2 * gx; tx = gx + 14; tw = W - 2 * gx - 14;
+      x1 = gx; fx = gx; fw = W - 2 * gx; tx = gx; tw = W - 2 * gx;
       F = clamp(.117 * W, 38, 110);
       let lf = clamp(.0485 * W, 17, 30);
       eveTerms.style.setProperty('--terms', W >= 600 ? '18px' : '16px');
