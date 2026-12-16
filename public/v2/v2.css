@@ -8,14 +8,6 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Archivo";
-  src: url(fonts/archivo-italic.woff2) format("woff2");
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
   font-family: "Atkinson Hyperlegible Next";
   src: url(fonts/atkinson.woff2) format("woff2");
   font-weight: 200 800;
@@ -362,7 +354,8 @@ html.is-film-frozen .film.is-act .film__stage { position: fixed; inset: 0; z-ind
 html.is-film-frozen .film * { transition: none !important; animation: none !important; }
 
 /* ── the evening: Youth Exchanges ────────────────────────────────── */
-/* The photograph whole, in a gold frame, on a warm dark; the title over it in white gold, a gold orbit round
+/* The photograph whole, in a gold frame, on a warm dark; the title as the page's other titles are set, upright and
+   white, a gold orbit round
    "Exchanges" and the plane's way coming up behind "Youth" (film.js draws those, broken where they meet a letter). On
    a desktop the title and the words stand at the left of the photograph; on a phone the title above it and the words
    under it, all of it on one screen. Laid out first as a still, which is what stands without script, without WebGL and
@@ -398,27 +391,16 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 }
 .evening__title {
   position: relative;
-  margin: 0 0 18px;
+  margin: 0 0 18px -.04em;
   font-family: var(--display);
-  font-style: italic;
-  font-weight: 900;
-  font-stretch: 100%;
-  letter-spacing: -.03em;
+  font-weight: 720;
+  font-stretch: 113%;
+  letter-spacing: -.042em;
   line-height: .9;
   font-size: min(13vw, 8.6svh);
 }
 .evening__title .ln { display: block; }
-/* white gold, mostly white: the warmth gathers at the foot of the letters, over a fine gold edge and a soft shadow */
-.evening__title .ln > span {
-  display: block;
-  width: max-content;
-  padding: 0 .12em .1em 0;
-  background: linear-gradient(180deg, #FFFEFA 0%, #FDF8EC 45%, #F7ECD3 78%, #EBD7AC 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 .016em 0 rgba(176, 124, 36, .6)) drop-shadow(0 .06em .1em rgba(0, 0, 0, .55));
-}
+.evening__title .ln > span { display: block; width: max-content; }
 .evening__lines { display: none; }
 .evening__frame {
   position: relative;
@@ -482,7 +464,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
   /* on a desktop the photograph stands at the right, as tall as the window under the bar; the words at its left */
   .evening { grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; padding-left: calc(2 * var(--gutter)); }
-  .evening__title { grid-column: 1; font-size: min(7.8vw, 13.4svh); margin: 3svh 0 4svh; }
+  .evening__title { grid-column: 1; font-size: min(7.8vw, 13.4svh); margin: 3svh 0 4svh -.04em; }
   .evening__frame {
     grid-column: 2;
     grid-row: 1 / span 3;
@@ -516,8 +498,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening.is-in > * { pointer-events: auto; }
 .film.is-act .evening__ground { z-index: 0; opacity: var(--eve-dim, 0); pointer-events: none; }
 .film.is-act .evening__title { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; white-space: nowrap; }
-/* each line is cut at its own edge, which it comes up from behind; the room round it is for the italic's lean, the
-   g's tail and the shadow */
+/* each line is cut at its own edge, which it comes up from behind; the room round it is for the g's tail */
 .film.is-act .evening__title .ln { position: absolute; overflow: hidden; padding: .14em .22em .36em; }
 .film.is-act .evening__lines { display: block; position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; pointer-events: none; }
 .film.is-act .evening__frame { position: absolute; z-index: 3; margin: 0; aspect-ratio: auto; background: none; pointer-events: none; }
