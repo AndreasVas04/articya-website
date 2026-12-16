@@ -354,7 +354,7 @@ html.is-film-frozen .film.is-act .film__stage { position: fixed; inset: 0; z-ind
 html.is-film-frozen .film * { transition: none !important; animation: none !important; }
 
 /* ── the evening: Youth Exchanges ────────────────────────────────── */
-/* The photograph whole, in a gold frame, on a warm dark; the title as the page's other titles are set, upright and
+/* The photograph whole and unframed, on the page's own dark; the title as the page's other titles are set, upright and
    white, a gold orbit round
    "Exchanges" and the plane's way coming up behind "Youth" (film.js draws those, broken where they meet a letter). On
    a desktop the title and the words stand at the left of the photograph; on a phone the title above it and the words
@@ -366,29 +366,12 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   align-content: start;
   min-height: 100svh;
   padding: calc(var(--nav-h) + 1.5svh) var(--gutter) 28px;
-  background: #090807;
+  background: var(--space);
   color: var(--cloud);
   overflow: hidden;
 }
-.evening__ground {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 55% 50% at var(--gx, 70%) var(--gy, 52%), rgba(244, 190, 80, .15), rgba(244, 190, 80, .045) 45%, rgba(0, 0, 0, 0) 75%),
-    radial-gradient(ellipse 45% 32% at var(--tx, 28%) var(--ty, 30%), rgba(244, 200, 110, .085), rgba(0, 0, 0, 0) 70%),
-    radial-gradient(ellipse 120% 70% at 50% 116%, rgba(120, 72, 20, .32), rgba(0, 0, 0, 0) 60%),
-    linear-gradient(180deg, #0c0b0a 0%, #080808 45%, #06070a 100%);
-}
-/* the gradients' steps broken up with the film's own noise, so none of them bands on an 8-bit screen */
-.evening__ground::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url(noise.png) 0 0 / 256px 256px;
-  mix-blend-mode: overlay;
-  opacity: .06;
-}
+/* the dark of "What we do" and of the footer, flat: no glow anywhere, so nothing to band either */
+.evening__ground { position: absolute; inset: 0; pointer-events: none; background: var(--space); }
 .evening__title {
   position: relative;
   margin: 0 0 18px -.04em;
@@ -407,9 +390,8 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   order: 1;
   aspect-ratio: 5 / 4.2;
   margin: 4px 0 18px;
-  border-radius: 6px;
+  border-radius: 2px;
   background: url(evening/photo.webp) 50% 100% / 100% auto no-repeat;
-  box-shadow: 0 0 0 1px rgba(255, 226, 150, .85), 0 0 0 2px rgba(200, 140, 40, .35), 0 0 26px rgba(244, 190, 80, .28), 0 28px 60px rgba(0, 0, 0, .6);
 }
 .evening__text { position: relative; order: 2; margin: 0; padding-left: 14px; max-width: 46ch; }
 /* the paragraph's first sentence is its lead, its two numbers in the sun, a gold bar beside it; the other four are the
@@ -482,9 +464,9 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 }
 
 /* With WebGL it is the film's third stop, in the same stage: one more scroll at "What we do" plays the descent into it
-   (film.js). The photograph is drawn on the canvas, in its frame; everything else is laid where the photograph leaves
-   room for it (film.js, layEvening), the title and the gold lines under the canvas and the words over it. The warm
-   dark comes in as the room round the photograph goes (--eve-dim). */
+   (film.js). The photograph is drawn on the canvas; everything else is laid where the photograph leaves room for it
+   (film.js, layEvening), the title and the gold lines under the canvas and the words over it. The dark comes in as
+   the room round the photograph goes (--eve-dim). */
 .film.is-act .evening {
   position: absolute;
   inset: 0;
