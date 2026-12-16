@@ -23,7 +23,8 @@
  *     island fills with gold and turns to the flag's copper, and is the island printed on the flag (tools/island.py).
  *     The photograph opens in the island's shape, growing out to the whole window, and the camera pulls back from the
  *     flag: the group goes to its place under the title while the room behind it hardly moves (a dolly zoom), going
- *     out of focus and its light down (AboutImage1, cut by tools/evening.py).
+ *     out of focus, and the photograph settles whole into a gold frame while the room round it goes (AboutImage1, cut
+ *     by tools/evening.py). The title over it in white gold, a gold orbit round "Exchanges", the plane's way.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
@@ -181,28 +182,12 @@
     front: [.110, .392, .9235, 1.0],
     heads: .4053, crown: .44063, left: .1263, right: .90774,
     anchor: [.5165, .60],
-    // the room at rest away from the group, where the words stand: far out of focus and this share of its light (0.40
-    // keeps even its lamps' light under the paragraph at 4.5:1)
-    shade: .40,
-    // where the room stays whole at rest: across the group's reach and `margin` past it, from `whole` down (just over
-    // the tallest head), the top corners rounded by `corner` (heights of the photograph). There it is the photograph
-    // exactly, so no cut edge of the group stands on anything but its own wall: the wall's light is in the edges of
-    // their hair, and on a darker wall it shows as a rim. Away from it the room goes out of focus within `focus` and
-    // down to `shade` of its light within 1.8 times the room the title leaves it (below), the same every way out
-    whole: .392, margin: .012, corner: .25, focus: .08,
-    // beside the group the photograph goes on only 0.07 of its height past their reach: there the room is down to
-    // `shade` and out of focus within this, so its own edge (and the room turned back past it) is never seen lit
-    side: .06,
-    // how far the title's baseline stands over the top of the tallest head: ems of the title (its g's tail) and heights
-    // of the photograph. What it leaves over the whole wall is where the light comes down: at 1.8 times it the light
-    // is at `shade`, at the letters' feet it is down to 0.65 (3:1 for the title on the white wall at its brightest)
-    clear: [.21, .0774],
-    wide: 1.22,                                           // on a phone the photograph is this many windows wide (of the narrower of the window and 0.62 of its height)
+    // At rest the photograph is whole in its frame: the rows of it the frame shows (shares of its height), from just
+    // over the ceiling's edge on a desktop, and on a phone from just over the tallest head (the most a phone has room
+    // for, measured in layEvening), down past the feet, so the flag hanging down the table is whole.
+    crop: { desk: [.10, .965], foot: .96, least: .58, most: .80 },
     par: { front: 5, room: 2 },                           // pointer drift in px at the edge of the window (fine pointers only)
   };
-  // Archivo at line-height 0.9: the baseline above the line's foot, the x-height, and the room the stylesheet leaves
-  // under a line for its descenders (ems)
-  const TYPE = { base: .115, xh: .53, pad: .12 };
 
   // ── the flight ────────────────────────────────────────────────────
   // A film made for this page: its first frame a sea of cloud under the hero's own sky, its last our own frame of
@@ -291,79 +276,126 @@
   }
 
   // ── the evening's place on the window ─────────────────────────────
-  // The stylesheet lays out the words; the photograph is laid to them: the top of the tallest head far enough under the
-  // lowest of the words (on a desktop the title, on a phone the paragraph) for the wall over the heads to be whole and
-  // its light to come down before them (EVE.clear), the photograph's foot on the window's foot, never under it, so
-  // the flag hanging down the table is whole. The window's foot is where a phone's bars leave it at their largest
-  // (100svh: on iOS 26 the stage reaches under them); below it the page's own dark, which the footer goes on from. On
-  // a phone the title and then the paragraph are first put where a photograph EVE.wide windows wide would have its
-  // heads (--eve-foot), as far as the bar above leaves room; where it leaves less, the words start under the bar and
-  // the photograph is made smaller to stand on the foot all the same. On a desktop the title stands under the bar and the
-  // photograph is as tall as that makes it, the group far enough right of the middle for the paragraph to have its
-  // measure at the left (--eve-text is what is left for it).
-  let eveFall = .115;
+  // At rest the photograph is whole, in a gold frame, and none of the room is seen outside it: round it the page is a
+  // warm dark. On a desktop the frame stands at the right, as tall as the window under the bar leaves it (never more
+  // than 0.47 of its width), the title over two lines at its left, as large as leaves the orbit 34 px clear of the
+  // frame, and the words under the title. On a phone the title comes first, the frame under it as wide as the window,
+  // the words under that, all of it on one screen: the window's foot is where a phone's bars leave it at their largest
+  // (100svh; on iOS 26 the stage reaches under them). The gold lines are laid to the title's own letters (eveLines).
   let eveRect = [0, 0, 300, 400], eveRoom = [0, 0, 300, 400], eveK0 = [0, 0, 300, 400], eveMatch = null, eveReach = 1, eveSet = 'm';
+  let eveCrop = [0, 1], eveFrame = [0, 0, 300, 400], eveDim = -1;
   const svhProbe = document.createElement('div');
   svhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
   stage.appendChild(svhProbe);
+  const eveLn = evening ? [...evening.querySelectorAll('.evening__title .ln')] : [];
+  const eveLead = evening && evening.querySelector('.evening__lead');
+  const eveTerms = evening && evening.querySelector('.evening__terms');
+  const eveSvg = evening && evening.querySelector('.evening__lines');
+  const eveFrameEl = evening && evening.querySelector('.evening__frame');
+  const px = (el, x, y, w, h) => { el.style.left = x + 'px'; el.style.top = y + 'px'; if (w != null) el.style.width = w + 'px'; if (h != null) el.style.height = h + 'px'; };
+  // the orbit: an ellipse turned by th; t = 0 its right end, pi/2 its near side (below), 3pi/2 its far side (above)
+  const ept = (E, t) => { const c = Math.cos(E.th), s = Math.sin(E.th); return [E.cx + E.rx * Math.cos(t) * c - E.ry * Math.sin(t) * s, E.cy + E.rx * Math.cos(t) * s + E.ry * Math.sin(t) * c]; };
+  const elow = (E) => E.cy + Math.hypot(E.rx * Math.sin(E.th), E.ry * Math.cos(E.th));
   function layEvening() {
-    if (LAST < 2) return;
-    const top = stage.getBoundingClientRect().top;
-    const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;   // ?svh= to see a phone's bars here
+    if (LAST < 2 || !eveLn.length) return;
+    const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;
     const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
-    const fs = parseFloat(getComputedStyle(eveTitle).fontSize) || 60;
-    const last = eveTitle.querySelector('.ln:last-child') || eveTitle;
-    const ar = EVE.W / EVE.H, below = 1 - EVE.heads;
-    const cl = query.has('clear') ? query.get('clear').split(',').map(Number) : EVE.clear, ce = cl[0] * fs, cp = cl[1];
-    eveFall = 1.8 * Math.max(.02, cp - (EVE.heads - EVE.whole));
-    const gut = parseFloat(getComputedStyle(evening).paddingLeft) || 20;
-    const baseline = () => last.getBoundingClientRect().bottom - top - (TYPE.pad + TYPE.base) * fs;
-    let pw, ph, px, headY;
-    if (!desk) {
-      // on a phone the paragraph is the lowest of the words: its foot stands where the light over the heads is down
-      // to 0.44 (4.5:1 on the white wall at its brightest). Its box, not where its entrance has it.
-      const ph0 = EVE.wide * Math.min(W, .62 * Hh) / ar, cm = (EVE.heads - EVE.whole) + .83 * eveFall;
-      evening.style.setProperty('--eve-foot', Math.max(0, below * ph0 + Hh - foot + cm * ph0).toFixed(1) + 'px');
-      const pb = eveText.offsetTop + eveText.offsetHeight;
-      ph = Math.max(.45 * ph0, (foot - pb) / (below + cm));
-      headY = pb + cm * ph;
-      pw = ph * ar;
-      px = W / 2 - pw * (EVE.left + EVE.right) / 2;
+    const ar = EVE.W / EVE.H, gut = clamp(.039 * W, 20, 56), nav = navBottom || (desk ? 104 : 76);
+    // the title's two lines: their ink across, and where the baseline is in a line, in ems (measured at 100 px)
+    const [s1, s2] = eveLn.map((l) => l.firstElementChild);
+    eveTitle.style.fontSize = '100px';
+    const ink = (sp) => (sp.getBoundingClientRect().width - 12) / 100;
+    const w1 = ink(s1), w2 = ink(s2);
+    const mark = document.createElement('i');
+    mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    s1.appendChild(mark);
+    const baseOff = (mark.getBoundingClientRect().top - s1.getBoundingClientRect().top) / 100;
+    mark.remove();
+    const th = -5.7 * DEG;
+    let F, x1, B1, B2, E, fx, fy, fw, fh, y0, y1, tx, ty, tw;
+    const setTitle = () => {
+      eveTitle.style.fontSize = F.toFixed(2) + 'px';
+      // each line set by its baseline; its box reaches .22 em left of the letters and .14 em over the line (the stylesheet)
+      [[eveLn[0], B1], [eveLn[1], B2]].forEach(([l, B]) => px(l, Math.round((x1 - .22 * F) * 10) / 10, Math.round((B - (baseOff + .14) * F) * 10) / 10));
+    };
+    const setText = (lf, x, w) => {
+      eveLead.style.fontSize = lf.toFixed(1) + 'px';
+      eveText.style.left = x + 'px'; eveText.style.width = w + 'px';
+      return eveText.offsetHeight;
+    };
+    if (desk) {
+      fy = Math.round(nav + 24);
+      fh = Math.round(foot - 26 - fy);
+      fw = Math.round(Math.min(.75 * fh / (EVE.crop.desk[1] - EVE.crop.desk[0]), .47 * W));
+      if (.75 * fh / fw > .95) fh = Math.round(.95 * fw / .75);
+      fx = Math.round(W - gut - fw);
+      y1 = EVE.crop.desk[1]; y0 = y1 - .75 * fh / fw;
+      x1 = Math.round(2 * gut);
+      F = clamp((fx - 34 - x1) / (w2 + .27), 56, 150);
+      // smaller until the words stand clear of the light at the window's foot
+      for (let i = 0; i < 8; i++) {
+        B1 = nav + 48 + .72 * F; B2 = B1 + .88 * F;
+        const xl = x1 - .22 * F, xr = x1 + w2 * F + .27 * F;
+        E = { cx: (xl + xr) / 2, cy: B2 - .31 * F, rx: (xr - xl) / 2 / Math.cos(th), ry: .63 * F, th };
+        tx = x1 + 20; tw = fx - 56 - tx;
+        // one paragraph, one size: 17 px at 1232, 19 at 1440, 20 at 1920
+        eveTerms.style.setProperty('--terms', (W <= 1232 ? 17 : W <= 1440 ? 17 + 2 * (W - 1232) / 208 : Math.min(20, 19 + (W - 1440) / 480)).toFixed(1) + 'px');
+        const h = setText(clamp(.3 * F, 22, 38), tx, tw);
+        ty = Math.round(Math.max(elow(E) + 34, B2 + .3 * F + 44));
+        if (ty + h <= foot - 44 || F <= 56) break;
+        F *= .94;
+      }
     } else {
-      const b = baseline();
-      ph = (foot - b - ce) / (below + cp);
-      headY = b + ce + cp * ph;
-      pw = ph * ar;
-      const probe = document.createElement('span');
-      probe.style.cssText = 'position:absolute;visibility:hidden;width:36ch;height:0';
-      eveText.appendChild(probe);
-      const want = probe.getBoundingClientRect().width || 400;
-      probe.remove();
-      // the paragraph stands where the light is down to 0.44 (4.5:1 on the white wall at its brightest)
-      const gw = (EVE.right - EVE.left) * pw, gap = Math.max(.028 * W, (.83 * Math.min(eveFall, EVE.side) + EVE.margin) * ph);
-      const cx = clamp(gut + want + gap + gw / 2, .54 * W, Math.max(.54 * W, W - gut * .6 - gw / 2));
-      px = cx - pw * (EVE.left + EVE.right) / 2;
-      evening.style.setProperty('--eve-text', Math.max(180, px + EVE.left * pw - gut - gap).toFixed(1) + 'px');
+      const gx = Math.round(gut + 4);
+      x1 = gx; fx = gx; fw = W - 2 * gx; tx = gx + 14; tw = W - 2 * gx - 14;
+      F = clamp(.117 * W, 38, 110);
+      let lf = clamp(.0485 * W, 17, 30);
+      eveTerms.style.setProperty('--terms', W >= 600 ? '18px' : '16px');
+      for (let i = 0; i < 8; i++) {
+        B1 = nav - 2 + .72 * F; B2 = B1 + .88 * F;
+        const xl = x1 - .2 * F, xr = x1 + w2 * F + .27 * F;
+        E = { cx: (xl + xr) / 2, cy: B2 - .3 * F, rx: (xr - xl) / 2 / Math.cos(th), ry: .5 * F, th };
+        fy = Math.round(elow(E) + 6);
+        const h = setText(lf, tx, tw);
+        // the frame takes what the words leave, between the most of the room over the heads a phone needs and the least
+        fh = Math.round(clamp(foot - 6 - h - 10 - fy, EVE.crop.least * fw / .75, EVE.crop.most * fw / .75));
+        if (fy + fh + 10 + h <= foot - 6 || F <= 38) break;
+        F *= .95; lf = Math.max(16, lf * .97);
+      }
+      y1 = EVE.crop.foot; y0 = y1 - .75 * fh / fw;
+      ty = fy + fh + 10;
     }
-    const py = headY - EVE.heads * ph;
-    eveRect = [px, py, pw, ph];
+    setTitle();
+    eveText.style.top = ty + 'px';
+    eveFrame = [fx, fy, fw, fh];
+    eveCrop = [y0, y1];
+    px(eveFrameEl, fx, fy, fw, fh);
+    // the photograph whole, as wide as the frame, its rows y0..y1 in it
+    const ph = fw / ar;
+    eveRect = [fx, fy - y0 * ph, fw, ph];
+    evening.style.setProperty('--gx', ((fx + fw / 2) / W * 100).toFixed(1) + '%');
+    evening.style.setProperty('--gy', ((fy + fh / 2) / Hh * 100).toFixed(1) + '%');
+    evening.style.setProperty('--tx', ((x1 + w2 * F / 2) / W * 100).toFixed(1) + '%');
+    evening.style.setProperty('--ty', (B2 / Hh * 100).toFixed(1) + '%');
+    eveLines({ F, B1, B2, x1, E, foot, textBottom: ty + eveText.offsetHeight });
 
-    // The room at rest: the group's photograph enlarged about the group's middle until it covers the window, 3% over
-    // every edge, and never less than 1.25 times (on a phone covering alone would hardly move it).
-    const ax = px + EVE.anchor[0] * pw, ay = py + EVE.anchor[1] * ph, o = .03;
-    const ceil = (ay - py) - .16 * ph;
-    const m = Math.max(1.25, (ax + o * W) / (ax - px), ((1 + o) * W - ax) / (px + pw - ax), (ay + o * Hh) / (ay - py), ((1 + o) * Hh - ay) / (py + ph - ay),
+    // The room on the way in: the group's photograph enlarged about the group's middle until it covers the window, 3%
+    // over every edge, and never less than 1.25 times (on a phone covering alone would hardly move it).
+    const [qx, qy, pw, phh] = eveRect;
+    const ax = qx + EVE.anchor[0] * pw, ay = qy + EVE.anchor[1] * phh, o = .03;
+    const ceil = (ay - qy) - .16 * phh;
+    const m = Math.max(1.25, (ax + o * W) / (ax - qx), ((1 + o) * W - ax) / (qx + pw - ax), (ay + o * Hh) / (ay - qy), ((1 + o) * Hh - ay) / (qy + phh - ay),
       ceil > 0 ? ay / ceil : 1);
-    eveRoom = [ax - (ax - px) * m, ay - (ay - py) * m, pw * m, ph * m];
+    eveRoom = [ax - (ax - qx) * m, ay - (ay - qy) * m, pw * m, phh * m];
 
     // The match: the photograph as large as covers the window's width, or as makes the island 0.30 (desktop) or 0.80
     // (phone) of it, whichever is larger; the island's middle on the window's middle column if the photograph still
     // covers it there, and as low as keeps the photograph's foot under the window's.
     const sc = Math.max(1.02 * W / EVE.W, (desk ? .30 : .80) * W / 926);
-    const [tx, ty] = ISLE.at;
-    const Xc = clamp(W / 2, W - (EVE.W - tx) * sc + 2, tx * sc - 2);
-    const Yc = Math.max(.62 * Hh, Hh - (EVE.H - ty) * sc + 2);
-    eveK0 = [Xc - tx * sc, Yc - ty * sc, EVE.W * sc, EVE.H * sc];
+    const [ix, iy] = ISLE.at;
+    const Xc = clamp(W / 2, W - (EVE.W - ix) * sc + 2, ix * sc - 2);
+    const Yc = Math.max(.62 * Hh, Hh - (EVE.H - iy) * sc + 2);
+    eveK0 = [Xc - ix * sc, Yc - iy * sc, EVE.W * sc, EVE.H * sc];
     // how many times the island must grow about its deepest point to hold the whole window: the circle of island
     // about that point reaching the farthest corner
     eveReach = 1.08 * Math.max(...[[0, 0], [W, 0], [0, Hh], [W, Hh]].map(([x, y]) => Math.hypot((x - eveK0[0]) / sc - ISLE.deep[0], (y - eveK0[1]) / sc - ISLE.deep[1]))) / ISLE.depth;
@@ -380,6 +412,87 @@
     }
     const D = (lo + hi) / 2, nu = Math.asin(Math.sin(alpha) / D);
     eveMatch = { alt: D - 1, phi: nu - Math.atan(ya / FOCAL), ya, xs, head: ISLE.turn / DEG, sc };
+  }
+
+  // ── the evening's gold lines ───────────────────────────────────────
+  // Studied from the page's reference. An orbit round "Exchanges", wide of it either side and well under it, thick and
+  // bright on its near side and fine on its far side, its weight and its light changing evenly all the way round (no
+  // seam anywhere). The plane's way in even dashes, from beside the orbit's left end up the left side, behind the Y
+  // and out over "Youth" to the plane. A low dome of light in a corner, under the words. Where a line meets a letter it
+  // stops short of it by `gap` and goes on after it, and its glow fades out before it.
+  function eveLines({ F, B1, B2, x1, E, foot, textBottom }) {
+    if (!eveSvg) return;
+    const k = desk ? 1 : .64, H = foot, f1 = (v) => Math.round(v * 10) / 10, pp = (p) => f1(p[0]) + ' ' + f1(p[1]);
+    eveSvg.setAttribute('width', W); eveSvg.setAttribute('height', Hh); eveSvg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    // the letters as they stand at rest: each one where its line puts it
+    const glyphs = (sp) => { const n = sp.firstChild, r = document.createRange(); return [...n.textContent].map((ch, i) => { r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); return [ch, b.left - stage.getBoundingClientRect().left, b.right - stage.getBoundingClientRect().left]; }); };
+    const [s1, s2] = eveLn.map((l) => l.firstElementChild);
+    const g1 = glyphs(s1), g2 = glyphs(s2), capT = B1 - .72 * F;
+    const font = `font-family:Archivo;font-style:italic;font-weight:900;font-stretch:100%;font-size:${f1(F)}px`;
+    const letters = (paint) => [[g1, B1], [g2, B2]].map(([g, B]) => g.map(([ch, l]) => `<text x="${f1(l)}" y="${f1(B)}" style="${font}" ${paint}>${ch}</text>`).join('')).join('');
+    const gap = Math.max(3, .055 * F);
+    const all = `x="-60" y="-60" width="${W + 120}" height="${Hh + 120}"`;
+    // the orbit's band: its outer and inner edges, the band's width at t smoothly between the near side's and the far
+    const n = 240, tb = 4.6 * k, tt = 1.1 * k, out = [], inn = [];
+    for (let i = 0; i < n; i++) {
+      const t = i / n * 2 * Math.PI, p = ept(E, t), c = Math.cos(E.th), s = Math.sin(E.th);
+      let nx = E.ry * Math.cos(t), ny = E.rx * Math.sin(t); const l = Math.hypot(nx, ny); nx /= l; ny /= l;
+      const v = [nx * c - ny * s, nx * s + ny * c], w = (tt + (tb - tt) * (1 + Math.sin(t)) / 2) / 2;
+      out.push([p[0] + v[0] * w, p[1] + v[1] * w]); inn.push([p[0] - v[0] * w, p[1] - v[1] * w]);
+    }
+    const band = 'M' + out.map(pp).join('L') + 'Z M' + inn.reverse().map(pp).join('L') + 'Z';
+    const L = ept(E, Math.PI), Rt = ept(E, 0), top = ept(E, 1.5 * Math.PI), bot = ept(E, .5 * Math.PI);
+    // the bright part of the near side, a fine line of light fading in and out along it
+    const hi = Array.from({ length: 49 }, (_, i) => ept(E, .12 + 1.1 * i / 48)), hs = hi[0], he = hi[hi.length - 1];
+    // the plane's way (a Catmull-Rom curve through these)
+    const cr = (pts, m = 22) => { const o = [], Q = [pts[0], ...pts, pts[pts.length - 1]]; for (let i = 1; i < Q.length - 2; i++) { const [a, b, c, d] = [Q[i - 1], Q[i], Q[i + 1], Q[i + 2]]; for (let j = 0; j < m; j++) { const t = j / m, t2 = t * t, t3 = t2 * t; o.push([0, 1].map((q) => .5 * (2 * b[q] + (-a[q] + c[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (-a[q] + 3 * b[q] - 3 * c[q] + d[q]) * t3))); } } o.push(pts[pts.length - 1]); return o; };
+    const ox = (g1[1][1] + g1[1][2]) / 2;
+    const way = desk
+      ? cr([[L[0] - .1 * F, L[1] - .38 * F], [x1 - .5 * F, (B1 + B2) / 2 - .2 * F], [g1[0][1] + .25 * F, B1 - .28 * F], [ox, capT + .06 * F], [g1[4][2] + .7 * F, capT - .62 * F]])
+      : cr([[-6, B2 - .1 * F], [8, (B1 + B2) / 2 - .1 * F], [g1[0][1] + .3 * F, B1 - .3 * F], [ox, capT + .1 * F], [g1[4][2] + .75 * F, capT + .22 * F]], 18);
+    const pe = way[way.length - 1], pc = way[way.length - 4], ang = Math.atan2(pe[1] - pc[1], pe[0] - pc[0]) / DEG + 90, ps = (desk ? .42 : .48) * F;
+    const dash = desk ? '6 6' : '4.4 4.8', dw = desk ? 2 : 1.6;
+    // the dome of light, at the window's foot: under the words at the left on a desktop, in the right corner on a phone
+    const lift = desk ? 0 : clamp(textBottom + 10 - (H - 11), 0, 16);
+    const dome = desk ? `M -40 ${H + 16} C ${f1(W * .1)} ${H - 30} ${f1(W * .32)} ${H - 32} ${f1(W * .52)} ${H + 20}` : `M ${f1(W * .34)} ${H + 10} C ${f1(W * .6)} ${f1(H - 5 + lift)} ${f1(W * .84)} ${f1(H - 11 + lift)} ${W + 30} ${f1(H - 27 + lift)}`;
+    const rise = desk ? `M ${f1(W * .1)} ${H + 6} C ${f1(W * .06)} ${H - 8} ${f1(W * .03)} ${H - 40} -30 ${H - 96}` : `M ${f1(W * .7)} ${H + 12} C ${f1(W * .84)} ${H + 2} ${f1(W * .95)} ${f1(H - 4 + lift * .5)} ${W + 30} ${f1(H - 12 + lift * .5)}`;
+    const crest = desk ? [W * .2, H - 24] : [W * .9, H - 14 + lift], cr0 = desk ? 330 * Math.min(1.4, W / 1232) : 200;
+    const mesh = (d, op, w) => `<path d="${d}" fill="none" stroke="url(#eve-lg)" stroke-width="22" opacity="${f1(op * .28 * 100) / 100}" filter="url(#eve-b2)"/><path d="${d}" fill="none" stroke="url(#eve-lg)" stroke-width="6" opacity="${f1(op * .65 * 100) / 100}" filter="url(#eve-b1)"/><path d="${d}" fill="none" stroke="url(#eve-lg)" stroke-width="${w}" opacity="${op}"/>`;
+    const plane = 'M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z';
+    eveSvg.innerHTML = `<defs>
+      <mask id="eve-ko" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/>${letters(`fill="#000" stroke="#000" stroke-width="${f1(2 * gap)}" stroke-linejoin="round"`)}</mask>
+      <filter id="eve-kb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${f1(2.5 * k + .5)}"/></filter>
+      <mask id="eve-kos" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="#fff"/><g filter="url(#eve-kb)">${letters(`fill="#000" stroke="#000" stroke-width="${f1(2 * gap + 8 * k)}" stroke-linejoin="round"`)}</g></mask>
+      <linearGradient id="eve-ra" gradientUnits="userSpaceOnUse" x1="${f1(L[0])}" y1="${f1(L[1])}" x2="${f1(Rt[0])}" y2="${f1(Rt[1])}">
+        <stop offset="0" stop-color="#A06C1E"/><stop offset=".16" stop-color="#D9A03A"/><stop offset=".4" stop-color="#F2C766"/><stop offset=".62" stop-color="#FFE3A0"/>
+        <stop offset=".8" stop-color="#FFF7E0"/><stop offset=".93" stop-color="#F5CF74"/><stop offset="1" stop-color="#D59E3C"/></linearGradient>
+      <linearGradient id="eve-rf" gradientUnits="userSpaceOnUse" x1="${f1(top[0])}" y1="${f1(top[1] - 2)}" x2="${f1(bot[0])}" y2="${f1(bot[1] + 2)}">
+        <stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      <mask id="eve-rm" maskUnits="userSpaceOnUse" ${all}><rect ${all} fill="url(#eve-rf)"/></mask>
+      <linearGradient id="eve-hl" gradientUnits="userSpaceOnUse" x1="${f1(hs[0])}" y1="${f1(hs[1])}" x2="${f1(he[0])}" y2="${f1(he[1])}">
+        <stop offset="0" stop-color="#FFF7DC" stop-opacity="0"/><stop offset=".35" stop-color="#FFF7DC" stop-opacity=".8"/><stop offset=".7" stop-color="#FFFFFF" stop-opacity=".85"/><stop offset="1" stop-color="#FFF7DC" stop-opacity="0"/></linearGradient>
+      <filter id="eve-t" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="${f1(2.4 * k)}"/></filter>
+      <filter id="eve-w" x="-15%" y="-60%" width="130%" height="220%"><feGaussianBlur stdDeviation="${f1(12 * k)}"/></filter>
+      <linearGradient id="eve-dg" gradientUnits="userSpaceOnUse" x1="${f1(way[0][0])}" y1="${f1(way[0][1])}" x2="${f1(pe[0])}" y2="${f1(pe[1])}"><stop offset="0" stop-color="#F2C766" stop-opacity=".3"/><stop offset=".35" stop-color="#F2C766" stop-opacity=".9"/><stop offset="1" stop-color="#FFE7A6"/></linearGradient>
+      <filter id="eve-df" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2"/></filter>
+      <linearGradient id="eve-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".55" stop-color="#F4C95E"/><stop offset="1" stop-color="#D99A2E"/></linearGradient>
+      <filter id="eve-pf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
+      <linearGradient id="eve-lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9B54A" stop-opacity="0"/><stop offset=".25" stop-color="#E9B54A"/><stop offset=".5" stop-color="#FFF1C6"/><stop offset=".78" stop-color="#E9B54A"/><stop offset="1" stop-color="#E9B54A" stop-opacity="0"/></linearGradient>
+      <radialGradient id="eve-lr" gradientUnits="userSpaceOnUse" cx="${f1(crest[0])}" cy="${f1(crest[1])}" r="${f1(cr0)}" gradientTransform="translate(${pp(crest)}) scale(1 .55) translate(${f1(-crest[0])} ${f1(-crest[1])})"><stop offset="0" stop-color="#F2BE5C" stop-opacity="${desk ? .42 : .5}"/><stop offset=".45" stop-color="#B9822E" stop-opacity="${desk ? .17 : .2}"/><stop offset="1" stop-color="#6B4512" stop-opacity="0"/></radialGradient>
+      <filter id="eve-b1" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="eve-b2" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
+    </defs>
+    <g class="evening__dome"><path d="${dome} L ${W + 40} ${Hh + 40} L -40 ${Hh + 40} Z" fill="url(#eve-lr)"/>${mesh(dome, 1, 1.7)}${mesh(rise, .6, 1.1)}</g>
+    <g class="evening__orbit">
+      <g mask="url(#eve-kos)"><g mask="url(#eve-rm)"><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd" filter="url(#eve-w)" opacity=".5"/><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd" filter="url(#eve-t)" opacity=".85"/></g></g>
+      <g mask="url(#eve-ko)"><g mask="url(#eve-rm)"><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd"/></g>
+        <path d="M${hi.map(pp).join('L')}" fill="none" stroke="url(#eve-hl)" stroke-width="${f1(.7 * k + .2)}" stroke-linecap="round"/></g>
+    </g>
+    <g class="evening__way">
+      <path mask="url(#eve-kos)" d="M${way.map(pp).join('L')}" fill="none" stroke="url(#eve-dg)" stroke-width="${f1(dw * 2.4)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}" filter="url(#eve-df)" opacity=".5"/>
+      <path mask="url(#eve-ko)" d="M${way.map(pp).join('L')}" fill="none" stroke="url(#eve-dg)" stroke-width="${dw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}"/>
+      <g transform="translate(${pp(pe)}) rotate(${f1(ang)}) scale(${f1(ps / 24 * 1000) / 1000}) translate(-11.5 -12)"><path d="${plane}" fill="#F4D35E" filter="url(#eve-pf)" opacity=".85"/><path d="${plane}" fill="url(#eve-pg)"/></g>
+    </g>`;
   }
 
   const titleEl = hero.querySelector('.hero__title');
@@ -690,23 +803,14 @@
     'uniform vec4 uIsleP;',   // the flag island's field (islandField): its box in the photograph's px
     'uniform vec4 uDeep;',    // the island's deepest point, in the photograph's px; how far the window's coast is the smoothed one
     'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of their photographs)
-    'uniform vec4 uPool;',    // the room away from the whole part: how far out it is out of focus, the whole part's top (heights of the photograph), how far it has drawn in (0: all of it), how far out it is at `shade`
-    'const vec2 GROUP=vec2(' + EVE.left + ',' + EVE.right + ');',
-    'const float AR=' + (EVE.W / EVE.H) + ',M=' + EVE.margin + ',CR=' + EVE.corner + ',SIDE=' + EVE.side + ';',
+    'uniform vec4 uPool;',    // -, -, how far the room round the photograph has gone (0: not at all), the frame's corners' radius (device px)
+    'uniform vec4 uClip;',    // the frame: left, top, width, height (device px, from the top); it goes with the photograph
     'const vec3 SPACE=vec3(.0196,.0314,.0471);',
     'vec4 front(vec2 q){vec2 b=(q-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),b)*step(b,vec2(1.));return texture2D(uFront,b)*e.x*e.y;}',
-    // At rest the window is the room, all of it, never a ground of any colour. Where the group stands (from just over
-    // the heads down, across their reach) it is the photograph's own room laid with them, sharp and at its own light:
-    // the photograph exactly, so no cut edge of the group is seen. Away from it the same room, still laid with them,
-    // goes out of focus and down to 0.40 of its light, as a lens wide open and one lamp on the group would have it,
-    // the same every way out (over the heads as far as the title leaves it, beside them within the photograph's own
-    // margin), and the words stand on that.
+    // on the way in the photograph's edges go soft into the far room behind it
     'float frame(vec2 q){return smoothstep(0.,.06,q.x)*smoothstep(0.,.06,1.-q.x)*smoothstep(0.,.04,q.y)*step(q.y,1.);}',
-    // how far outside the whole part, in heights of the photograph over it (beside it, counted the more so that the
-    // room is down as near as `side`): a box the group's reach wide, open below, its top corners rounded
-    'float outside(vec2 q){float kx=max(1.,uPool.w/SIDE);',
-    ' vec2 P=vec2(q.x*AR*kx,q.y),c=vec2((GROUP.x+GROUP.y)*.5*AR*kx,uPool.y+5.),b=vec2(((GROUP.y-GROUP.x)*.5*AR+M)*kx,5.);',
-    ' vec2 d=abs(P-c)-b+CR;return length(max(d,0.))+min(max(d.x,d.y),0.)-CR;}',
+    // inside the frame, its corners rounded, to a device pixel
+    'float inFrame(vec2 p){vec2 h=uClip.zw*.5,c=uClip.xy+h,q=abs(p-c)-h+uPool.w;return 1.-smoothstep(-.5,.5,length(max(q,0.))+min(max(q.x,q.y),0.)-uPool.w);}',
     'vec3 roomAt(vec2 u,float b){vec3 a=texture2D(uRoom,u).rgb,c=texture2D(uRoomB,u).rgb,h=texture2D(uRoomH,u).rgb;',
     ' return sqrt(mix(mix(a*a,c*c,clamp(b*2.,0.,1.)),h*h,clamp(b*2.-1.,0.,1.)));}',
     'void main(){vec2 p=vec2(gl_FragCoord.x,uGeo.x-gl_FragCoord.y);',
@@ -719,25 +823,21 @@
     '  sd=(mix(t.r*65280.+t.g*255.,t.b*65280.+t.a*255.,uDeep.z)/65535.*2.-1.)*uGeo.y;}',
     ' float bk=-(sd+uGeo.w)*uWipe.x/uWipe.y;',
     ' float show=smoothstep(-.8,.8,bk)*uWipe.w;',
-    ' vec2 vn=vg+uSlip.xy,vf=vr+uSlip.zw;float s=outside(vn);',
-    ' float k=(1.-smoothstep(0.,uPool.x,s))*(1.-smoothstep(.95,1.,vn.y))*frame(vn);',
-    ' float L=mix(1.,mix(uSee.y,1.,1.-smoothstep(0.,uPool.w,s)),uPool.z);',
-    ' vec3 C=roomAt(vn,uPool.z*(1.-k))*L;',
-    // past the photograph's own edges its own room turned back at the edge (out of focus there, so it has no seam and
-    // the light can go on falling across it), going over to the far room of the dolly further out
-    ' vec2 ov=max(max(-vn,vn-1.),0.);',
-    ' vec3 Fn=roomAt(1.-abs(1.-abs(vn)),1.);',
+    ' vec2 vn=vg+uSlip.xy,vf=vr+uSlip.zw;',
+    ' vec3 Sh=texture2D(uRoom,vn).rgb;',
+    // on the way in: the photograph's own room laid with the group, on the far room of the dolly
     ' vec3 Ff=roomAt(vf,uSee.x)*step(0.,vf.x)*step(vf.x,1.)*step(0.,vf.y)*step(vf.y,1.);',
-    ' float d4=uPool.z*uPool.z;d4*=d4;',
-    ' vec3 F=mix(Fn,Ff,max(smoothstep(.06,.30,max(ov.x*AR,ov.y)),1.-d4))*L;',
-    ' float inF=step(0.,vn.x)*step(vn.x,1.)*step(0.,vn.y)*step(vn.y,1.);',
-    ' vec3 R=mix(F,C,mix(frame(vn),inF,uPool.z));',
-    ' float A=mix(1.,1.-smoothstep(0.,.012,s),uPool.z);',
+    ' vec3 Rw=mix(Ff,Sh,frame(vn));',
+    // at rest: the photograph exactly (the group on its own room), inside its frame; round the frame the room has gone,
+    // and the page's warm dark under the canvas is what shows
+    ' float A=mix(1.,inFrame(p),uPool.z);',
+    ' f*=A;',
+    ' vec3 R=mix(Rw,Sh,uPool.z)*A;',
     ' vec3 c=(f.rgb+(1.-f.a)*max(R-(1.-A)*SPACE,0.))*uSee.w;',
     // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
     ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/4.)*smoothstep(-.5,1.5,bk);',
     ' float al=f.a+(1.-f.a)*A;',
-    ' c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*(1.-f.a);',
+    ' c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.*(1.-f.a)*A;',
     ' gl_FragColor=vec4(c,al)*show*uGeo.z;}',
   ].join('\n');
 
@@ -1574,7 +1674,11 @@ ${coastField.toString()}`;
     // moment its light is in focus
     const dx = S - T.end;                                   // seconds into the descent
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0) && dx < .06);
-    if (LAST > 1) flag(evening, 'is-in', dx > DV.words - (flags['is-in'] ? .03 : 0));
+    if (LAST > 1) {
+      flag(evening, 'is-in', dx > DV.words - (flags['is-in'] ? .03 : 0));
+      const dim = dx > 0 ? Math.round(ease(span(dx, DV.dim[0], DV.dim[1])) * 500) / 500 : 0;
+      if (dim !== eveDim) { eveDim = dim; evening.style.setProperty('--eve-dim', dim); }
+    }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
     if (goal && S >= T.words && arrivedAt == null) arrivedAt = now;
@@ -1776,7 +1880,7 @@ ${coastField.toString()}`;
         ring: .55 * (1 - ss(w)) * ss(span(x, DV.wipe[0], DV.wipe[0] + .1)),
         island: ss(span(x, DV.swap[0], DV.swap[1])),
         present: light,
-        drift: ss(span(x, DV.end - .3, DV.end)),
+        drift: 0,
       });
     }
   }
@@ -1795,14 +1899,15 @@ ${coastField.toString()}`;
     gl.uniform4f(pr.u.uR, R[0] * dpr, R[1] * dpr, R[2] * dpr, R[3] * dpr);
     const F = EVE.front;
     gl.uniform4f(pr.u.uBox, F[0], F[1], 1 / (F[2] - F[0]), 1 / (F[3] - F[1]));
-    gl.uniform4f(pr.u.uSee, see.blur, EVE.shade, 0, 1);
+    gl.uniform4f(pr.u.uSee, see.blur, 0, 0, 1);
     gl.uniform4f(pr.u.uGeo, canvas.height, ISLE.band, see.present, see.inset || 0);
     const sc = G[2] / EVE.W;                              // css px to a pixel of the photograph
     gl.uniform4f(pr.u.uWipe, see.grow, 1 / (sc * dpr), see.ring, see.island);
     gl.uniform4f(pr.u.uIsleP, ISLE.field[0], ISLE.field[1], ISLE.field[2], ISLE.field[3]);
     gl.uniform4f(pr.u.uDeep, ISLE.deep[0], ISLE.deep[1], ss(span(see.grow, 1, 1.25)), 0);
-    gl.uniform4f(pr.u.uPool, EVE.focus, EVE.whole, see.pool || 0, eveFall);
-    // at rest the group and the room drift apart a few px under a fine pointer: the room is behind
+    gl.uniform4f(pr.u.uPool, 0, 0, see.pool || 0, 6 * dpr * G[2] / eveRect[2]);
+    gl.uniform4f(pr.u.uClip, G[0] * dpr, (G[1] + eveCrop[0] * G[3]) * dpr, G[2] * dpr, (eveCrop[1] - eveCrop[0]) * G[3] * dpr);
+    // (the group and the room once drifted apart under the pointer; in the frame the photograph stays exactly itself)
     const k = see.drift * Math.min(1, W / 1440);
     gl.uniform4f(pr.u.uSlip, -mx * EVE.par.front * k / G[2], -my * EVE.par.front * k * .4 / G[3], -mx * EVE.par.room * k / R[2], -my * EVE.par.room * k * .4 / R[3]);
     gl.activeTexture(gl.TEXTURE4);
@@ -1821,15 +1926,6 @@ ${coastField.toString()}`;
     gl.uniform1i(pr.u.uRoomB, 3);
     gl.uniform1i(pr.u.uRoomH, 4);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    // under the photograph's foot, where it stands above the window's (layEvening), the page's own dark that the footer
-    // goes on from, and not the room under a cut edge
-    const foot = G[1] + G[3];
-    if (foot < Hh - .5) {
-      gl.enable(gl.SCISSOR_TEST);
-      gl.scissor(0, 0, canvas.width, Math.ceil((Hh - foot) * dpr));
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.disable(gl.SCISSOR_TEST);
-    }
   }
 
   function view(pr, cam) {
@@ -1992,6 +2088,7 @@ ${coastField.toString()}`;
   // the words never wait on the photograph: they arrive as soon as their typeface has
   const fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   Promise.race([fontsIn, new Promise((r) => setTimeout(r, 900))]).then(() => { hero.classList.add('is-live'); if (glOK) layout(); });
+  if (evening && document.fonts && document.fonts.load) document.fonts.load('italic 900 100px Archivo').then(() => { if (glOK) { layEvening(); wake(); } }, () => {});
   if (!initGL()) return;                                  // no WebGL: the stylesheet's stills stand
   glOK = true;
   film.classList.add('is-act');
