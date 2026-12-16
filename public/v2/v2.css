@@ -531,7 +531,11 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening__lines,
 .film.is-act .evening__frame { opacity: 0; transition: opacity .25s ease; }
 .film.is-act .evening.is-in .evening__frame { opacity: 1; transition: opacity .8s ease .1s; }
-.film.is-act .evening.is-in .evening__lines { opacity: 1; transition: opacity .9s ease .35s; }
+.film.is-act .evening.is-in .evening__lines { opacity: 1; transition: opacity .4s ease .3s; }
+/* the orbit draws itself round "Exchanges" from its left end, under the word and back over it; the plane's way comes
+   in behind the plane as it flies (film.js) */
+.film.is-act .evening__reveal { stroke-dashoffset: 1; transition: stroke-dashoffset .2s ease .25s; }
+.film.is-act .evening.is-in .evening__reveal { stroke-dashoffset: 0; transition: stroke-dashoffset 1.4s cubic-bezier(.45, .05, .25, 1) .35s; }
 .film.is-act .evening__text { opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
 .film.is-act .evening.is-in .evening__text { opacity: 1; transform: none; transition: opacity .8s ease .34s, transform 1s var(--ease-out) .34s; }
 
