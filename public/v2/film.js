@@ -441,6 +441,7 @@
       out.push([p[0] + v[0] * w, p[1] + v[1] * w]); inn.push([p[0] - v[0] * w, p[1] - v[1] * w]);
     }
     const band = 'M' + out.map(pp).join('L') + 'Z M' + inn.reverse().map(pp).join('L') + 'Z';
+    const orbitPath = Array.from({ length: 121 }, (_, i) => ept(E, Math.PI - 2 * Math.PI * i / 120)).map(pp).join('L');
     const L = ept(E, Math.PI), Rt = ept(E, 0), top = ept(E, 1.5 * Math.PI), bot = ept(E, .5 * Math.PI);
     // the bright part of the near side, a fine line of light fading in and out along it
     const hi = Array.from({ length: 49 }, (_, i) => ept(E, .12 + 1.1 * i / 48)), hs = hi[0], he = hi[hi.length - 1];
@@ -479,20 +480,60 @@
       <filter id="eve-pf" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5"/></filter>
       <linearGradient id="eve-lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9B54A" stop-opacity="0"/><stop offset=".25" stop-color="#E9B54A"/><stop offset=".5" stop-color="#FFF1C6"/><stop offset=".78" stop-color="#E9B54A"/><stop offset="1" stop-color="#E9B54A" stop-opacity="0"/></linearGradient>
       <radialGradient id="eve-lr" gradientUnits="userSpaceOnUse" cx="${f1(crest[0])}" cy="${f1(crest[1])}" r="${f1(cr0)}" gradientTransform="translate(${pp(crest)}) scale(1 .55) translate(${f1(-crest[0])} ${f1(-crest[1])})"><stop offset="0" stop-color="#F2BE5C" stop-opacity="${desk ? .42 : .5}"/><stop offset=".45" stop-color="#B9822E" stop-opacity="${desk ? .17 : .2}"/><stop offset="1" stop-color="#6B4512" stop-opacity="0"/></radialGradient>
+      <filter id="eve-rb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${f1(3 * k + 1)}"/></filter>
+      <mask id="eve-rv" maskUnits="userSpaceOnUse" ${all}><path class="evening__reveal" d="M${orbitPath}" pathLength="1" fill="none" stroke="#fff" stroke-width="${desk ? 84 : 52}" stroke-dasharray="1 1" filter="url(#eve-rb)"/></mask>
+      <mask id="eve-wv" maskUnits="userSpaceOnUse" ${all}><path class="evening__wayreveal" d="M${way.map(pp).join('L')}" pathLength="1" fill="none" stroke="#fff" stroke-width="${desk ? 26 : 18}" stroke-linecap="round" stroke-dasharray="1 1" stroke-dashoffset="${eveFlown ? 0 : 1}"/></mask>
       <filter id="eve-b1" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5"/></filter>
       <filter id="eve-b2" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
     </defs>
     <g class="evening__dome"><path d="${dome} L ${W + 40} ${Hh + 40} L -40 ${Hh + 40} Z" fill="url(#eve-lr)"/>${mesh(dome, 1, 1.7)}${mesh(rise, .6, 1.1)}</g>
-    <g class="evening__orbit">
+    <g class="evening__orbit" mask="url(#eve-rv)">
       <g mask="url(#eve-kos)"><g mask="url(#eve-rm)"><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd" filter="url(#eve-w)" opacity=".5"/><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd" filter="url(#eve-t)" opacity=".85"/></g></g>
       <g mask="url(#eve-ko)"><g mask="url(#eve-rm)"><path d="${band}" fill="url(#eve-ra)" fill-rule="evenodd"/></g>
         <path d="M${hi.map(pp).join('L')}" fill="none" stroke="url(#eve-hl)" stroke-width="${f1(.7 * k + .2)}" stroke-linecap="round"/></g>
     </g>
-    <g class="evening__way">
+    <g class="evening__way" mask="url(#eve-wv)">
       <path mask="url(#eve-kos)" d="M${way.map(pp).join('L')}" fill="none" stroke="url(#eve-dg)" stroke-width="${f1(dw * 2.4)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}" filter="url(#eve-df)" opacity=".5"/>
       <path mask="url(#eve-ko)" d="M${way.map(pp).join('L')}" fill="none" stroke="url(#eve-dg)" stroke-width="${dw}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}"/>
-      <g transform="translate(${pp(pe)}) rotate(${f1(ang)}) scale(${f1(ps / 24 * 1000) / 1000}) translate(-11.5 -12)"><path d="${plane}" fill="#F4D35E" filter="url(#eve-pf)" opacity=".85"/><path d="${plane}" fill="url(#eve-pg)"/></g>
-    </g>`;
+    </g>
+    <g class="evening__plane"><g transform="scale(${f1(ps / 24 * 1000) / 1000}) translate(-11.5 -12)"><path d="${plane}" fill="#F4D35E" filter="url(#eve-pf)" opacity=".85"/><path d="${plane}" fill="url(#eve-pg)"/></g></g>`;
+    // the way by its length, for the plane to fly it
+    const cum = [0];
+    for (let i = 1; i < way.length; i++) cum.push(cum[i - 1] + Math.hypot(way[i][0] - way[i - 1][0], way[i][1] - way[i - 1][1]));
+    eveWay = { pts: way, cum, plane: eveSvg.querySelector('.evening__plane'), reveal: eveSvg.querySelector('.evening__wayreveal') };
+    flyTo(eveFlown ? 1 : 0);
+  }
+
+  // The plane flies its way once as the words come in, the dashes coming in behind it; if the film goes back it is
+  // back at the way's start by the time it is seen again. p: how far along (0..1).
+  let eveWay = null, eveFlown = false, eveRaf = 0, eveReset = 0;
+  function flyTo(p) {
+    if (!eveWay) return;
+    const { pts, cum, plane, reveal } = eveWay, L = cum[cum.length - 1] * p;
+    let i = 1;
+    while (i < cum.length - 1 && cum[i] < L) i++;
+    const u = (L - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]), a = pts[i - 1], b = pts[i];
+    const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u;
+    const c = pts[Math.max(0, i - 4)], d = pts[Math.min(pts.length - 1, i + 3)];
+    const ang = Math.atan2(d[1] - c[1], d[0] - c[0]) / DEG + 90;
+    plane.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    plane.style.opacity = Math.min(1, p * 12).toFixed(3);
+    reveal.style.strokeDashoffset = (1 - p).toFixed(4);
+  }
+  function eveFly(on, look) {
+    cancelAnimationFrame(eveRaf); clearTimeout(eveReset);
+    eveFlown = on;
+    if (!eveWay) return;
+    if (frozen != null && !look) { flyTo(on ? 1 : 0); return; }
+    // going back: back to the start once the lines have faded out
+    if (!on) { eveReset = setTimeout(() => flyTo(0), 320); return; }
+    const t0 = performance.now() + 560, dur = 1450;
+    const go = (now) => {
+      const t = clamp((now - t0) / dur, 0, 1), p = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      flyTo(p);
+      if (t < 1 && eveFlown) eveRaf = requestAnimationFrame(go);
+    };
+    eveRaf = requestAnimationFrame(go);
   }
 
   const titleEl = hero.querySelector('.hero__title');
@@ -1675,7 +1716,9 @@ ${coastField.toString()}`;
     const dx = S - T.end;                                   // seconds into the descent
     flag(orbit, 'is-words', S > T.words - (flags['is-words'] ? .03 : 0) && dx < .06);
     if (LAST > 1) {
+      const was = !!flags['is-in'];
       flag(evening, 'is-in', dx > DV.words - (flags['is-in'] ? .03 : 0));
+      if (flags['is-in'] !== was) eveFly(flags['is-in']);
       const dim = dx > 0 ? Math.round(ease(span(dx, DV.dim[0], DV.dim[1])) * 500) / 500 : 0;
       if (dim !== eveDim) { eveDim = dim; evening.style.setProperty('--eve-dim', dim); }
     }
@@ -2115,6 +2158,7 @@ ${coastField.toString()}`;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
     window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length }) };
     // a held film (?film=) can be moved to another point without a reload
+    window.__film.fly = (on) => eveFly(!!on, true);           // plays the evening's lines in (or back) again, to look at them
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);
     wake();
