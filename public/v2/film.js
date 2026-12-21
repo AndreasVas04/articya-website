@@ -344,6 +344,17 @@
   const eveStamp = eveCard && eveCard.querySelector('.card__stamp');
   const eveStampPlane = eveStamp && eveStamp.querySelector('.card__plane');
   const inkW = (el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().width; };
+  // Where a title's handwritten letters lie in its line box (px from the box's top): from the tallest of them to the
+  // foot of the g's tail. The hand's own ascent makes room for accents the titles do not have, so the box is no guide.
+  const inkCtx = document.createElement('canvas').getContext('2d');
+  function inkIn(el, lh) {
+    const cs = getComputedStyle(el), size = parseFloat(cs.fontSize);
+    inkCtx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+    const m = inkCtx.measureText(el.textContent.trim());
+    const fa = m.fontBoundingBoxAscent || .96 * size, fd = m.fontBoundingBoxDescent || .30 * size;
+    const base = (lh - fa - fd) / 2 + fa;
+    return { top: base - (m.actualBoundingBoxAscent || .69 * size), bottom: base + (m.actualBoundingBoxDescent || .20 * size) };
+  }
   const PLANE = 'M12 0C12-.8 11.4-1.3 10.2-1.3L2.8-1.3-4.6-10.8-6.6-10.8-2.2-1.3-8-1.2-10.4-4.7-12.1-4.7-11-.9-13-.45-13 .45-11 .9-12.1 4.7-10.4 4.7-8 1.2-2.2 1.3-6.6 10.8-4.6 10.8 2.8 1.3 10.2 1.3C11.4 1.3 12 .8 12 0Z';   // nose at +x, 25 units long, 21.6 across (the stamp's, drawn for this page)
   function layEvening() {
     if (LAST < 2 || !eveCard) return;
@@ -387,23 +398,46 @@
     cards.forEach((c) => c.style.setProperty('--k', k.toFixed(4)));
     const titles = cards.map((c) => c.querySelector('.card__title')), notes = cards.map((c) => c.querySelector('.card__notes'));
     cards.forEach((c) => px(c, C[0], C[1], C[2], C[3]));
-    // the title as large as lets the longest line of either fit its place: on a desktop two lines over the words
-    // (60 px at most, at 1), on a phone one beside the stamp (32)
+    // the title, written by the same hand, as large as lets the longest line of either fit its place: on a desktop
+    // two lines over the words (80 px at most, at 1), on a phone one beside the stamp (42)
     titles.forEach((t) => { t.style.fontSize = '100px'; t.style.width = ''; });
     const long = Math.max(...titles.map((t) => desk ? Math.max(...[...t.children].map(inkW)) : inkW(t)));
-    const TF = Math.min(desk ? 60 * k : 32, (desk ? at.w : at.row[2]) * 100 / long);
-    titles.forEach((t) => {
-      t.style.fontSize = TF.toFixed(2) + 'px';
-      if (desk) px(t, at.x, at.top, at.w);
-      else px(t, at.row[0], Math.round(at.row[1] + (at.row[3] - t.offsetHeight) / 2));
-    });
-    // the hand: the largest size at which every word of both stands on the postcard
-    const top = () => desk ? at.top + titles[0].offsetHeight + Math.round(18 * k) : at.top;
+    const TF = Math.min(desk ? 80 * k : 42, (desk ? at.w : at.row[2]) * 100 / long);
+    let inkFoot = 0;
+    const setTitles = (size) => {
+      titles.forEach((t) => { t.style.fontSize = size.toFixed(2) + 'px'; });
+      const lh = parseFloat(getComputedStyle(titles[0]).lineHeight) || size;
+      // the letters of both titles together: of their first lines, and of their last
+      const firsts = titles.map((t) => inkIn(desk ? t.children[0] : t, lh)), lasts = titles.map((t) => inkIn(desk ? t.children[t.children.length - 1] : t, lh));
+      const inkTop = Math.min(...firsts.map((b) => b.top));
+      inkFoot = Math.max(...lasts.map((b) => b.bottom)) + (desk ? lh * (titles[0].children.length - 1) : 0);
+      let titleY;
+      if (desk) {
+        // the stamp's top on the tallest letters' top
+        titleY = at.top;
+        stamp[1] = Math.round(at.top + inkTop);
+      } else {
+        // the letters (the g's tail with them) and the stamp on one row, sharing its middle; the photograph under it
+        const ih = inkFoot - inkTop, rowH = Math.max(at.row[3], ih);
+        titleY = Math.round(at.row[1] + (rowH - ih) / 2 - inkTop);
+        stamp[1] = Math.round(at.row[1] + (rowH - at.row[3]) / 2);
+        Fr[1] = Math.round(at.row[1] + rowH + 8);
+        at.top = Fr[1] + Fr[3] + 12;
+      }
+      titles.forEach((t) => { if (desk) px(t, at.x, titleY, at.w); else px(t, at.row[0], titleY); });
+    };
+    // the hand: the largest size at which every word of both stands on the postcard, the words 18 px (at 1) under
+    // the title's last letters; on a desktop the title gives up to 18% of its size before the hand gives any
+    const top = () => desk ? Math.round(at.top + Math.max(titles[0].offsetHeight, inkFoot) + 18 * k) : at.top;
     notes.forEach((n) => px(n, at.x, 0, at.w));
     let fits = false;
-    for (const [L, T2] of sizes) {
+    const shares = desk ? [1, .94, .88, .82] : [1];
+    find: for (const [L, T2] of sizes) {
       cards.forEach((c) => { c.style.setProperty('--lead', L + 'px'); c.style.setProperty('--term', T2 + 'px'); });
-      if (notes.every((n) => n.offsetHeight <= at.foot - top())) { fits = true; break; }
+      for (const f of shares) {
+        setTitles(TF * f);
+        if (notes.every((n) => n.offsetHeight <= at.foot - top())) { fits = true; break find; }
+      }
     }
     // a phone too short even for the smallest hand: the photograph gives up what the words still need, and no more
     if (!fits && !desk) {

@@ -413,15 +413,18 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   grid-area: title;
   margin: 0;
   padding-right: 44px;
-  font-family: var(--display);
-  font-weight: 780;
-  font-stretch: 110%;
-  letter-spacing: -.045em;
-  line-height: .88;
-  font-size: clamp(24px, 8.2vw, 32px);
+  font-family: var(--hand);
+  font-weight: 500;
+  line-height: 1;
+  font-size: clamp(30px, 10.7vw, 42px);
   white-space: nowrap;
   color: var(--ink);
+  transform: rotate(-1.5deg);
+  transform-origin: 0 60%;
 }
+/* each word painted after what is round it, like the sentence's figures: selected, the next word's highlight would
+   cut off a letter's run */
+.card__title span { position: relative; }
 .card__stamp {
   position: absolute;
   right: 14px;
@@ -472,7 +475,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   }
   .card__frame { aspect-ratio: .75; height: min(612px, calc(100svh - var(--nav-h) - 70px)); margin: 0; background-position: 50% 0; background-size: cover; }
   .course .card__frame { background-position: 50% 0; }
-  .card__title { padding: 20px 56px 0 0; font-size: 60px; white-space: normal; }
+  .card__title { padding: 20px 56px 0 0; font-size: 80px; line-height: .95; white-space: normal; }
   .card__title span { display: block; }
   .card__notes { width: min(394px, 32vw); padding-top: 18px; }
   .card__stamp { right: 36px; top: 34px; width: 44px; height: 52px; }
