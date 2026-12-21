@@ -680,7 +680,7 @@
     crsFrameEl.appendChild(crsSky);
     ['far', 'mid', 'near'].forEach((n, i) => {
       const im = new Image();
-      im.className = 'course__land'; im.alt = ''; im.decoding = 'async';
+      im.className = 'course__land'; im.alt = ''; im.decoding = 'async'; im.draggable = false;
       im.style.setProperty('--lag', MORN.lag[i] + 's');
       crsLand.push(im);
       crsFrameEl.appendChild(im);

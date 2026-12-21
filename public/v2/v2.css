@@ -509,6 +509,9 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .course__title .ln { position: absolute; overflow: hidden; padding: .14em .22em .36em; }
 .film.is-act .course__frame { position: absolute; margin: 0; aspect-ratio: auto; background: none; }
 .film.is-act .course__frame > * { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+/* the photographs are pictures, not text: a selection that runs over them leaves them as they are */
+.film__canvas, .hero__sky, .course__frame, .course__frame *, .nav__logo { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.film.is-act .course.is-in .course__inner > .course__frame { pointer-events: none; }
 .film.is-act .course__land { transform: translate3d(0, var(--sink, 0px), 0); transition: transform .3s ease-in; }
 .film.is-act .course.is-land .course__land { transform: none; transition: transform 1s cubic-bezier(.33, 1, .68, 1) var(--lag, 0s); }
 .film.is-act .course__text { position: absolute; max-width: none; padding: 0; opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
