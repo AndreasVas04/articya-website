@@ -180,13 +180,16 @@
   };
   // ── the turn, in seconds from the moment it starts (S - STOPS[2]) ──
   // A third scroll, at the evening: the postcard turns over to the next, and the plane is what turns it. It leaves its
-  // stamp and goes out over the right edge, comes back in near and crosses the window right to left; as it passes the
-  // postcard's middle the postcard turns, Youth Exchanges away to edge-on and Training Courses round to rest, a little
-  // past and back (layTurn).
+  // stamp and goes out over the right edge, comes straight back in near and crosses the window right to left; as it
+  // passes the postcard's middle the postcard turns, Youth Exchanges away to edge-on and Training Courses round to rest
+  // (layTurn): one turn, as fast leaving the edge as it came to it, and past nothing. It was 1.62 s, the turn not
+  // begun till 0.77 s, with a jolt at the edge (12.7 to 10 degrees a frame) and 4.8 degrees past and back at the end.
   const SL = {
-    lift: [0, .56],           // the plane off its stamp, quickening, and out at the right
-    cross: [.70, 1.34],       // back in near (2.4x, 2x on a phone) and across the window right to left
-    end: 1.62,                // where it stops: Training Courses at rest
+    lift: [0, .36],           // the plane off its stamp, quickening, and out at the right
+    cross: [.40, .98],        // back in near (2.4x, 2x on a phone) and across the window right to left
+    away: .24,                // Youth Exchanges to edge-on, quickening (x^2), as the plane comes to the middle
+    round: .50,               // Training Courses from edge-on to rest, slowing, from the speed the other left it at
+    end: 1.20,                // where it stops: Training Courses at rest
   };
   // the island on the Earth and on the flag (tools/island.py): the map of its coast, and how the ground (km east and
   // south of `origin`) lies on the photograph (its pixels): scale, the north-south squash, the turn, where `origin` is
@@ -646,7 +649,10 @@
     const [cx, cy, cw, ch] = cardBox, mid = cx + cw / 2;
     let tMid = SL.cross[1];
     for (let x = SL.cross[0]; x <= SL.cross[1]; x += .002) if (across(x) <= mid) { tMid = x; break; }
-    TG = { p0, s0, yS, big: desk ? 2.4 * cardK : 2, OUT, across, FL: [tMid - .32, tMid, Math.min(SL.end, tMid + .56)], origin: `${(cx + cw / 2).toFixed(1)}px ${(cy + ch / 2).toFixed(1)}px` };
+    // the halves of the turn about the plane's passing; Training Courses' ease (1 - (1 - v)^q) leaves the edge at the
+    // speed Youth Exchanges' (u^2) reaches it with: q = 2 x round / away
+    const f2 = Math.min(SL.end, tMid + SL.round);
+    TG = { p0, s0, yS, big: desk ? 2.4 * cardK : 2, OUT, across, FL: [tMid - SL.away, tMid, f2], q: 2 * (f2 - tMid) / SL.away, origin: `${(cx + cw / 2).toFixed(1)}px ${(cy + ch / 2).toFixed(1)}px` };
   }
 
   // ── the turn ──────────────────────────────────────────────────────
@@ -654,8 +660,7 @@
   // was; at the end Training Courses is at rest and the evening is neither seen nor drawn. The evening's postcard is
   // the canvas (its photograph) and the section over it (its paper and words): both turn as one.
   const eio3 = (x) => { x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-  const eIn3 = (x) => clamp(x, 0, 1) ** 3, eOut3 = (x) => 1 - (1 - clamp(x, 0, 1)) ** 3;
-  const backOut = (x, s) => { x = clamp(x, 0, 1) - 1; return x * x * ((s + 1) * x + s) + 1; };
+  const eOut3 = (x) => 1 - (1 - clamp(x, 0, 1)) ** 3;
   const crsCls = {};
   const cflag = (name, on) => { if (crsCls[name] === on) return; crsCls[name] = on; course.classList.toggle(name, on); };
   const turnTf = (ry, z, sc) => `perspective(2000px) translateZ(${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
@@ -678,12 +683,15 @@
     if (x === turnX) return;
     const was = turnX;
     turnX = x;
-    const g = TG, on = x > 1e-4, done = x >= SL.end - 1e-4, [f0, f1, f2] = g.FL;
+    const g = TG, on = x > 1e-4, [f0, f1, f2] = g.FL;
+    // at rest from 0.05 s short of the end: what is left of the turn there is under a hundredth of a degree, and the
+    // playhead's own last glide into its stop would hold the words back from being selected for a second more
+    const done = x >= f2 - .05;
     // the plane: off its stamp and out at the right, gold to the sun's; back in near, across
     let pose = null;
     if (on && x < SL.lift[1]) {
-      const q = span(x, 0, SL.lift[1]), [ax, ay, aa] = g.OUT.at((.8 * q * q * q + .2 * q) * g.OUT.L), c = span(x, .06, .36);
-      pose = [ax, ay, mix(-38, aa, eOut3(span(x, 0, .22))), mix(g.s0, desk ? 1.3 * cardK : 1.1, eio3(q)), `rgb(${Math.round(mix(217, 244, c))}, ${Math.round(mix(174, 211, c))}, ${Math.round(mix(58, 94, c))})`];
+      const L1 = SL.lift[1], q = span(x, 0, L1), [ax, ay, aa] = g.OUT.at((.8 * q * q * q + .2 * q) * g.OUT.L), c = span(x, .11 * L1, .64 * L1);
+      pose = [ax, ay, mix(-38, aa, eOut3(span(x, 0, .39 * L1))), mix(g.s0, desk ? 1.3 * cardK : 1.1, eio3(q)), `rgb(${Math.round(mix(217, 244, c))}, ${Math.round(mix(174, 211, c))}, ${Math.round(mix(58, 94, c))})`];
     } else if (x >= SL.cross[0] && x < SL.cross[1]) pose = [g.across(x), g.yS, 180, g.big, '#F4D35E'];
     if (eveStampPlane) eveStampPlane.style.opacity = on ? '0' : '';
     flyer.style.visibility = pose ? 'visible' : 'hidden';
@@ -694,10 +702,10 @@
       flyer.style.filter = pose[3] > 1.15 ? `drop-shadow(0 ${(3 + 4 * pose[3]).toFixed(1)}px ${(3 + 4 * pose[3]).toFixed(1)}px rgba(0, 0, 0, .4))` : '';
     }
     // the postcards turn as the plane passes their middle
-    const eveOn = x < f1, u = eIn3(span(x, f0, f1)), v = span(x, f1, f2);
-    const ryE = -90 * u, ryC = 90 - 90 * backOut(v, 1.2);
+    const eveOn = x < f1, u = span(x, f0, f1) ** 2, v = 1 - (1 - span(x, f1, f2)) ** g.q;
+    const ryE = -90 * u, ryC = 90 - 90 * v;
     const tfE = on && eveOn && u > 0 ? turnTf(ryE, 30 * u, 1 - .05 * u) : '';
-    const tfC = !eveOn && v < 1 ? turnTf(ryC, 30 * (1 - eOut3(v)), .95 + .05 * eOut3(v)) : '';
+    const tfC = !eveOn && !done ? turnTf(ryC, 30 * (1 - v), .95 + .05 * v) : '';
     canvas.style.transformOrigin = evening.style.transformOrigin = course.style.transformOrigin = g.origin;
     canvas.style.transform = evening.style.transform = tfE;
     course.style.transform = tfC;
