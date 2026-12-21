@@ -418,7 +418,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   line-height: 1;
   font-size: clamp(30px, 10.7vw, 42px);
   white-space: nowrap;
-  color: var(--ink);
+  color: var(--sepia);
   transform: rotate(-1.5deg);
   transform-origin: 0 60%;
 }
