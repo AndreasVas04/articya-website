@@ -808,18 +808,21 @@
     '  sd=(mix(t.r*65280.+t.g*255.,t.b*65280.+t.a*255.,uDeep.z)/65535.*2.-1.)*uGeo.y;}',
     ' float bk=-(sd+uGeo.w)*uWipe.x/uWipe.y;',
     ' float show=smoothstep(-.8,.8,bk)*uWipe.w;',
-    ' vec2 vn=vg+uSlip.xy,vf=vr+uSlip.zw;',
+    ' vec2 vn=vg+uSlip.xy;',
     ' vec3 Sh=texture2D(uRoom,vn).rgb;',
-    // on the way in: the photograph's own room laid with the group, on the far room of the dolly
-    ' vec3 Ff=roomAt(vf,uSee.x)*step(0.,vf.x)*step(vf.x,1.)*step(0.,vf.y)*step(vf.y,1.);',
-    ' vec3 Rw=mix(Ff,Sh,frame(vn));',
-    // at rest: the photograph exactly (the group on its own room), inside its frame; round the frame the room has gone,
-    // and the page's ground under the canvas is what shows: the space of the descent, the forest's green coming in over
-    // it as the room goes (--eve-dim, the same curve)
+    // On the way in the photograph's edges are soft, and past them there is no room at all: the page's green. (An
+    // enlarged room round it once filled the window there: its edge, a green chair, a band of wood, drawn four times
+    // its size, stood beside the photograph as stripes.) Only the photograph's own pixels are ever read: none past its
+    // edge, where the picture would only repeat its last column.
+    ' float ip=step(0.,vn.x)*step(vn.x,1.)*step(0.,vn.y)*step(vn.y,1.)*mix(frame(vn),1.,uPool.z);',
+    // at rest: the photograph exactly (the group on its own room), inside its frame; round the frame the room's light
+    // goes down and the page's ground under the canvas is what shows: the space of the descent, the forest's green
+    // coming in over it as the room goes (--eve-dim, the same curve). Past the photograph the green stays the green.
     ' float A=mix(1.,inFrame(p),uPool.z);',
     ' f*=A;',
-    ' vec3 R=mix(Rw,Sh,uPool.z)*A,G0=mix(SPACE,FOREST,uPool.z);',
-    ' vec3 c=(f.rgb+(1.-f.a)*max(R-(1.-A)*G0,0.))*uSee.w;',
+    ' vec3 G0=mix(SPACE,FOREST,uPool.z);',
+    ' vec3 Rm=mix(FOREST-(1.-A)*G0,max(Sh*A-(1.-A)*G0,0.),ip);',
+    ' vec3 c=(f.rgb+(1.-f.a)*Rm)*uSee.w;',
     // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
     ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/4.)*smoothstep(-.5,1.5,bk);',
     ' float al=f.a+(1.-f.a)*A;',
