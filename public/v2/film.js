@@ -509,14 +509,12 @@
   // ── Training Courses' place on the window ─────────────────────────
   // As the evening's, line for line: the same rules for the title (never larger than the evening's), the frame and the
   // words. The photograph is the morning's three planes (rooms/*.webp, tools/rooms.py) on its own sky (rooms/sky.json),
-  // as wide as the frame, its foot on the frame's foot: at rest the three planes on the sky are the photograph. Its
-  // route is the evening's, from beside "Training" to the frame's corner, a dot every 6 px, without the plane: the
-  // plane brought this page and flew on.
+  // as wide as the frame, its foot on the frame's foot: at rest the three planes on the sky are the photograph. No
+  // route and no plane: the plane brought this page and flew on.
   const MORN = { W: 1536, H: 2048, sink: [.42, .58, .74], lag: [.22, .11, 0] };   // far, mid, near: how far down each starts, its delay
   const crsLn = course ? [...course.querySelectorAll('.course__title .ln')] : [];
   const crsLead = course && course.querySelector('.course__lead');
   const crsTerms = course && course.querySelector('.course__terms');
-  const crsSvg = course && course.querySelector('.course__lines');
   const crsFrameEl = course && course.querySelector('.course__frame');
   const crsLand = [];
   let eveF = 140, crsFrame = [0, 0, 300, 400], crsPhoto = [0, 0, 300, 400], crsSky = null, skyData = null, skyKey = '';
@@ -588,7 +586,6 @@
     crsPhoto = [0, fh - bh, fw, bh];
     crsLand.forEach((im, i) => { px(im, 0, Math.round((fh - bh) * 10) / 10, fw, Math.round(bh * 10) / 10); im.style.setProperty('--sink', (fh * MORN.sink[i]).toFixed(1) + 'px'); });
     drawMorningSky();
-    crsLines({ F, B1, fx, fy });
     laySlide();
   }
 
@@ -623,22 +620,6 @@
       const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
       return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
     };
-  }
-
-  function crsLines({ F, B1, fx, fy }) {
-    const f1 = (v) => Math.round(v * 10) / 10, gold = '#F4D35E';
-    crsSvg.setAttribute('width', W); crsSvg.setAttribute('height', Hh); crsSvg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
-    const r = document.createRange();
-    r.selectNodeContents(crsLn[0].firstElementChild);
-    const a = [r.getBoundingClientRect().right - stage.getBoundingClientRect().left + .33 * F, B1 - .36 * F];
-    const c = desk ? [(a[0] + fx) / 2, fy - 54] : [W - 110, a[1] + 10];
-    const b = desk ? [fx - 20, fy + 14] : [W - 34, fy - 8];
-    const P = [];
-    for (let i = 0; i <= 240; i++) { const t = i / 240, u = 1 - t; P.push([u * u * a[0] + 2 * t * u * c[0] + t * t * b[0], u * u * a[1] + 2 * t * u * c[1] + t * t * b[1]]); }
-    const { at, L } = pathOf(P), ring = desk ? 5.5 : 4.5, dots = [];
-    for (let s = 7; s < L - ring - 4; s += 6) dots.push(at(s));
-    crsSvg.innerHTML = `<g fill="${gold}">${dots.map((p) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${desk ? .85 : .75}" fill-opacity=".5"/>`).join('')}<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${desk ? 3.5 : 3}"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${desk ? 2 : 1.6}"/></g>
-      <circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${ring}" fill="none" stroke="${gold}" stroke-width="1.4"/>`;
   }
 
   // The morning's sky: a uniform cubic B-spline over a coarse grid of the photograph's own sky colours, the same the

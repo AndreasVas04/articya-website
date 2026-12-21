@@ -387,7 +387,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 }
 .evening__title .ln, .course__title .ln { display: block; }
 .evening__title .ln > span, .course__title .ln > span { display: block; width: max-content; }
-.evening__lines, .course__lines { display: none; }
+.evening__lines { display: none; }
 .evening__frame, .course__frame {
   position: relative;
   order: 1;
@@ -485,7 +485,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 
 /* ── Training Courses: the fourth stop ───────────────────────────── */
 /* The evening's anatomy in the morning, laid as the evening is (film.js, layCourse): the circle outside the cabin, its
-   title, its words, and the route the plane would fly, without the plane: it pulled this page in and flew on. One
+   title and its words, and no route: the plane pulled this page in and flew on. One
    more scroll at the evening and the page changes (film.js, slide): the plane runs out its route, through its ring,
    comes back near and crosses the window right to left; behind it, cut by the bow of its wake, this page comes in
    from the right over the evening, which falls back into the dark as a card. Its title comes set; its land comes up
@@ -507,7 +507,6 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .course.is-in .course__inner > * { pointer-events: auto; }
 .film.is-act .course__title { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; }
 .film.is-act .course__title .ln { position: absolute; overflow: hidden; padding: .14em .22em .36em; }
-.film.is-act .course__lines { display: block; position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .film.is-act .course__frame { position: absolute; margin: 0; aspect-ratio: auto; background: none; }
 .film.is-act .course__frame > * { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
 .film.is-act .course__land { transform: translate3d(0, var(--sink, 0px), 0); transition: transform .3s ease-in; }
