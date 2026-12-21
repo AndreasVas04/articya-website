@@ -363,7 +363,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
    words right under the title; on a phone the title above it and the words under it, all of it on one screen. Laid
    out first as a still, which is what stands without script, without WebGL and under reduced motion: the still has no
    route. */
-.evening {
+.evening, .course {
   position: relative;
   display: grid;
   align-content: start;
@@ -375,7 +375,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 }
 /* the forest's green, flat: no glow anywhere, so nothing to band either */
 .evening__ground { position: absolute; inset: 0; pointer-events: none; background: var(--forest); }
-.evening__title {
+.evening__title, .course__title {
   position: relative;
   margin: 0 0 18px -.04em;
   font-family: var(--display);
@@ -385,10 +385,10 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   line-height: .9;
   font-size: min(13vw, 8.6svh);
 }
-.evening__title .ln { display: block; }
-.evening__title .ln > span { display: block; width: max-content; }
-.evening__lines { display: none; }
-.evening__frame {
+.evening__title .ln, .course__title .ln { display: block; }
+.evening__title .ln > span, .course__title .ln > span { display: block; width: max-content; }
+.evening__lines, .course__lines { display: none; }
+.evening__frame, .course__frame {
   position: relative;
   order: 1;
   aspect-ratio: 5 / 4.2;
@@ -396,10 +396,12 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   border-radius: 2px;
   background: url(evening/photo.webp) 50% 100% / 100% auto no-repeat;
 }
-.evening__text { position: relative; order: 2; margin: 0; max-width: 46ch; }
+.course__frame { background-image: url(rooms/morning.webp); overflow: hidden; }
+.course__inner { display: contents; }
+.evening__text, .course__text { position: relative; order: 2; margin: 0; max-width: 46ch; }
 /* the paragraph's first sentence is its lead, its two numbers in the sun; the other four are the exchange's terms,
    each behind a short line of the sun, and on a desktop a hairline between them */
-.evening__lead {
+.evening__lead, .course__lead {
   display: block;
   position: relative;
   font-family: var(--display);
@@ -411,9 +413,9 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   color: var(--cloud);
   text-wrap: balance;
 }
-.evening__lead em { font-style: normal; color: var(--sun); white-space: nowrap; }
-.evening__terms { display: block; margin-top: 10px; }
-.evening__terms > span {
+.evening__lead em, .course__lead em { font-style: normal; color: var(--sun); white-space: nowrap; }
+.evening__terms, .course__terms { display: block; margin-top: 10px; }
+.evening__terms > span, .course__terms > span {
   display: block;
   position: relative;
   padding-left: 26px;
@@ -422,15 +424,15 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   line-height: 1.36;
   color: rgba(241, 245, 250, .8);
 }
-.evening__terms > span + span { margin-top: 6px; }
-.evening__terms > span::before { content: ""; position: absolute; left: 0; top: .72em; width: 14px; height: 2px; background: var(--sun); }
-.evening ::selection { background: var(--sun); color: var(--ink); }
-.evening :focus-visible { outline-color: var(--cloud); }
+.evening__terms > span + span, .course__terms > span + span { margin-top: 6px; }
+.evening__terms > span::before, .course__terms > span::before { content: ""; position: absolute; left: 0; top: .72em; width: 14px; height: 2px; background: var(--sun); }
+.evening ::selection, .course ::selection { background: var(--sun); color: var(--ink); }
+.evening :focus-visible, .course :focus-visible { outline-color: var(--cloud); }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
   /* on a desktop the photograph stands at the right, as tall as the window under the bar; the words at its left */
-  .evening { grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; padding-left: calc(2 * var(--gutter)); }
-  .evening__title { grid-column: 1; font-size: min(7.8vw, 13.4svh); margin: 3svh 0 4svh -.04em; }
-  .evening__frame {
+  .evening, .course { grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; padding-left: calc(2 * var(--gutter)); }
+  .evening__title, .course__title { grid-column: 1; font-size: min(7.8vw, 13.4svh); margin: 3svh 0 4svh -.04em; }
+  .evening__frame, .course__frame {
     grid-column: 2;
     grid-row: 1 / span 3;
     height: calc(100svh - var(--nav-h) - 24px - 26px);
@@ -438,12 +440,12 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
     margin: 0;
     background-position: 50% 100%;
   }
-  .evening__text { grid-column: 1; }
-  .evening__lead { font-size: clamp(24px, 2.35vw, 34px); }
-  .evening__terms { margin-top: 30px; }
-  .evening__terms > span { font-size: 17px; }
-  .evening__terms > span + span { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(241, 245, 250, .1); }
-  .evening__terms > span + span::before { top: calc(12px + .72em); }
+  .evening__text, .course__text { grid-column: 1; }
+  .evening__lead, .course__lead { font-size: clamp(24px, 2.35vw, 34px); }
+  .evening__terms, .course__terms { margin-top: 30px; }
+  .evening__terms > span, .course__terms > span { font-size: 17px; }
+  .evening__terms > span + span, .course__terms > span + span { margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(241, 245, 250, .1); }
+  .evening__terms > span + span::before, .course__terms > span + span::before { top: calc(12px + .72em); }
 }
 
 /* With WebGL it is the film's third stop, in the same stage: one more scroll at "What we do" plays the descent into it
@@ -480,6 +482,50 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening.is-in .evening__lines { opacity: 1; transition: opacity .4s ease .3s; }
 .film.is-act .evening__text { opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
 .film.is-act .evening.is-in .evening__text { opacity: 1; transform: none; transition: opacity .8s ease .34s, transform 1s var(--ease-out) .34s; }
+
+/* ── Training Courses: the fourth stop ───────────────────────────── */
+/* The evening's anatomy in the morning, laid as the evening is (film.js, layCourse): the circle outside the cabin, its
+   title, its words, and the route the plane would fly, without the plane: it pulled this page in and flew on. One
+   more scroll at the evening and the page changes (film.js, slide): the plane runs out its route, through its ring,
+   comes back near and crosses the window right to left; behind it, cut by the bow of its wake, this page comes in
+   from the right over the evening, which falls back into the dark as a card. Its title comes set; its land comes up
+   in its three planes, the nearest first, and its words after the bow, on their own clock. */
+.film.is-act .course {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: block;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  clip-path: inset(0 0 0 100%);
+}
+.film.is-act .course.is-on { visibility: visible; }
+.film.is-act .course__inner { display: block; position: absolute; inset: 0; }
+.film.is-act .course.is-in .course__inner > * { pointer-events: auto; }
+.film.is-act .course__title { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; }
+.film.is-act .course__title .ln { position: absolute; overflow: hidden; padding: .14em .22em .36em; }
+.film.is-act .course__lines { display: block; position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.film.is-act .course__frame { position: absolute; margin: 0; aspect-ratio: auto; background: none; }
+.film.is-act .course__frame > * { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+.film.is-act .course__land { transform: translate3d(0, var(--sink, 0px), 0); transition: transform .3s ease-in; }
+.film.is-act .course.is-land .course__land { transform: none; transition: transform 1s cubic-bezier(.33, 1, .68, 1) var(--lag, 0s); }
+.film.is-act .course__text { position: absolute; max-width: none; padding: 0; opacity: 0; transform: translateY(14px); transition: opacity .25s ease, transform .3s ease; }
+.film.is-act .course.is-in .course__text { opacity: 1; transform: none; transition: opacity .8s ease, transform 1s var(--ease-out); }
+.film.is-act .course__terms > span { font-size: var(--terms, 16px); }
+/* the slide's own: the dark the evening falls back into, the bow of the wake, the plane */
+.film__shade, .film__bow, .film__flyer { display: none; }
+.film.is-act .film__shade { display: block; position: absolute; inset: 0; z-index: 3; background: #000; opacity: 0; pointer-events: none; }
+.film.is-act .film__bow { display: block; position: absolute; left: 0; top: 0; z-index: 4; overflow: visible; pointer-events: none; visibility: hidden; }
+.film.is-act .film__flyer { display: block; position: absolute; left: 0; top: 0; z-index: 4; width: 0; height: 0; pointer-events: none; visibility: hidden; }
+.film.is-act .film__flyer svg { display: block; overflow: visible; }
+.film.is-act.is-slide .film__stage { background: #07110D; }
+/* while it slides the evening and the new page each go as one piece, painted once */
+.film.is-act.is-slide .film__canvas,
+.film.is-act.is-slide .evening,
+.film.is-act.is-slide .course__inner { will-change: transform; }
 
 .foot {
   background: var(--forest);

@@ -1,9 +1,10 @@
 /* ArtiCYa v2 — the film. The hero, "What we do" and the evening of Youth Exchanges share one frame and one WebGL
  * canvas, so nothing between them is ever an empty screen and the compositor sees a single surface the whole way.
  *
- * One scroll is one stop: short of the evening the page does not scroll, and a scroll of any kind plays the film on
- * to the next stop by itself (the take-off, then the descent). At the evening the page scrolls on as usual, and a
- * scroll up at its top plays the film back a stop. Everything in it moves one way: nothing rises to fall again.
+ * One scroll is one stop: short of the last the page does not scroll, and a scroll of any kind plays the film on to
+ * the next stop by itself (the take-off, the descent, the slide). At the last, Training Courses, the page scrolls on as
+ * usual, and a scroll up at its top plays the film back a stop. Everything in it moves one way: nothing rises to fall
+ * again.
  *
  *  1. The hero. One photograph (IMG_4585) cut into five planes whose pixels are the photograph's own; at rest the
  *     composite is the photograph.
@@ -26,6 +27,10 @@
  *     out of focus, and the photograph settles whole, unframed, while the room round it goes (AboutImage1, cut
  *     by tools/evening.py). The title beside it in white; from by its first word one route of gold flies for the
  *     photograph's corner, a plane at its head.
+ *  6. The slide (a third scroll): the page changes. The plane runs out its route, through its ring, and comes back in
+ *     from the right, near, to cross the window right to left; behind it, cut by the bow of its wake, Training Courses
+ *     comes in from the right over the evening, which falls back into the dark as a card. The plane flies on: the new
+ *     page has its route, not its plane (AboutImage2, in the three planes of tools/rooms.py).
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
@@ -33,7 +38,7 @@
  *
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
  * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload. The
- * descent is S = 3.02 + x; the evening rests at 6.52. ?svh=694 lays the evening as under a phone's bars that leave
+ * descent is S = 3.02 + x; the evening rests at 6.52, the slide is S = 6.52 + x and Training Courses rests at 7.84. ?svh=694 lays the evening as under a phone's bars that leave
  * the window 694 px; ?dpr=3 draws at a phone's full density.
  */
 (() => {
@@ -48,6 +53,10 @@
   const evening = film.querySelector('[data-evening]');
   const eveTitle = evening && evening.querySelector('.evening__title');
   const eveText = evening && evening.querySelector('.evening__text');
+  const course = evening && film.querySelector('[data-course]');
+  const crsInner = course && course.querySelector('.course__inner');
+  const crsTitle = course && course.querySelector('.course__title');
+  const crsText = course && course.querySelector('.course__text');
   const sky = film.querySelector('.hero__sky');
   const cta = hero.querySelector('.hero__cta');
   const navEl = document.querySelector('.nav');
@@ -140,6 +149,19 @@
     dim: [2.22, 3.26],        // the room's light down
     words: 3.18,              // the words come in
     end: 3.50,                // where it stops
+  };
+  // ── the slide, in seconds from the moment it starts (S - STOPS[2]) ──
+  // A third scroll, at the evening: the page changes, and the plane is what changes it. It runs out its route and
+  // through its ring, goes out beyond the photograph and comes back in from the right, near, to cross the window right
+  // to left at mid-height; its wake is the new page's edge, a bow of gold from the window's top to its foot. Ahead of
+  // it the evening falls back into the dark as a card; behind it Training Courses comes in from the right over it.
+  const SL = {
+    run: [0, .30],            // the plane runs out its route and through its ring (which opens and goes)
+    turn: [.30, .68],         // over the photograph, out at the right and back in at the crossing's height, 3x near (2.5x on a phone)
+    cross: [.68, 1.32],       // right to left across the window: the bow's point; the new page's content from 0.30 of the window (0.34) to its place
+    card: [.42, 1.26],        // the evening becomes a card: 0.90 of itself, 0.20 of the window (0.24 on a phone) to the left, half its light
+    land: .72,                // the morning's land comes up in its three planes (on its own clock)
+    end: 1.32,                // where it stops
   };
   // the island on the Earth and on the flag (tools/island.py): the map of its coast, and how the ground (km east and
   // south of `origin`) lies on the photograph (its pixels): scale, the north-south squash, the turn, where `origin` is
@@ -272,6 +294,7 @@
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
 
     navBottom = navEl ? navEl.offsetHeight : 0;
+    restDrawn = false;
     settle();
     place();
     layEvening();
@@ -300,6 +323,7 @@
   const CAP = .686;                                       // Archivo's capitals, in ems (its own metrics: Y, H, E)
   function layEvening() {
     if (LAST < 2 || !eveLn.length) return;
+    clearSlide();                                           // laid out and measured as at rest
     const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;
     const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
     const ar = EVE.W / EVE.H, gut = clamp(.039 * W, 20, 56), nav = navBottom || (desk ? 104 : 76);
@@ -412,6 +436,8 @@
     }
     const D = (lo + hi) / 2, nu = Math.asin(Math.sin(alpha) / D);
     eveMatch = { alt: D - 1, phi: nu - Math.atan(ya / FOCAL), ya, xs, head: ISLE.turn / DEG, sc };
+    eveF = F;
+    layCourse();
   }
 
   // ── the evening's route ─────────────────────────────────────────────
@@ -444,11 +470,11 @@
     const dots = [];
     for (let s = 7; s < L - ring - 4; s += 6) dots.push(s);
     eveSvg.innerHTML = `<defs><linearGradient id="eve-rg" gradientUnits="userSpaceOnUse" x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}"><stop offset="0" stop-color="${gold}" stop-opacity=".35"/><stop offset=".4" stop-color="${gold}" stop-opacity=".95"/><stop offset="1" stop-color="${gold}"/></linearGradient></defs>
-      <g fill="${gold}">${dots.map((s) => { const p = at(s); return `<circle class="evening__dot" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${desk ? .85 : .75}" fill-opacity=".5"/>`; }).join('')}<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${desk ? 3.5 : 3}"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${desk ? 2 : 1.6}"/></g>
-      <circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${ring}" fill="none" stroke="${gold}" stroke-width="1.4"/>
+      <g fill="${gold}">${dots.map((s) => { const p = at(s); return `<circle class="evening__dot" cx="${f1(p[0])}" cy="${f1(p[1])}" r="${desk ? .85 : .75}" fill-opacity=".5"/>`; }).join('')}<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${desk ? 3.5 : 3}"/><circle class="evening__hub" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${desk ? 2 : 1.6}"/></g>
+      <circle class="evening__ring" cx="${f1(b[0])}" cy="${f1(b[1])}" r="${ring}" fill="none" stroke="${gold}" stroke-width="1.4"/>
       <polyline class="evening__flown" points="${P.map((p) => f1(p[0]) + ',' + f1(p[1])).join(' ')}" fill="none" stroke="url(#eve-rg)" stroke-width="${desk ? 1.6 : 1.4}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="0 ${Math.ceil(L + 20)}"/>
       <g class="evening__plane"><path d="${PLANE}" transform="scale(${ps.toFixed(4)})" fill="${gold}"/></g>`;
-    eveRoute = { at, L, rest: .64 * L, behind: 13 * ps + 2.5, ahead: 12 * ps + 5, plane: eveSvg.querySelector('.evening__plane'), flown: eveSvg.querySelector('.evening__flown'), dots: [...eveSvg.querySelectorAll('.evening__dot')].map((el, i) => [dots[i], el]) };
+    eveRoute = { at, L, rest: .64 * L, behind: 13 * ps + 2.5, ahead: 12 * ps + 5, ps, ringR: ring, plane: eveSvg.querySelector('.evening__plane'), flown: eveSvg.querySelector('.evening__flown'), ring: eveSvg.querySelector('.evening__ring'), hub: eveSvg.querySelector('.evening__hub'), dots: [...eveSvg.querySelectorAll('.evening__dot')].map((el, i) => [dots[i], el]) };
     flyTo(eveFlown ? 1 : 0, eveFlown ? 1 : 0);
   }
 
@@ -478,6 +504,333 @@
       if (t < 1 && eveFlown) eveRaf = requestAnimationFrame(go);
     };
     eveRaf = requestAnimationFrame(go);
+  }
+
+  // ── Training Courses' place on the window ─────────────────────────
+  // As the evening's, line for line: the same rules for the title (never larger than the evening's), the frame and the
+  // words. The photograph is the morning's three planes (rooms/*.webp, tools/rooms.py) on its own sky (rooms/sky.json),
+  // as wide as the frame, its foot on the frame's foot: at rest the three planes on the sky are the photograph. Its
+  // route is the evening's, from beside "Training" to the frame's corner, a dot every 6 px, without the plane: the
+  // plane brought this page and flew on.
+  const MORN = { W: 1536, H: 2048, sink: [.42, .58, .74], lag: [.22, .11, 0] };   // far, mid, near: how far down each starts, its delay
+  const crsLn = course ? [...course.querySelectorAll('.course__title .ln')] : [];
+  const crsLead = course && course.querySelector('.course__lead');
+  const crsTerms = course && course.querySelector('.course__terms');
+  const crsSvg = course && course.querySelector('.course__lines');
+  const crsFrameEl = course && course.querySelector('.course__frame');
+  const crsLand = [];
+  let eveF = 140, crsFrame = [0, 0, 300, 400], crsPhoto = [0, 0, 300, 400], crsSky = null, skyData = null, skyKey = '';
+  let shade = null, bow = null, flyer = null, flyerPath = null, courseReady = false, courseAsked = false;
+  function layCourse() {
+    if (LAST < 3 || !crsLn.length || !crsSky) return;
+    const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;
+    const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
+    const gut = clamp(.039 * W, 20, 56), nav = navBottom || (desk ? 104 : 76);
+    const [s1, s2] = crsLn.map((l) => l.firstElementChild);
+    crsTitle.style.fontSize = '100px';
+    const wmax = Math.max(s1.getBoundingClientRect().width, s2.getBoundingClientRect().width) / 100;
+    const mark = document.createElement('i');
+    mark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    s1.appendChild(mark);
+    const baseOff = (mark.getBoundingClientRect().top - s1.getBoundingClientRect().top) / 100;
+    mark.remove();
+    let F, x1, B1, B2, fx, fy, fw, fh, tx, ty, tw;
+    const setText = (lf, x, w) => {
+      crsLead.style.fontSize = lf.toFixed(1) + 'px';
+      crsText.style.left = x + 'px'; crsText.style.width = w + 'px';
+      return crsText.offsetHeight;
+    };
+    if (desk) {
+      crsTerms.style.marginTop = ''; [...crsTerms.children].forEach((c) => { c.style.marginTop = ''; });
+      fy = Math.round(nav + 24);
+      fh = Math.round(foot - 26 - fy);
+      fw = Math.round(Math.min(.75 * fh / (EVE.crop.desk[1] - EVE.crop.desk[0]), .47 * W));
+      if (.75 * fh / fw > .95) fh = Math.round(.95 * fw / .75);
+      fx = Math.round(W - gut - fw);
+      x1 = Math.round(2 * gut);
+      F = Math.min(clamp((fx - 84 - x1) / wmax, 56, 140), eveF);
+      tx = x1; tw = fx - 72 - tx;
+      crsTerms.style.setProperty('--terms', (W <= 1232 ? 17 : W <= 1440 ? 17 + 2 * (W - 1232) / 208 : Math.min(20, 19 + (W - 1440) / 480)).toFixed(1) + 'px');
+      for (let i = 0; i < 8; i++) {
+        B1 = fy + CAP * F; B2 = B1 + .9 * F;
+        const h = setText(clamp(.3 * F, 22, 38), tx, tw);
+        ty = Math.round(B2 + .3 * F + 36);
+        if (ty + h <= fy + fh + 4 || F <= 56) break;
+        F *= .94;
+      }
+    } else {
+      const gx = Math.round(gut + 4);
+      x1 = gx; fx = gx; fw = W - 2 * gx; tx = gx; tw = W - 2 * gx;
+      F = Math.min(clamp(.117 * W, 38, 110), (W - 2 * gx) / wmax, eveF);
+      let lf = clamp(.0485 * W, 17, 30);
+      crsTerms.style.setProperty('--terms', W >= 600 ? '18px' : '16px');
+      let gapT = 10;
+      const spacing = (top, gap) => { crsTerms.style.marginTop = top + 'px'; [...crsTerms.children].forEach((c, j) => { c.style.marginTop = j ? gap + 'px' : ''; }); };
+      spacing(10, 6);
+      for (let i = 0; i < 9; i++) {
+        B1 = nav - 2 + CAP * F; B2 = B1 + .9 * F;
+        fy = Math.round(B2 + .22 * F + 8);
+        const h = setText(lf, tx, tw);
+        fh = Math.round(clamp(foot - 6 - h - gapT - fy, EVE.crop.least * fw / .75, EVE.crop.most * fw / .75));
+        if (fy + fh + gapT + h <= foot - 6 || F <= 38) break;
+        if (i === 0) { gapT = 8; spacing(8, 4); continue; }
+        F *= .95; lf = Math.max(16, lf * .97);
+      }
+      ty = fy + fh + gapT;
+    }
+    crsTitle.style.fontSize = F.toFixed(2) + 'px';
+    [[crsLn[0], B1], [crsLn[1], B2]].forEach(([l, B]) => px(l, Math.round((x1 - .26 * F) * 10) / 10, Math.round((B - (baseOff + .14) * F) * 10) / 10));
+    crsText.style.top = ty + 'px';
+    crsFrame = [fx, fy, fw, fh];
+    px(crsFrameEl, fx, fy, fw, fh);
+    // the photograph as wide as the frame, its foot on the frame's foot; each plane starts that far down
+    const bh = fw * MORN.H / MORN.W;
+    crsPhoto = [0, fh - bh, fw, bh];
+    crsLand.forEach((im, i) => { px(im, 0, Math.round((fh - bh) * 10) / 10, fw, Math.round(bh * 10) / 10); im.style.setProperty('--sink', (fh * MORN.sink[i]).toFixed(1) + 'px'); });
+    drawMorningSky();
+    crsLines({ F, B1, fx, fy });
+    laySlide();
+  }
+
+  // A path by its length: where it is s px along, and which way it heads (degrees).
+  function pathOf(P) {
+    const S = [0];
+    for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const L = S[S.length - 1];
+    const at = (s) => {
+      s = clamp(s, 0, L);
+      let lo = 1, hi = P.length - 1;
+      while (lo < hi) { const m = (lo + hi) >> 1; if (S[m] < s) lo = m + 1; else hi = m; }
+      const u = (s - S[lo - 1]) / Math.max(1e-6, S[lo] - S[lo - 1]);
+      return [mix(P[lo - 1][0], P[lo][0], u), mix(P[lo - 1][1], P[lo][1], u), Math.atan2(P[lo][1] - P[lo - 1][1], P[lo][0] - P[lo - 1][0]) / DEG];
+    };
+    return { L, at };
+  }
+  const cubicPath = (p0, p1, p2, p3) => {
+    const P = [];
+    for (let i = 0; i <= 240; i++) { const t = i / 240, u = 1 - t; P.push([0, 1].map((k) => u * u * u * p0[k] + 3 * u * u * t * p1[k] + 3 * u * t * t * p2[k] + t * t * t * p3[k])); }
+    return pathOf(P);
+  };
+  // a curve through (time, value) points that never runs back (monotone cubic): how far the plane is along at a time
+  function mono(pts) {
+    const n = pts.length, xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), d = [], m = new Array(n).fill(0);
+    for (let i = 0; i < n - 1; i++) d[i] = (ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]);
+    for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    return (x) => {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      let i = 0; while (x > xs[i + 1]) i++;
+      const h = xs[i + 1] - xs[i], t = (x - xs[i]) / h, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[i] + (t3 - 2 * t2 + t) * h * m[i] + (3 * t2 - 2 * t3) * ys[i + 1] + (t3 - t2) * h * m[i + 1];
+    };
+  }
+
+  function crsLines({ F, B1, fx, fy }) {
+    const f1 = (v) => Math.round(v * 10) / 10, gold = '#F4D35E';
+    crsSvg.setAttribute('width', W); crsSvg.setAttribute('height', Hh); crsSvg.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    const r = document.createRange();
+    r.selectNodeContents(crsLn[0].firstElementChild);
+    const a = [r.getBoundingClientRect().right - stage.getBoundingClientRect().left + .33 * F, B1 - .36 * F];
+    const c = desk ? [(a[0] + fx) / 2, fy - 54] : [W - 110, a[1] + 10];
+    const b = desk ? [fx - 20, fy + 14] : [W - 34, fy - 8];
+    const P = [];
+    for (let i = 0; i <= 240; i++) { const t = i / 240, u = 1 - t; P.push([u * u * a[0] + 2 * t * u * c[0] + t * t * b[0], u * u * a[1] + 2 * t * u * c[1] + t * t * b[1]]); }
+    const { at, L } = pathOf(P), ring = desk ? 5.5 : 4.5, dots = [];
+    for (let s = 7; s < L - ring - 4; s += 6) dots.push(at(s));
+    crsSvg.innerHTML = `<g fill="${gold}">${dots.map((p) => `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${desk ? .85 : .75}" fill-opacity=".5"/>`).join('')}<circle cx="${f1(a[0])}" cy="${f1(a[1])}" r="${desk ? 3.5 : 3}"/><circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${desk ? 2 : 1.6}"/></g>
+      <circle cx="${f1(b[0])}" cy="${f1(b[1])}" r="${ring}" fill="none" stroke="${gold}" stroke-width="1.4"/>`;
+  }
+
+  // The morning's sky: a uniform cubic B-spline over a coarse grid of the photograph's own sky colours, the same the
+  // land was cut against (rooms.js drew it so), held at its edge values above the photograph. At half the device's
+  // pixels, each value dithered by half a level, so no step of the ramp shows.
+  function skyAxis(n, count, at) {
+    const idx = new Int32Array(count * 4), w = new Float32Array(count * 4);
+    for (let k = 0; k < count; k++) {
+      const s = clamp(at(k), 0, 1) * (n - 1), i = Math.min(Math.floor(s), n - 2), x = s - i, o = k * 4;
+      w[o] = (1 - x) ** 3 / 6; w[o + 1] = (3 * x ** 3 - 6 * x * x + 4) / 6; w[o + 2] = (-3 * x ** 3 + 3 * x * x + 3 * x + 1) / 6; w[o + 3] = x ** 3 / 6;
+      for (let a = 0; a < 4; a++) idx[o + a] = clamp(i - 1 + a, 0, n - 1);
+    }
+    return { idx, w };
+  }
+  function drawMorningSky() {
+    if (!skyData || !crsSky) return;
+    const [, , fw, fh] = crsFrame, [, by, bw, bh] = crsPhoto;
+    px(crsSky, 0, 0, fw, fh);
+    const k = Math.min(window.devicePixelRatio || 1, 3) / 2;
+    const cw = Math.max(2, Math.round(fw * k)), ch = Math.max(2, Math.round(fh * k));
+    const key = `${cw}x${ch}:${by.toFixed(1)}`;
+    if (key === skyKey) return;
+    skyKey = key;
+    const { gu, gv, hold, q, rgb } = skyData;
+    const U = skyAxis(gu, cw, (i) => ((i + .5) * fw / cw) / bw);
+    const V = skyAxis(gv, ch, (j) => clamp(((j + .5) * fh / ch - by) / bh, 0, hold) / hold);
+    const rows = new Float32Array(gv * cw * 3);          // each of the grid's rows, splined across
+    for (let j = 0; j < gv; j++) for (let x = 0; x < cw; x++) {
+      const o = x * 4; let r = 0, g = 0, b = 0;
+      for (let a = 0; a < 4; a++) { const s = (j * gu + U.idx[o + a]) * 3, wt = U.w[o + a]; r += rgb[s] * wt; g += rgb[s + 1] * wt; b += rgb[s + 2] * wt; }
+      const d = (j * cw + x) * 3; rows[d] = r / q; rows[d + 1] = g / q; rows[d + 2] = b / q;
+    }
+    crsSky.width = cw; crsSky.height = ch;
+    const ctx = crsSky.getContext('2d'), img = ctx.createImageData(cw, ch), pd = img.data;
+    let seed = 0x9e3779b9;
+    for (let yy = 0; yy < ch; yy++) {
+      const o = yy * 4, r0 = V.idx[o] * cw * 3, r1 = V.idx[o + 1] * cw * 3, r2 = V.idx[o + 2] * cw * 3, r3 = V.idx[o + 3] * cw * 3;
+      const w0 = V.w[o], w1 = V.w[o + 1], w2 = V.w[o + 2], w3 = V.w[o + 3];
+      for (let x = 0; x < cw; x++) {
+        const s = x * 3, d = (yy * cw + x) * 4;
+        seed = (seed * 1664525 + 1013904223) | 0;
+        const n = ((seed >>> 8) & 0xffff) / 65536;        // one dither value a pixel, the same for its three channels
+        pd[d] = rows[r0 + s] * w0 + rows[r1 + s] * w1 + rows[r2 + s] * w2 + rows[r3 + s] * w3 + n;
+        pd[d + 1] = rows[r0 + s + 1] * w0 + rows[r1 + s + 1] * w1 + rows[r2 + s + 1] * w2 + rows[r3 + s + 1] * w3 + n;
+        pd[d + 2] = rows[r0 + s + 2] * w0 + rows[r1 + s + 2] * w1 + rows[r2 + s + 2] * w2 + rows[r3 + s + 2] * w3 + n;
+        pd[d + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+
+  // Training Courses' own pieces, made once the film is an act (a still has none of them): the sky and the three
+  // planes in its frame, and the slide's: the dark the evening falls back into, the bow, the plane.
+  function buildCourse() {
+    if (LAST < 3 || !course) return;
+    crsSky = document.createElement('canvas');
+    crsSky.className = 'course__sky';
+    crsFrameEl.appendChild(crsSky);
+    ['far', 'mid', 'near'].forEach((n, i) => {
+      const im = new Image();
+      im.className = 'course__land'; im.alt = ''; im.decoding = 'async';
+      im.style.setProperty('--lag', MORN.lag[i] + 's');
+      crsLand.push(im);
+      crsFrameEl.appendChild(im);
+    });
+    shade = document.createElement('div');
+    shade.className = 'film__shade'; shade.setAttribute('aria-hidden', 'true');
+    bow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    bow.setAttribute('class', 'film__bow'); bow.setAttribute('aria-hidden', 'true'); bow.setAttribute('focusable', 'false');
+    flyer = document.createElement('div');
+    flyer.className = 'film__flyer'; flyer.setAttribute('aria-hidden', 'true');
+    flyer.innerHTML = `<svg width="1" height="1"><path d="${PLANE}" fill="#F4D35E"/></svg>`;
+    flyerPath = flyer.querySelector('path');
+    course.before(shade); course.after(bow); bow.after(flyer);
+  }
+  // its pictures: after the evening's (or at once, arriving at it); the slide waits for them at the evening
+  function loadCourse() {
+    if (LAST < 3 || !crsSky || courseAsked) return;
+    courseAsked = true;
+    const set = crsFrame[2] * Math.min(window.devicePixelRatio || 1, 3) > 1300 ? 'd' : 'm';   // 1536 or 1180 px across
+    const field = fetch('rooms/sky.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { skyData = d; skyKey = ''; drawMorningSky(); });
+    const land = crsLand.map((im, i) => { im.src = `rooms/${['far', 'mid', 'near'][i]}-${set}.webp`; return im.decode ? im.decode() : Promise.resolve(); });
+    const done = () => { courseReady = true; wake(); };
+    Promise.all([field].concat(land)).then(done, (err) => { console.error('film:', err); done(); });
+  }
+
+  // ── the slide's geometry, for this window ──────────────────────────
+  // The plane: from where it rests out along the evening's route (LA px), round over the photograph and back in at the
+  // crossing's height from just inside the window's right edge (SB), and straight across to where the bow's arms have
+  // left the window on the left (LC). `along` says how far it is at a moment, quickening and never stopping. The bow:
+  // its point at the plane, its arms leaning back 21° from upright (15° on a phone) to the window's top and foot, gold
+  // at the point and a fifth of that at the ends, a shadow 170 px (96) wide cast on the evening beside them; drawn once
+  // about its point and moved with it. The words of Training Courses come in once it has passed their middle.
+  let SG = null, slideX = null, restDrawn = false;
+  function laySlide() {
+    SG = null; slideX = null;
+    if (LAST < 3 || !eveRoute || !bow) return;
+    const big = desk ? 3 : 2.5;
+    const yS = desk ? Math.round(Hh * .5) : Math.round(crsFrame[1] + crsFrame[3] * .46);
+    const deg = desk ? 21 : 15, KX = Math.tan(deg * DEG);
+    const xIn = W - (desk ? 40 : 50), xEnd = -(Math.max(yS, Hh - yS) * KX + 40);
+    const r = eveRoute, LA = r.L - r.rest, [eX, eY, eA] = r.at(r.L), reach = desk ? 210 : 80;
+    const SB = cubicPath([eX, eY], [eX + Math.cos(eA * DEG) * reach, eY + Math.sin(eA * DEG) * reach], [xIn + (desk ? 330 : 160), yS - (desk ? 40 : 20)], [xIn, yS]);
+    const LC = xIn - xEnd;
+    const along = mono([[SL.run[0], 0], [SL.run[1], LA], [SL.turn[1], LA + SB.L], [SL.cross[1], LA + SB.L + LC]]);
+    const pos = (q) => q <= LA ? r.at(r.rest + q) : q <= LA + SB.L ? SB.at(q - LA) : [xIn - (q - LA - SB.L), yS, 180];
+    const push = (desk ? .30 : .34) * W;
+    const pushAt = (x) => Math.pow(1 - span(x, SL.cross[0], SL.cross[1]), 3);   // how much of the push is left: 1 .. 0, slowing into place
+    const arm = (ex, y) => ex + Math.abs(yS - y) * KX;
+    const tl = crsText.offsetLeft, tt = crsText.offsetTop, tw = crsText.offsetWidth, th = crsText.offsetHeight;
+    let words = SL.cross[1];
+    for (let x = SL.cross[0]; x <= SL.cross[1]; x += .004) {
+      const ex = pos(along(x))[0];
+      if (Math.max(arm(ex, tt), arm(ex, tt + th)) < tl + tw / 2 + push * pushAt(x)) { words = x; break; }
+    }
+    const f1 = (v) => Math.round(v * 10) / 10, gold = '#F4D35E';
+    const tX = yS * KX, bX = (Hh - yS) * KX, sh = desk ? 170 : 96, lw = desk ? 1.6 : 1.3;
+    const shadow = (id, sk) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${-sh}" y2="0" gradientTransform="translate(0 ${yS}) skewX(${sk})"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".35" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>`;
+    const edge = (id, x2, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${yS}" x2="${f1(x2)}" y2="${y2}"><stop offset="0" stop-color="${gold}"/><stop offset="1" stop-color="${gold}" stop-opacity=".22"/></linearGradient>`;
+    bow.setAttribute('width', W); bow.setAttribute('height', Hh); bow.setAttribute('viewBox', `0 0 ${W} ${Hh}`);
+    bow.innerHTML = `<defs>${shadow('bow-su', -deg)}${shadow('bow-sd', deg)}${edge('bow-eu', tX, 0)}${edge('bow-ed', bX, Hh)}</defs>
+      <polygon points="${f1(tX)},0 0,${yS} ${-sh},${yS} ${f1(tX - sh)},0" fill="url(#bow-su)"/>
+      <polygon points="0,${yS} ${f1(bX)},${Hh} ${f1(bX - sh)},${Hh} ${-sh},${yS}" fill="url(#bow-sd)"/>
+      <line x1="0" y1="${yS}" x2="${f1(tX)}" y2="0" stroke="url(#bow-eu)" stroke-width="${lw}"/>
+      <line x1="0" y1="${yS}" x2="${f1(bX)}" y2="${Hh}" stroke="url(#bow-ed)" stroke-width="${lw}"/>`;
+    SG = { big, yS, KX, LA, SB, along, pos, push, pushAt, words };
+  }
+
+  // ── the slide ─────────────────────────────────────────────────────
+  // A function of x alone (S - STOPS[2]), so going back is the same played backwards. At 0 the evening stands as it
+  // was; at its end Training Courses has the window and the evening is neither seen nor drawn.
+  const eio3 = (x) => { x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const crsCls = {};
+  const cflag = (name, on) => { if (crsCls[name] === on) return; crsCls[name] = on; course.classList.toggle(name, on); };
+  function clearSlide() {
+    if (!crsInner) return;
+    canvas.style.transform = evening.style.transform = crsInner.style.transform = '';
+    slideX = null;
+  }
+  function slide(x) {
+    if (!SG) return;
+    x = clamp(x, 0, SL.end);
+    if (x === slideX) return;
+    const was = slideX;
+    slideX = x;
+    const g = SG, r = eveRoute, on = x > 1e-4, done = x >= SL.end - 1e-4;
+    // the evening's route: the plane runs out it, the way it flies drawn behind it, and the ring opens as it goes through
+    const q = g.along(x);
+    if (on) {
+      cancelAnimationFrame(eveRaf); clearTimeout(eveReset); eveFlown = true;
+      const s = q <= g.LA ? r.rest + q : r.L + 99;
+      r.plane.style.opacity = '0';
+      r.flown.setAttribute('stroke-dasharray', `${Math.max(0, s - r.behind).toFixed(2)} ${Math.ceil(r.L + 20)}`);
+      for (const [d, el] of r.dots) el.style.opacity = d > s + r.ahead ? '' : '0';
+    } else if (was != null) flyTo(1, 1);
+    const rp = 1 - Math.pow(1 - span(x, SL.run[1] - .02, SL.run[1] + .36), 3);
+    r.ring.setAttribute('r', (r.ringR * (1 + 3.6 * rp)).toFixed(2));
+    r.ring.style.opacity = rp > 0 ? (1 - rp).toFixed(3) : '';
+    r.hub.style.opacity = x < SL.run[1] - .02 ? '' : '0';
+    // the plane, over everything: near as it turns and crosses, its shadow under it
+    const [fx, fy, fa] = g.pos(q);
+    const inB = q > g.LA && q <= g.LA + g.SB.L, inC = q > g.LA + g.SB.L, u = inB ? (q - g.LA) / g.SB.L : inC ? 1 : 0;
+    const big = mix(1, g.big, eio3(u)), bank = inB ? 1 - .3 * Math.sin(Math.PI * u) : 1;
+    const fly = on && x < SL.cross[1] - 1e-4;
+    flyer.style.visibility = fly ? 'visible' : 'hidden';
+    if (fly) {
+      flyer.style.transform = `translate(${fx.toFixed(2)}px, ${fy.toFixed(2)}px)`;
+      flyerPath.setAttribute('transform', `rotate(${fa.toFixed(2)}) scale(${(r.ps * big).toFixed(4)} ${(r.ps * big * bank).toFixed(4)})`);
+      flyer.style.filter = big > 1.03 ? `drop-shadow(0 ${(2 + 4 * big).toFixed(1)}px ${(1.5 + 4 * big).toFixed(1)}px rgba(0, 0, 0, ${(.18 + .1 * big).toFixed(2)}))` : '';
+    }
+    // the evening becomes a card: it falls back, slides away to the left and goes into the dark
+    const k0 = eio3(span(x, SL.card[0], SL.card[1])), sc = 1 - .1 * k0;
+    const tf = k0 > 0 && !done ? `translate3d(${(-(desk ? .2 : .24) * W * k0).toFixed(2)}px, 0, 0) scale(${sc.toFixed(4)})` : '';
+    canvas.style.transform = evening.style.transform = tf;
+    canvas.style.borderRadius = evening.style.borderRadius = tf ? (18 * k0 / sc).toFixed(2) + 'px' : '';
+    evening.style.overflow = tf ? 'hidden' : '';
+    shade.style.opacity = tf ? (.5 * k0).toFixed(3) : '0';
+    flag(film, 'is-slide', on && !done);
+    // the new page: cut by the bow until it has the window, its content coming in from the right and settling
+    const ex = inC ? fx : W + 600;
+    course.style.clipPath = done ? 'none' : inC ? `polygon(${(ex + g.yS * g.KX).toFixed(1)}px 0, ${W + 300}px 0, ${W + 300}px ${Hh}px, ${(ex + (Hh - g.yS) * g.KX).toFixed(1)}px ${Hh}px, ${ex.toFixed(1)}px ${g.yS}px)` : '';
+    const kN = g.pushAt(x);
+    crsInner.style.transform = kN > 0 && !done ? `translate3d(${(g.push * kN).toFixed(2)}px, 0, 0) scale(${(1 + .04 * kN).toFixed(4)})` : '';
+    const bowOn = inC && !done;
+    bow.style.visibility = bowOn ? 'visible' : 'hidden';
+    if (bowOn) bow.style.transform = `translate3d(${ex.toFixed(2)}px, 0, 0)`;
+    cflag('is-on', inC || done);
+    cflag('is-land', x >= SL.land);
+    cflag('is-in', x >= g.words);
+    // once it has the window the evening is under a page of its own: not seen, not drawn
+    evening.style.visibility = canvas.style.visibility = done ? 'hidden' : '';
+    if (!done && was != null && was >= SL.end - 1e-4) restDrawn = false;   // the canvas is seen again: drawn again
   }
 
   const titleEl = hero.querySelector('.hero__title');
@@ -524,13 +877,14 @@
   }
 
   // ── one scroll, one stop ──────────────────────────────────────────
-  // The film has three stops: the hero, "What we do", the evening. Short of the last the page does not scroll: a
+  // The film has four stops: the hero, "What we do", the evening, Training Courses. Short of the last the page does
+  // not scroll: a
   // scroll of any kind (a flick, a turn of the wheel, a key) only sets the goal to the next stop, and the film (S, in
   // seconds) plays toward it on its own clock, a critically damped spring whose top speed is one second a second, so
   // however hard the scroll the film neither hurries nor skips. One scroll is one stop: more of it while the film is
   // on its way is not counted. At the last stop the page scrolls on as usual; a scroll up from its very top sets the
   // goal back a stop, played at BACK times the speed. A scroll the other way while it plays turns it round where it is.
-  const STOPS = evening ? [0, T.end, T.end + DV.end] : [0, T.end];
+  const STOPS = evening ? (course ? [0, T.end, T.end + DV.end, T.end + DV.end + SL.end] : [0, T.end, T.end + DV.end]) : [0, T.end];
   let LAST = STOPS.length - 1, END = STOPS[LAST];
   let St = 0, S = 0, Sv = 0, goal = 0;
   const StRaw = () => St;
@@ -579,6 +933,8 @@
     if (!earthReady && heroReady) x = Math.min(x, flightFailed ? HOLD : T.flight[1] - SEAM.x);
     // and the descent does not leave the words until its pictures are on the card
     if (!diveReady && S < T.end + .05) x = Math.min(x, T.end);
+    // and the evening does not change for Training Courses until its pictures are in
+    if (LAST > 2 && !courseReady && S < STOPS[2] + .05) x = Math.min(x, STOPS[2]);
     return x;
   }
   // a critically damped spring with a top speed (after Unity's SmoothDamp)
@@ -1249,8 +1605,9 @@ void main() {
       prog.scene = program(VS_RECT, FS_SCENE, ['a']);
       if (!prog.dive || !prog.scene) {
         delete prog.dive; delete prog.scene;
-        STOPS.pop(); LAST = STOPS.length - 1; END = STOPS[LAST];
+        STOPS.length = 2; LAST = 1; END = STOPS[LAST];
         film.after(evening);
+        if (course) evening.after(course);
       }
     }
 
@@ -1672,6 +2029,10 @@ ${coastField.toString()}`;
       // the page's ground is the forest's green once it is most of what is round the photograph (Safari's bars too)
       flag(html, 'is-forest', dx > (DV.dim[0] + DV.dim[1]) / 2);
     }
+    if (LAST > 2) {
+      if (S > T.end) loadCourse();
+      slide(S - STOPS[2]);
+    }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
     if (goal && S >= T.words && arrivedAt == null) arrivedAt = now;
@@ -1975,6 +2336,9 @@ ${coastField.toString()}`;
   }
 
   function draw(now) {
+    // Through the slide the canvas keeps the evening at rest as it was last drawn (the slide carries the canvas, not
+    // what is on it), and at Training Courses it is not seen: nothing to draw.
+    if (LAST > 2 && S > STOPS[2] + 1e-4 && (restDrawn || slideX >= SL.end - 1e-4)) return;
     const clock = frozenT != null ? frozenT : (now - t0) / 1000;
     const s = Math.min(S, T.end);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -1984,7 +2348,11 @@ ${coastField.toString()}`;
     // From the moment the take-off starts the flight is behind the land, and the land falls away over it. At the film's
     // last frame the ray cast takes over, cut as the frame was, the frame giving way to it over the last SEAM.x of a
     // second. Without the film (it could not be fetched) the Earth itself is behind the land.
-    if (S > T.end && LAST > 1 && earthReady) { drawDescent(S - T.end, clock); return; }
+    if (S > T.end && LAST > 1 && earthReady) {
+      drawDescent(S - T.end, clock);
+      restDrawn = LAST > 2 && S >= STOPS[2] - 1e-4 && diveReady && (frozen != null || performance.now() - diveAt > 560);
+      return;
+    }
     const flying = flightReady && s > 0 && s < T.flight[1];
     const earthOn = earthReady && (s >= T.flight[1] - SEAM.x || (flightFailed && s > 0));
     if (earthOn) drawEarth(s, clock, nightP, goldP, footP);
@@ -2085,6 +2453,7 @@ ${coastField.toString()}`;
   if (!initGL()) return;                                  // no WebGL: the stylesheet's stills stand
   glOK = true;
   film.classList.add('is-act');
+  buildCourse();
   if (frozen != null) html.classList.add('is-film-frozen');
   layout();
   // Arriving lower down the page (a reload, the back button), the film is already at the words, the night fallen.
@@ -2106,7 +2475,7 @@ ${coastField.toString()}`;
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
-    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length }) };
+    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length, course: LAST > 2 ? { ready: courseReady, words: SG && +SG.words.toFixed(3), frame: crsFrame, slide: slideX } : null }) };
     // a held film (?film=) can be moved to another point without a reload
     window.__film.fly = (on) => eveFly(!!on, true);           // flies the evening's plane again (or back), to look at it
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
@@ -2163,7 +2532,7 @@ ${coastField.toString()}`;
       prog.dive ? group('eveRoomB', 'evening/room-blur.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveRoomH', 'evening/room-bokeh.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
-    ])).then(wake);
+    ])).then(() => { loadCourse(); wake(); });
   }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
 
   // ── the one scroll's listeners ───────────────────────────────────
