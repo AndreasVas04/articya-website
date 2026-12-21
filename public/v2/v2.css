@@ -21,6 +21,7 @@
   --ink-soft: #3C5249;
   --sun: #F4D35E;
   --space: #05080C;
+  --forest: #0F211B;
 
   --display: "Archivo", system-ui, sans-serif;
   --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
@@ -316,6 +317,8 @@ html { overscroll-behavior-y: none; }
    the screen, with the page's ground (it no longer reads theme-color), and under the footer that ground is all there
    is. The pale one framed the dark acts and the footer in two pale bands. */
 html.is-orbit-dark, html.is-orbit-dark body { background: var(--space); }
+/* From the evening on it is the forest's green, the ground of the programmes' pages and of the footer under them */
+html.is-forest, html.is-forest body { background: var(--forest); }
 .film.is-act { height: 100lvh; }
 .film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; background: var(--sky); }
 .film.is-act .hero__sky {
@@ -354,7 +357,7 @@ html.is-film-frozen .film.is-act .film__stage { position: fixed; inset: 0; z-ind
 html.is-film-frozen .film * { transition: none !important; animation: none !important; }
 
 /* ── the evening: Youth Exchanges ────────────────────────────────── */
-/* The photograph whole and unframed, on the page's own dark; the title as the page's other titles are set, upright and
+/* The photograph whole and unframed, on the forest's green; the title as the page's other titles are set, upright and
    white, and one gold route from beside "Youth" to the photograph's corner, a plane at its head (film.js draws it). On
    a desktop the title and the words stand at the left of the photograph, the title's capitals on its top edge and the
    words right under the title; on a phone the title above it and the words under it, all of it on one screen. Laid
@@ -366,12 +369,12 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   align-content: start;
   min-height: 100svh;
   padding: calc(var(--nav-h) + 1.5svh) var(--gutter) 28px;
-  background: var(--space);
+  background: var(--forest);
   color: var(--cloud);
   overflow: hidden;
 }
-/* the dark of "What we do" and of the footer, flat: no glow anywhere, so nothing to band either */
-.evening__ground { position: absolute; inset: 0; pointer-events: none; background: var(--space); }
+/* the forest's green, flat: no glow anywhere, so nothing to band either */
+.evening__ground { position: absolute; inset: 0; pointer-events: none; background: var(--forest); }
 .evening__title {
   position: relative;
   margin: 0 0 18px -.04em;
@@ -445,7 +448,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 
 /* With WebGL it is the film's third stop, in the same stage: one more scroll at "What we do" plays the descent into it
    (film.js). The photograph is drawn on the canvas; everything else is laid where the photograph leaves room for it
-   (film.js, layEvening), the title and the route under the canvas and the words over it. The dark comes in as
+   (film.js, layEvening), the title and the route under the canvas and the words over it. The green comes in as
    the room round the photograph goes (--eve-dim). */
 .film.is-act .evening {
   position: absolute;
@@ -479,7 +482,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .evening.is-in .evening__text { opacity: 1; transform: none; transition: opacity .8s ease .34s, transform 1s var(--ease-out) .34s; }
 
 .foot {
-  background: var(--space);
+  background: var(--forest);
   padding: 28px var(--gutter) 36px;
   font-size: 14px;
   color: rgba(241, 245, 250, .64);

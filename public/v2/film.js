@@ -790,7 +790,7 @@
     'uniform vec4 uSlip;',    // how far the group, and the room, have drifted (shares of their photographs)
     'uniform vec4 uPool;',    // -, -, how far the room round the photograph has gone (0: not at all), the frame's corners' radius (device px)
     'uniform vec4 uClip;',    // the frame: left, top, width, height (device px, from the top); it goes with the photograph
-    'const vec3 SPACE=vec3(.0196,.0314,.0471);',
+    'const vec3 SPACE=vec3(.0196,.0314,.0471),FOREST=vec3(.0588,.1294,.1059);',
     'vec4 front(vec2 q){vec2 b=(q-uBox.xy)*uBox.zw;vec2 e=step(vec2(0.),b)*step(b,vec2(1.));return texture2D(uFront,b)*e.x*e.y;}',
     // on the way in the photograph's edges go soft into the far room behind it
     'float frame(vec2 q){return smoothstep(0.,.06,q.x)*smoothstep(0.,.06,1.-q.x)*smoothstep(0.,.04,q.y)*step(q.y,1.);}',
@@ -814,11 +814,12 @@
     ' vec3 Ff=roomAt(vf,uSee.x)*step(0.,vf.x)*step(vf.x,1.)*step(0.,vf.y)*step(vf.y,1.);',
     ' vec3 Rw=mix(Ff,Sh,frame(vn));',
     // at rest: the photograph exactly (the group on its own room), inside its frame; round the frame the room has gone,
-    // and the page's dark under the canvas is what shows
+    // and the page's ground under the canvas is what shows: the space of the descent, the forest's green coming in over
+    // it as the room goes (--eve-dim, the same curve)
     ' float A=mix(1.,inFrame(p),uPool.z);',
     ' f*=A;',
-    ' vec3 R=mix(Rw,Sh,uPool.z)*A;',
-    ' vec3 c=(f.rgb+(1.-f.a)*max(R-(1.-A)*SPACE,0.))*uSee.w;',
+    ' vec3 R=mix(Rw,Sh,uPool.z)*A,G0=mix(SPACE,FOREST,uPool.z);',
+    ' vec3 c=(f.rgb+(1.-f.a)*max(R-(1.-A)*G0,0.))*uSee.w;',
     // a line of warm light just inside the edge, as on cloth that catches it, gone once the opening is the window
     ' c+=vec3(1.,.82,.56)*uWipe.z*exp(-max(bk,0.)/4.)*smoothstep(-.5,1.5,bk);',
     ' float al=f.a+(1.-f.a)*A;',
@@ -1665,6 +1666,8 @@ ${coastField.toString()}`;
       if (flags['is-in'] !== was) eveFly(flags['is-in']);
       const dim = dx > 0 ? Math.round(ease(span(dx, DV.dim[0], DV.dim[1])) * 500) / 500 : 0;
       if (dim !== eveDim) { eveDim = dim; evening.style.setProperty('--eve-dim', dim); }
+      // the page's ground is the forest's green once it is most of what is round the photograph (Safari's bars too)
+      flag(html, 'is-forest', dx > (DV.dim[0] + DV.dim[1]) / 2);
     }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
