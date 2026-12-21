@@ -476,10 +476,11 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   .card__title span { display: block; }
   .card__notes { width: min(394px, 32vw); padding-top: 18px; }
   .card__stamp { right: 36px; top: 34px; width: 44px; height: 52px; }
-  .card__lead { margin-bottom: 20px; }
-  .card__terms > span { padding-left: 30px; }
-  .card__terms > span + span { margin-top: 12px; }
-  .card__terms > span::before { width: 22px; height: 12px; }
+  /* --k: the postcard's size, 1 at 640 px tall (film.js, layEvening): the gaps between the words grow with it */
+  .card__lead { margin-bottom: calc(20px * var(--k, 1)); }
+  .card__terms > span { padding-left: calc(30px * var(--k, 1)); }
+  .card__terms > span + span { margin-top: calc(12px * var(--k, 1)); }
+  .card__terms > span::before { width: calc(22px * var(--k, 1)); height: calc(12px * var(--k, 1)); }
 }
 
 /* With WebGL they are the film's third and fourth stops, in the same stage (film.js lays them: layEvening). The descent

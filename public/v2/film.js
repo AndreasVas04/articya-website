@@ -336,7 +336,7 @@
   // them). The hand is as large as lets every word of both stand on their postcards. The evening's photograph is the
   // canvas's: its frame is where the descent puts it down, and the evening's paper has that place cut out of it.
   let eveRect = [0, 0, 300, 400], eveRoom = [0, 0, 300, 400], eveK0 = [0, 0, 300, 400], eveMatch = null, eveReach = 1, eveSet = 'm';
-  let eveCrop = [0, 1], eveFrame = [0, 0, 300, 400], eveDim = -1, cardBox = null, cardDesk = false;
+  let eveCrop = [0, 1], eveFrame = [0, 0, 300, 400], eveDim = -1, cardBox = null, cardDesk = false, cardK = 1;
   const svhProbe = document.createElement('div');
   svhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
   stage.appendChild(svhProbe);
@@ -351,21 +351,27 @@
     const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;
     const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
     const nav = navBottom || (desk ? 104 : 76), gut = clamp(.039 * W, 20, 56);
-    let C, Fr, at, stamp, sizes;
+    let C, Fr, at, stamp, sizes, k = 1;
     if (desk) {
-      // the photograph 3:4, as tall as the window leaves; the words' column 0.32 of the window, 340..420 px; a
-      // narrow window takes from the column first, down to 300, then from the photograph
-      let phH = Math.min(foot - nav - 34, 640) - 28, phW = Math.floor(phH * .75), tw = clamp(Math.round(W * .32), 340, 420);
-      const room = W - 2 * gut, across = () => 14 + phW + 36 + tw + 36;
+      // the photograph 3:4, as tall as the window leaves, the postcard up to 780 px tall; all that is on it (its
+      // border, its gaps, the words' column, the type, the stamp) in proportion, a postcard 640 px tall or less
+      // being 1 (k). The words' column 0.32 of the window, 340..420 px at 1; a narrow window takes from the column
+      // first, down to 300, then from the photograph.
+      const H0 = Math.min(foot - nav - 34, 780);
+      k = Math.max(1, H0 / 640);
+      const m = Math.round(14 * k), g = Math.round(36 * k);
+      let phH = H0 - 2 * m, phW = Math.floor(phH * .75), tw = Math.round(k * clamp(Math.round(W * .32), 340, 420));
+      const room = W - 2 * gut, across = () => m + phW + g + tw + g;
       if (across() > room) tw = Math.max(300, tw - (across() - room));
       if (across() > room) phW = Math.max(240, phW - (across() - room));
       phH = Math.round(phW * 4 / 3);
-      const cw = across(), ch = phH + 28;
+      const cw = across(), ch = phH + 2 * m;
       C = [Math.round((W - cw) / 2), Math.round(nav + Math.max(0, (foot - nav - 34 - ch) / 2)), cw, ch];
-      Fr = [14, 14, phW, phH];
-      at = { x: 14 + phW + 36, w: tw, top: 34, foot: ch - 30 };
-      stamp = [cw - 36 - 44, 34, 44, 52];
-      sizes = [[34, 26], [32, 24.5], [30, 23], [28, 21.5], [26, 20]];
+      Fr = [m, m, phW, phH];
+      at = { x: m + phW + g, w: tw, top: Math.round(34 * k), foot: ch - Math.round(30 * k) };
+      const sw = Math.round(44 * k);
+      stamp = [cw - g - sw, at.top, sw, Math.round(52 * k)];
+      sizes = [[34, 26], [32, 24.5], [30, 23], [28, 21.5], [26, 20]].map(([a, b]) => [+(a * k).toFixed(2), +(b * k).toFixed(2)]);
     } else {
       // the photograph 1.2:1 (on the evening's, 0.03 of it over the tallest head), as wide as the postcard less 10 px
       // a side; the postcard 14 px under the logo's foot (at the bar's foot less 16 it touched the logo)
@@ -377,21 +383,22 @@
       stamp = [cw - 14 - sw, 14, sw, sh];
       sizes = [[23, 22], [22, 21], [21, 20], [20, 19], [19, 18]];
     }
-    cardBox = C; cardDesk = desk;
+    cardBox = C; cardDesk = desk; cardK = k;
+    cards.forEach((c) => c.style.setProperty('--k', k.toFixed(4)));
     const titles = cards.map((c) => c.querySelector('.card__title')), notes = cards.map((c) => c.querySelector('.card__notes'));
     cards.forEach((c) => px(c, C[0], C[1], C[2], C[3]));
     // the title as large as lets the longest line of either fit its place: on a desktop two lines over the words
-    // (60 px at most), on a phone one beside the stamp (32)
+    // (60 px at most, at 1), on a phone one beside the stamp (32)
     titles.forEach((t) => { t.style.fontSize = '100px'; t.style.width = ''; });
     const long = Math.max(...titles.map((t) => desk ? Math.max(...[...t.children].map(inkW)) : inkW(t)));
-    const TF = Math.min(desk ? 60 : 32, (desk ? at.w : at.row[2]) * 100 / long);
+    const TF = Math.min(desk ? 60 * k : 32, (desk ? at.w : at.row[2]) * 100 / long);
     titles.forEach((t) => {
       t.style.fontSize = TF.toFixed(2) + 'px';
       if (desk) px(t, at.x, at.top, at.w);
       else px(t, at.row[0], Math.round(at.row[1] + (at.row[3] - t.offsetHeight) / 2));
     });
     // the hand: the largest size at which every word of both stands on the postcard
-    const top = () => desk ? at.top + titles[0].offsetHeight + 18 : at.top;
+    const top = () => desk ? at.top + titles[0].offsetHeight + Math.round(18 * k) : at.top;
     notes.forEach((n) => px(n, at.x, 0, at.w));
     let fits = false;
     for (const [L, T2] of sizes) {
@@ -605,7 +612,7 @@
     const [cx, cy, cw, ch] = cardBox, mid = cx + cw / 2;
     let tMid = SL.cross[1];
     for (let x = SL.cross[0]; x <= SL.cross[1]; x += .002) if (across(x) <= mid) { tMid = x; break; }
-    TG = { p0, s0, yS, big: desk ? 2.4 : 2, OUT, across, FL: [tMid - .32, tMid, Math.min(SL.end, tMid + .56)], origin: `${(cx + cw / 2).toFixed(1)}px ${(cy + ch / 2).toFixed(1)}px` };
+    TG = { p0, s0, yS, big: desk ? 2.4 * cardK : 2, OUT, across, FL: [tMid - .32, tMid, Math.min(SL.end, tMid + .56)], origin: `${(cx + cw / 2).toFixed(1)}px ${(cy + ch / 2).toFixed(1)}px` };
   }
 
   // ── the turn ──────────────────────────────────────────────────────
@@ -642,7 +649,7 @@
     let pose = null;
     if (on && x < SL.lift[1]) {
       const q = span(x, 0, SL.lift[1]), [ax, ay, aa] = g.OUT.at((.8 * q * q * q + .2 * q) * g.OUT.L), c = span(x, .06, .36);
-      pose = [ax, ay, mix(-38, aa, eOut3(span(x, 0, .22))), mix(g.s0, desk ? 1.3 : 1.1, eio3(q)), `rgb(${Math.round(mix(217, 244, c))}, ${Math.round(mix(174, 211, c))}, ${Math.round(mix(58, 94, c))})`];
+      pose = [ax, ay, mix(-38, aa, eOut3(span(x, 0, .22))), mix(g.s0, desk ? 1.3 * cardK : 1.1, eio3(q)), `rgb(${Math.round(mix(217, 244, c))}, ${Math.round(mix(174, 211, c))}, ${Math.round(mix(58, 94, c))})`];
     } else if (x >= SL.cross[0] && x < SL.cross[1]) pose = [g.across(x), g.yS, 180, g.big, '#F4D35E'];
     if (eveStampPlane) eveStampPlane.style.opacity = on ? '0' : '';
     flyer.style.visibility = pose ? 'visible' : 'hidden';
