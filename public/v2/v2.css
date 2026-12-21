@@ -31,6 +31,7 @@
   --forest: #0F211B;
   --paper: #F2EEE4;                                       /* the postcards' paper */
   --sepia: #6F4E12;                                       /* the ink they are written in: 6.9:1 on the paper */
+  --sepia-deep: #352509;                                  /* the same ink, deeper, for their titles: 12.8:1 */
 
   --display: "Archivo", system-ui, sans-serif;
   --text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
@@ -418,7 +419,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   line-height: 1;
   font-size: clamp(30px, 10.7vw, 42px);
   white-space: nowrap;
-  color: var(--ink);
+  color: var(--sepia-deep);
   transform: rotate(-1.5deg);
   transform-origin: 0 60%;
 }
