@@ -282,7 +282,7 @@
 
   // ── geometry ──────────────────────────────────────────────────────
   let W = 0, Hh = 0, dpr = 1, thrift = 1, desk = false, cfg = CFG.mob, scale = 1, ox = 0, oy = 0;
-  let navBottom = 0, settled = null, set = 'm';
+  let navBottom = 0, navInk = 0, settled = null, set = 'm';
 
   let takeC = [0, 0], zEnd = 2, skyXY = [0, 0], skyDy = null;
   function layout() {
@@ -319,6 +319,9 @@
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
 
     navBottom = navEl ? navEl.offsetHeight : 0;
+    // the foot of the logo, the lowest thing on the bar (the bar's own box runs on under it)
+    const brandEl = navEl && navEl.querySelector('.nav__brand');
+    navInk = brandEl ? brandEl.offsetTop + brandEl.offsetHeight : navBottom - 16;
     restDrawn = false;
     settle();
     place();
@@ -365,8 +368,8 @@
       sizes = [[34, 26], [32, 24.5], [30, 23], [28, 21.5], [26, 20]];
     } else {
       // the photograph 1.2:1 (on the evening's, 0.03 of it over the tallest head), as wide as the postcard less 10 px
-      // a side
-      const top = nav - 16, cw = W - 24, ch = Math.round(foot - top - 10), sw = 30, sh = 35.5;
+      // a side; the postcard 14 px under the logo's foot (at the bar's foot less 16 it touched the logo)
+      const top = Math.round((navInk || nav - 16) + 14), cw = W - 24, ch = Math.round(foot - top - 10), sw = 30, sh = 35.5;
       const phW = cw - 20, phH = Math.round(phW / 1.2);
       C = [12, top, cw, ch];
       Fr = [10, 14 + sh + 8, phW, phH];
