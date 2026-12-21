@@ -443,7 +443,9 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   transform-origin: 0 50%;
   text-wrap: pretty;
 }
-.card__lead em { font-style: normal; white-space: nowrap; text-decoration: underline 1.5px rgba(111, 78, 18, .8); text-underline-offset: .2em; }
+/* Positioned so they are painted after the words round them: the hand's letters run past their own width (the 0 of
+   13–30 by .07 em), and selected, the next words' highlight, painted after, would cut them off there */
+.card__lead em { position: relative; font-style: normal; white-space: nowrap; text-decoration: underline 1.5px rgba(111, 78, 18, .8); text-underline-offset: .2em; }
 .card__lead.is-hand em { text-decoration: none; }
 .card__hand { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .card__terms { display: block; }
