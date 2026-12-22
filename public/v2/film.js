@@ -239,7 +239,7 @@
     const brandEl = navEl && navEl.querySelector('.nav__brand');
     navInk = brandEl ? brandEl.offsetTop + brandEl.offsetHeight : navBottom - 16;
     settle();
-    layCards();
+    if (handsIn || cardsLaid) layCards();
     layGain();
     drawn = '';
   }
@@ -273,8 +273,10 @@
   }
   // each postcard's photograph, in its place on it: a picture of the page's own
   const prints = cards.map((c) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.draggable = false; im.className = 'card__photo'; return im; });
+  let handsIn = false, cardsLaid = false;
   function layCards() {
     if (LAST < 2) return;
+    cardsLaid = true;
     const foot = svhFoot();
     const nav = navBottom || (desk ? 104 : 76), gut = clamp(.039 * W, 20, 56);
     let C, Fr, at, stamp, sizes, k = 1;
@@ -397,7 +399,7 @@
     const D = (lo + hi) / 2, nu = Math.asin(Math.sin(alpha) / D);
     match = { alt: D - 1, phi: nu - Math.atan(ya / FOCAL), ya, xs, head: ISLE.turn / DEG };
     layTurn();
-    if (heroReady) bakeSoon();
+    if (handsIn) bakeSoon();
   }
 
   // ── a postcard as a picture ───────────────────────────────────────
@@ -837,24 +839,27 @@ void main() {
   // needs them, and goes to the card in strips of about 1 MB: sending one is a copy, a part of a millisecond (as a bitmap a
   // whole picture took 25 ms of the page's own time on a tablet, the browser converting every pixel). While the film is at
   // rest as many go as a frame has room for; while it moves one a frame, and nothing heavier (a picture painted, a program
-  // drawn for the first time) until it rests.
+  // drawn for the first time) until it rests, nor while the hero's title and its land come in.
   const queue = [];
   let moving = false;
+  let calmAt = 0;                                            // when the hero's title, and then its land, have come in
+  const astir = () => moving || performance.now() < calmAt;
   function pump() {
-    const t0 = performance.now(); let n = 0;
+    const t0 = performance.now(), room = astir() || heroReady ? 5 : 10; let n = 0;
     while (queue.length) {
       let i = 0;
-      if (moving) { if (n) break; i = queue.findIndex((j) => !j.heavy); if (i < 0) break; }
+      if (moving && n) break;
+      if (astir()) { i = queue.findIndex((j) => !j.heavy); if (i < 0) break; }
       const [j] = queue.splice(i, 1), t = performance.now(); n++;
       j.run();
       if (diag) diag.job(j.name, performance.now() - t);
-      if (performance.now() - t0 > 5) break;
+      if (performance.now() - t0 > room) break;
     }
     return n;
   }
   const job = (name, run, heavy = true) => new Promise((res, rej) => { queue.push({ name, heavy, run() { try { res(run()); } catch (e) { rej(e); } } }); wake(); });
-  // a frame in which the film is not moving, for work of gain.js's and start.js's own (or, if it never rests, any after 2 s)
-  const calm = () => new Promise((res) => { const t = performance.now(), look = () => (moving && performance.now() - t < 2000 ? requestAnimationFrame(look) : res()); requestAnimationFrame(look); });
+  // a frame in which nothing moves, for work of gain.js's and start.js's own (or, if it never rests, any after 2 s)
+  const calm = () => new Promise((res) => { const t = performance.now(), look = () => (astir() && performance.now() - t < 2000 ? requestAnimationFrame(look) : res()); requestAnimationFrame(look); });
 
   // The flag island's coast (evening/isle.json: every px of it, in eighths of a px from the corner of its box) made into
   // how far each px of that box is from it, exactly, as far as `band` px either side (more than that is `band`),
@@ -1021,11 +1026,15 @@ ${coastField.toString()}`;
   const shown = (i) => prints[i].dataset.in === '1', seenAs = (i) => (shown(i) ? prints[i] : nails[i]);
   // the postcards as pictures: again whenever they are laid anew, or a photograph has come
   let baked = 0, bakeN = 0;
+  function bake(i) { if (!cardsLaid) layCards(); tex['card' + i] = lay2(gl, paint(cards[i], null, clamp(dpr, 1.5, 2)), tex['card' + i]); drawn = ''; }
   function bakeSoon() {
-    const n = ++bakeN, k = clamp(dpr, 1.5, 2);
-    [0, 1].forEach((i) => job('card' + i, () => { if (n === bakeN) { tex['card' + i] = lay2(gl, paint(cards[i], seenAs(i), k), tex['card' + i]); drawn = ''; } }));
-    job('shadow', () => { if (n !== bakeN) return; tex.shadow = lay2(gl, shadowPic(), tex.shadow); baked = n; if (G) G.papers(); });
+    const n = ++bakeN;
+    [0, 1].forEach((i) => job('card' + i, () => { if (n === bakeN) bake(i); }));
+    job('shadow', () => { if (n === bakeN) { tex.shadow = lay2(gl, shadowPic(), tex.shadow); baked = n; } });
+    paperSoon(0); paperSoon(1);
   }
+  // the sheet the plane is folded of: 0 its face (Training Courses, its photograph with it), 1 its back
+  const paperSoon = (i) => job('paper' + i, () => { if (G) G.papers(i); });
   // the postcards' two shadows, as the stylesheet has them, a quarter their size
   const SHADE_M = 120;
   function shadowPic() {
@@ -1173,6 +1182,7 @@ ${coastField.toString()}`;
     gl.bindVertexArray(buf.rect); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function drawMatch(x) {
+    if (!tex.card0) bake(0);                                // (asked for before the page had a moment to spare for it)
     const e = go_(x, DV.dive[0], DV.dive[1], 1.8, 2.6), ring = span(x, DV.dark[0], DV.dark[1]), g = ss(span(x, DV.ground[0], DV.ground[1]));
     ground(g);
     const cam = dive(x), A = isleOn(cam, ss(span(e, .55, 1)));     // the photograph's px to the window's, as the island lies
@@ -1228,6 +1238,7 @@ ${coastField.toString()}`;
     return M3;
   }
   function drawTurn(x) {
+    if (!tex.card1) bake(1);
     ground(1);
     const away = x < SL.mid, u = span(x, SL.turn, SL.mid) ** 2, v = 1 - (1 - span(x, SL.mid, SL.end)) ** (2 * (SL.end - SL.mid) / (SL.mid - SL.turn));
     const ry = away ? -90 * u : 90 - 90 * v, z = away ? 30 * u : 30 * (1 - v), sc = away ? 1 - .05 * u : .95 + .05 * v, i = away ? 0 : 1, shade = Math.abs(Math.sin(ry * DEG)), [, , cw, ch] = cardBox, [fx, fy, fw, fh] = cardFrame;
@@ -1235,7 +1246,7 @@ ${coastField.toString()}`;
       const M = SHADE_M; if (tex.shadow) pic(tex.shadow, turned(ry, z, sc, -M, -M, cw + 2 * M, ch + 2 * M));
       cardAt(tex['card' + i], turned(ry, z, sc, 0, 0, cw, ch), { shade });
       const im = prints[i], ph = fw * MORN.ar, top = -parseFloat(im.style.top) || 0;
-      if (tex['shot' + i]) cardAt(tex['shot' + i], turned(ry, z, sc, fx, fy, fw, fh), { size: [fw, fh], r: 2, at: [0, top / ph, 1, fh / ph], sharp: -.6, shade });
+      cardAt(tex['shot' + i] || tex['nail' + i], turned(ry, z, sc, fx, fy, fw, fh), { size: [fw, fh], r: 2, at: [0, top / ph, 1, fh / ph], sharp: tex['shot' + i] ? -.6 : 0, shade });
     }
     // the plane: off its stamp at once, gold to the sun's, round and back near, across, and out
     if (turnWay && x < SL.fly) {
@@ -1249,20 +1260,28 @@ ${coastField.toString()}`;
   // on the same canvas. Here: when they are fetched, what they are told of the window, and their clock.
   let G = null, gainT = 0, startReady = false, landing = false;
   const gainWin = () => ({ W, H: Hh, foot: svhFoot(), desk, dpr, ease, card: cardBox, frame: cardFrame });
-  const scripts = [import('./gain.js'), import('./start.js')]; scripts.forEach((p) => p.catch(() => {}));
-  function loadGain() {
-    return Promise.all(scripts.map((p) => p.then((m) => ({ m }), (err) => ({ err })))).then(([gain, start]) => {
-      if (gain.err) { noGain(gain.err); return; }
-      G = gain.m.default({ section: gained, send, twice, paint: (i, photo, k) => paint(cards[i], photo ? seenAs(i) : null, k), calm, glopt: GLOPT, end: GN.end });
+  const scripts = Promise.all([import('./gain.js'), import('./start.js')].map((p) => p.then((m) => ({ m }), (err) => ({ err }))));
+  // its canvas and its programs, while the hero's own pictures are on their way
+  async function openGain() {
+    const [gain, start] = await scripts;
+    if (gain.err) throw gain.err;
+    if (LAST < 4) return null;                              // the film has been given up meanwhile
+    G = gain.m.default({ section: gained, send, twice, paint: (i, photo, k) => paint(cards[i], photo ? seenAs(i) : null, k), calm, glopt: GLOPT, end: GN.end });
+    G.stage(gainWin(), laid);
+    return start;
+  }
+  // and its pictures, in their turn
+  function loadGain(opened) {
+    return opened.then((start) => {
       const line = G.load(gainWin()), road = start.err ? Promise.reject(start.err) : G.follow(start.m.default, started, ST.end);
       road.catch(() => {});
-      line.then(() => {
+      return line.then(() => {
         // arriving straight at it (a reload lower down the page) it comes in softly
         if (S > STOPS[3] + .05 && !landing) film.classList.add('is-late');
         wake();
         return road.then(() => { startReady = true; landed(true); wake(); }, (err) => { console.error('film:', err); landed(false); if (LAST > 4) endAt(4); wake(); });
-      }, noGain);
-    });
+      });
+    }).catch(noGain);
   }
   function noGain(err) {
     console.error('film:', err); landed(false); if (G) G.undo(); G = null; if (LAST > 3) endAt(3);
@@ -1360,14 +1379,15 @@ ${coastField.toString()}`;
   }
   let tick0 = 0;                                             // counts what has come to the card since
 
-  // Each program is drawn once, into one pixel, before it is first needed, so the driver builds it while the page is
-  // still and not under the reader's hand.
+  // Each program is drawn once, into one pixel, before there is anything to see, so that the driver has it built before it is
+  // needed and not under the reader's hand. (What it is drawn with does not matter: only the program and how it is blended.)
   function warm() {
-    onto(1); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, 1, 1);
-    const g0 = goldC; goldC = 1;
-    drawGlobe(climb(T.end), { sky: .5, q: .3 }); drawCloud('sea', W / 2, 0, W * 4, 0, [1, 1, 1], .5, 1); drawMatch(.45); drawTurn(.1);
-    goldC = g0;
-    gl.disable(gl.SCISSOR_TEST); drawn = '';
+    gl.viewport(0, 0, 1, 1);
+    for (const [name, vao, n, blend] of [['globe', 'tri', 3, over], ['globe', 'tri', 3, null], ['cloud', 'strip', 4, over], ['pic', 'rect', 4, over], ['isle', 'rect', 4, over], ['card', 'rect', 4, over], ['arc', 'arc', 3, () => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); }]]) job('warm ' + name, () => {
+      if (blend) blend(); else gl.disable(gl.BLEND);
+      gl.useProgram(prog[name].p); for (let i = 0; i < 4; i++) bind(i, tex.none);
+      gl.bindVertexArray(buf[vao]); gl.drawArrays(n === 4 ? gl.TRIANGLE_STRIP : gl.TRIANGLES, 0, n); drawn = '';
+    });
   }
   // Then its heaviest frame is drawn whole, out of sight, and timed. A card that would need more than half of a sixtieth of a
   // second for it draws what moves with fewer pixels, as many as it has the time for.
@@ -1436,12 +1456,13 @@ ${coastField.toString()}`;
   function wake() { if (!raf && visible) raf = requestAnimationFrame(tick); }
 
   // ── wiring ────────────────────────────────────────────────────────
-  // the words never wait on the photograph: they arrive as soon as their typeface has
-  const fontsIn = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.race([fontsIn, new Promise((r) => setTimeout(r, 900))]).then(() => { hero.classList.add('is-live'); if (glOK) { layout(); wake(); } });
-  // the postcards are laid once their two typefaces are in
-  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('780 60px Archivo'), document.fonts.load('500 30px Caveat')]).then(() => { if (glOK) { layCards(); wake(); } else handAll(); }, () => {});
-  if (!initGL()) { still(); return; }                       // no WebGL 2, or nothing to run it on: the stylesheet's stills stand
+  // The words never wait on the photograph: they arrive as soon as their own two typefaces have. The hand that writes on the
+  // postcards is a third.
+  const face = (...fonts) => (document.fonts && document.fonts.load ? Promise.all(fonts.map((f) => document.fonts.load(f))).catch(() => {}) : Promise.resolve());
+  const type = face('740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"'), hands = Promise.all([type, face('500 30px Caveat')]);
+  const live = () => { hero.classList.add('is-live'); if (!glOK) return; if (S <= 0) calmAt = Math.max(calmAt, performance.now() + 1150); layout(); wake(); };
+  Promise.race([type, new Promise((r) => setTimeout(r, 900))]).then(live);
+  if (!initGL()) { still(); hands.then(handAll); return; }   // no WebGL 2, or nothing to run it on: the stylesheet's stills stand
   glOK = true;
   film.classList.add('is-act');
   html.classList.add('is-whole');                           // all of the page is in the film: its footer lies on the last stop
@@ -1462,17 +1483,20 @@ ${coastField.toString()}`;
   tex.none = lay2(gl, Object.assign(document.createElement('canvas'), { width: 1, height: 1 }));
   tex.plane = lay2(gl, planePic(false)); tex.planeS = lay2(gl, planePic(true));
   nails.forEach((im, i) => im.decode().then(() => { tex['nail' + i] = lay2(gl, im); }, () => {}));
-  stampPic().then(() => { if (heroReady) bakeSoon(); });
+  // What needs no picture of the hero's does not wait for them: every program drawn once, the postcards laid and painted, the
+  // line's canvas made.
+  warm();
+  const laid = Promise.all([hands, stampPic()]).then(() => { handsIn = true; layCards(); layGain(); }), opened = openGain();
+  opened.catch(() => {});
   const set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm', wide = W * dpr > 1600, plate = wide ? '' : '-m';
   const skyReady = new Promise((res) => { const i = new Image(); i.onload = () => { sky.src = i.src; (sky.decode ? sky.decode() : Promise.resolve()).then(res, res); }; i.onerror = res; i.src = `planes/${set}/sky.jpg`; });
   const as = (name) => (r) => { const was = tex[name]; tex[name] = r.t; if (was) gl.deleteTexture(was); drawn = ''; wake(); return r; };
   Promise.all(ORDER.map((k) => send(gl, `planes/${set}/${k}.webp`, { how: 'alpha' }).then(as(k))).concat(skyReady)).then(() => {
     heroReady = true;
-    if (S > .02) enter = 1; else enterAt = performance.now();   // arriving further on: no entrance to sit through
+    if (S > .02) enter = 1; else { enterAt = performance.now(); calmAt = Math.max(calmAt, enterAt + 1350); }   // arriving further on: no entrance to sit through
     window.__film = { state: () => ({ S, Sv, goal, STOPS, END, T, DV, SL, W, Hh, dpr, scale, horizonY, w: canvas.width, h: canvas.height, held: held(), heroReady, ease, cardMs, clouds: !!(tex.sea && tex.bank), lamps: !!lampsAt, isle: !!tex.isle, shots: [!!tex.shot0, !!tex.shot1], own: [shown(0), shown(1)], baked: baked === bakeN && baked > 0, goldC, duskC, settled, match, eveRect, eveK0, eveReach, cardBox, cardFrame, queue: queue.length, waiting: line.length + asked.size, busy: !!raf, flags: { ...flags }, gain: G ? { ready: G.ready, x: S - STOPS[3], clock: gainT } : null, start: { ready: startReady, open: G ? G.open : 0 } }), gain: () => G, limb: (s) => limb(climb(s), W / 2), tex };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); drawn = ''; wake(); };
-    bakeSoon();
     // the clouds and the Earth
     ['sea', 'bank'].forEach((n) => later(send(gl, `clouds/${n}${plate}.webp`, { how: 'alpha' }).then(as(n))));
     const lamps = { how: 'lum', sharp: true };
@@ -1482,16 +1506,17 @@ ${coastField.toString()}`;
     [['evening/photo-s.webp', wide ? 'evening/photo-l.webp' : 'evening/photo-m.webp'], ['rooms/course-s.webp', 'rooms/course.webp']].forEach(([little, full], i) => later(twice(gl, little, full, { blob: true, sharp: true }, (t, r) => {
       tex['shot' + i] = t;
       const im = new Image(); im.src = r.blob ? URL.createObjectURL(r.blob) : full;
-      later(im.decode().then(() => { prints[i].src = im.src; return prints[i].decode(); }).then(() => { prints[i].dataset.in = '1'; bakeSoon(); wake(); }));
+      later(im.decode().then(() => { prints[i].src = im.src; return prints[i].decode(); }).then(() => { prints[i].dataset.in = '1'; if (i) paperSoon(0); wake(); }));
     })));
-    later(sky2.then(() => job('warm', warm)).then(trial));
+    later(sky2.then(trial));
     // the plane, the line and the road; and then everything that has come small, whole
-    loadGain().then(() => { fuller.forEach((f) => f()); if (wide) later(send(gl, 'earth/eu-night.webp', { ...lamps, low: true }).then(as('night'))); });
+    loadGain(opened).then(() => { fuller.forEach((f) => f()); if (wide) later(send(gl, 'earth/eu-night.webp', { ...lamps, low: true }).then(as('night'))); });
     wake();
   }).catch((err) => { console.error('film:', err); giveUp(); });
   // Without the hero's own pictures there is no film: all it has done to the page is undone, and the sections stand as stills.
   function giveUp() {
     LAST = goal = 0; END = S = 0; heroReady = false; arm();
+    if (G) { G.undo(); G = null; }
     prints.forEach((im) => im.remove());
     [canvas, sky, titleEl, ...cards, ...cards.flatMap((c) => [...c.querySelectorAll('[style]')])].forEach((el) => el.removeAttribute('style'));
     film.classList.remove('is-act', 'is-set', 'is-earth'); html.className = 'js'; for (const el of [hero, orbit, evening, course]) el.classList.remove('is-deep', 'is-words', 'is-own', 'is-own-3');

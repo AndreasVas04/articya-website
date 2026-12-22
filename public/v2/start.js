@@ -42,7 +42,7 @@ void main() {
   if (own < 1.) { vec3 c = pow(o.rgb / max(o.a, 1e-3), vec3(2.2)) * .87; c = mix(c, .78 + .22 * tanh((c - .78) / .22), step(.78, c)); o.rgb = mix(pow(c, vec3(1. / 2.2)) * o.a, o.rgb, own); }
 }`;
 
-// the land's highest px in each of 378 columns, in those halves (design/rebuild/tools/gain/tops.py)
+// the land's highest px in each of 378 columns, in those halves (design/rebuild/tools/film/pack.py)
 const TOPS = '000000000000000000000004040c0c0c0g0g0k0k0k0o0o0s0s0w181k1k1g1g1g1g1k1k1o1o1s1s1w20242k2k2k2o2s2s2w30302o2s2w2s28282c282c2c2c2c2g2g2g2g2k2k2g2k2s2w2w2s383c3g3c3g3k3o3s3w4c4c48484g5o5k5k5s5o5s60606g6w787s7s7w7w7w7w7w808488888c888c8k8w8w8s8w8w909094989c9g9g9k9k9k9s9wa0a0a4a09w9w9w9wa0a0a0a4acagagasb8bcbcbcbcbcbgbgbkbkbsbwbwc0c4c8ccd4d8d8d8dcd8d8d8d4d4d0cwcwcscockcgcgcgccccccc8c8c4c4c4c4c0c0c0c0c0c4c4c4c4c4c4c4c0c0c0c0c0bwbwbsbsbsbsbsbobobobobobobobkbkbkbgbgbgbgbgbgbgbgbgbgbgbgbgbgbgbgbgbgbgbkbkbkbkbkbkbgbcb8b4b0awawasaoaoaoaoaoaoaoakakagagagacacacacaca8a8a8a8a8a4a4a0a09w9w9s9s9o9o9k9k9k9k9k9g9c9c9898989494908w8w8s8s8s8s8s8o8o8o8o8o8o8o8o8o8k8o8o8o8o8k8k8k8g8g8g8g8888888884848488888888888484848080807w7w7w7w7s7s7s7o7o7o7o7o7o7k7k7k7k7k7g7g7g7g7c7c7g7g';
 
 export default function start({ gl, link, settle, send, twice, bind, calm, section, end: END }) {

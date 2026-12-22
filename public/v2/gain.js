@@ -20,8 +20,9 @@
  *       twice(gl, small, full, o, put)   the same picture in two sizes, the small one put in its place first
  *       paint(i, photo, k)   a postcard painted from the page's own (0 Youth Exchanges, 1 Training Courses), k px to a css px
  *       calm()               a frame in which nothing moves, for a piece of work
- *   await G.load(win)        its pictures, its programs, each drawn once
- *   G.lay(win)               the window has changed;  G.papers(): the postcards have
+ *   G.stage(win, laid)       its canvas and its programs, each drawn once; laid: when the postcards are in their places
+ *   await G.load(win)        its pictures
+ *   G.lay(win)               the window has changed;  G.papers(i): the sheet's face (0) or its back (1) has
  *   G.draw(x, clock, mx, my) the frame x seconds in; clock is real seconds, mx and my the pointer (-1..1). True while there is
  *                            more to come of its own accord
  *   await G.follow(make, el, end)   what comes after the line, made ready on the same canvas: `make` is start.js, `el` its
@@ -250,7 +251,7 @@ function clip(poly, a, b, c) {
   return out;
 }
 
-// the near plants' highest leaf in each of 504 columns, in thousandths of their picture's height (design/rebuild/tools/gain/tops.py)
+// the near plants' highest leaf in each of 504 columns, in thousandths of their picture's height (design/rebuild/tools/film/pack.py)
 const TOPS = '1515150z0z0z121f181c1f1y1y1y2n394l4c454545484r4r4r4y5e5a5a5e4o4o4o4l5757575q5k5n5n5n5n5n5u5n5n666369757b7b8k8e8a8a848h8a9w8t8q8484847i6s6p6p6m6m6z6s6m6j6d60605x5x635q5e5e5a514y5e5e5e606669636s6z6s6d6g6d6d6s848a849p9g9g9j9j9g9g9g9g9p9m9g9g9zar9s9w8t8q8a8a8a848487817y7y7v7y7v7v848e8e8a848181817y817y7y8a8e8ha8a2a29p9m9m9j9g9d9g9m9s9p9m9j9j9j9jabafaba5a2afayararard8d2cvcsd2d8cvcscscvcjcjc9c6cccccpcpcsd2czcpcpcjcmcjcgcscpcmcjcmcvcvcvcvdlczc9c6c6c3cpbtbqbtbtbkbkbtalalalalaobnbkbkbkbkcpcsczd2d5didydydodldldfdodbd5czd2d8d8dldre4e7e7e7eaede7e4e4e4eaeadydydydydye1dydye1dydududydudodrdrdldldidididfdfdbd8d5d5cvcscscpcpb4b4b1b1b1b1b1aoaiaiafaialb4b7b7bababebebebkc6c9cmcmd8dbd8d5d8dfdidldldldididididididfdldidfdfdidididldodidldldldodododododldldldodododrdududrdrdododldldldidfdidldodldodododrdrdrdrdrdrdrdodododldfdbdbdbdldld8d5d5d2czcvcvczczczczczcjc9c6c6c9cgcmcmcvcvd2d2d2czczd2d5d5d8d8d8czd2d2d5d2cvcscpcpcvcpcpcscscscvcvczczczdfdidldldidfdfdfdfdi8n8h8h8a8a7b787875757b7b78787y8475727575544y4l4l4l4i4i4i4i4i4i';
 
 export default function gain({ section, send, twice, paint, calm, glopt, end }) {
@@ -442,12 +443,12 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
   // the canvas and what is drawn off it: again whenever its size in pixels changes
   let room = null;                                        // the most the plane takes of this window: early on, and later
   function size() {
-    const cw = Math.max(1, Math.round(W * win.dpr)), ch = Math.max(1, Math.round(H * win.dpr));
+    const cw = Math.max(1, Math.round(W * win.dpr * tiny)), ch = Math.max(1, Math.round(H * win.dpr * tiny));
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     sx = cw / W; sy = ch / H;
     ['plane', 'small', 'line'].forEach((n) => { drop(fbo[n]); fbo[n] = null; });
     // the plane's two: one that holds it as it folds and lifts, a small one for the rest of its way
-    const most = (...ways) => { let w = 0, h = 0; for (const [x0, x1] of ways) for (let x = x0; x <= x1; x += .025) { fly(x, 0, 0); w = Math.max(w, Math.min(box[2], W) - Math.max(box[0], 0)); h = Math.max(h, Math.min(box[3], H) - Math.max(box[1], 0)); } return [w, h]; };
+    const most = (...ways) => { let w = 0, h = 0; for (const [x0, x1] of ways) for (let x = x0; x <= x1; x += .025) { fly(x, 0, 0, true); w = Math.max(w, Math.min(box[2], W) - Math.max(box[0], 0)); h = Math.max(h, Math.min(box[3], H) - Math.max(box[1], 0)); } return [w, h]; };
     if (!room) room = [most([0, .42], [ON + K3[0].t, ON + mix(K3[0].t, K3[K3.length - 1].t, .4)]), most([.42, REST], [ON, ON + K3[0].t], [ON + mix(K3[0].t, K3[K3.length - 1].t, .4), ON + K3[K3.length - 1].t])];
     const [big, small] = room, pad = 2 * reach() + 6;
     fbo.plane = layer(Math.min(cw + 64, Math.ceil((big[0] * 1.04 + pad) * sx)), Math.min(ch + 64, Math.ceil((big[1] * 1.04 + pad) * sy)), true);
@@ -484,6 +485,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
         for (let k = 0; k < (desk ? 3 : 2); k++) ts = ts.flatMap(([a, b, c]) => { const x = mid(a, b), y = mid(b, c), z = mid(c, a); return [[a, x, z], [x, b, y], [z, y, c], [x, y, z]]; });
         for (const q of ts) pc.tri.push(q.map(at));
       }
+      pc.ends = pc.poly.map(at);
       const [a, b, c] = pc.tri[0].map((i) => pc.v[i]);
       pc.sign = Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) || 1;
       pc.at = new Float64Array(pc.v.length * 4); pc.n = new Float64Array(pc.v.length * 3); pc.tri = new Uint16Array(pc.tri.flat());
@@ -507,10 +509,10 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
   // The sheet folded: al the corners, be the edges, ga the body and the wings (0..1), its wings bent by flex and raised by
   // dih, the head turned by hd; its corners, and where it is in the window as M places it (box, css px).
   let made = '', sent = false, hull = null, hulls = 0;
-  function shape(al, be, ga, flex, dih, hd, M) {
+  function shape(al, be, ga, flex, dih, hd, M, ends = false) {
     flex = Math.round(flex / .006) * .006;                // (a wing's tip a px at most from where it would be)
-    const now = [al, be, ga, flex, dih, hd].join();
-    if (now !== made) { made = now; sent = false; crease(al, be, ga, flex, dih, hd); }
+    const now = [al, be, ga, flex, dih, hd, ends].join();
+    if (now !== made) { made = now; sent = false; crease(al, be, ga, flex, dih, hd, ends); }
     if (!M) return;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     for (let i = 0; i < hulls; i += 3) {
@@ -519,7 +521,8 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     }
     box = [x0, y0, x1, y1];
   }
-  function crease(al, be, ga, flex, dih, hd) {
+  // (ends: only the corners of its pieces, for its box)
+  function crease(al, be, ga, flex, dih, hd, ends) {
     const A = al * mix(178.6, 180, be) * RAD, E = be * mix(178.2, 179.6, ga) * RAD, cd = Math.cos(dih), sd = Math.sin(dih), HD = hd * Math.PI, R = Math.SQRT1_2;
     const cA = Math.cos(A), sA = Math.sin(A), cE = Math.cos(E), sE = Math.sin(E), c8 = Math.cos(Math.PI / 8), s8 = Math.sin(Math.PI / 8), kb = Math.min(1, be * 3), ka = Math.min(1, al * 3), O = CL / 2 - U0;
     let j = 0; count = 0; hulls = 0;
@@ -527,7 +530,8 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
       if (pc.f === 4 && hd >= .5) continue;
       if (pc.f === 2 && be > .985) continue;              // shut between two layers: nothing of it shows
       const { v, tri, at, n, sign, f } = pc, left = s > 0;
-      for (let i = 0, k = 0; i < v.length; i++, k += 4) {
+      for (let j2 = 0, all = ends ? pc.ends.length : v.length; j2 < all; j2++) {
+        const i = ends ? pc.ends[j2] : j2, k = i * 4;
         let u = v[i][0], w0 = v[i][1], x, y, z, fq;
         if (f === 4) { fq = w0; y = w0; if (u > 0) { x = u; z = 0; } else { x = u * Math.cos(HD); z = u * Math.sin(HD) - .8 * hd; } } else {
           fq = f === 0 ? w0 : f === 1 ? (u - w0) * R : f === 2 ? (w0 - u) * R : u;       // out from the middle once it is folded flat
@@ -552,6 +556,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
         at[k] = x; at[k + 1] = y; at[k + 2] = z; at[k + 3] = fq;
         hull[hulls++] = O - x; hull[hulls++] = s * y; hull[hulls++] = z;
       }
+      if (ends) continue;
       n.fill(0);
       for (let t = 0; t < tri.length; t += 3) {
         const a = tri[t], b = tri[t + 1], c = tri[t + 2], p = a * 4, q = b * 4, r = c * 4, ax = at[q] - at[p], ay = at[q + 1] - at[p + 1], az = at[q + 2] - at[p + 2], bx = at[r] - at[p], by = at[r + 1] - at[p + 1], bz = at[r + 2] - at[p + 2];
@@ -573,13 +578,11 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
 
   /* ── the plane's way ───────────────────────────────────────────── */
   // Keys of place (px of the window where it shows, and how large it shows), heading and top, joined by one smooth curve.
-  // It lifts from the postcard's place, goes out at the left, turns out of sight and comes back over the window with the
-  // line, clear under the title, out at the right; then round and into its place.
   function way(titleFoot) {
     const cx = C[0] + C[2] / 2, cy = C[1] + C[3] / 2, Y = foot, TY = titleFoot + Y * .104;
-    // Up from the postcard's place, round at the left, and across under the title with the line behind it, quick at first and
-    // slowing all the way, so that the photographs come to their places as the film ends; then, on its own clock, round and into
-    // its own. How far along the line's end is (shares of the window) comes first, and the plane is so much ahead of it.
+    // Up from the postcard's place, round at the left, in sight all the way, and across under the title with the line behind it,
+    // quick at first and slowing, so that the photographs come to their places as the film ends; then, on its own clock, out at
+    // the right, round and into its own. How far along the line's end is (shares of the window) comes first, and the plane is so much ahead of it.
     const towed = (t) => 1 - (1 - span(t, .50, 1.0)) ** 2.2, tow = (t, f, n, s) => ({ t, x: (desk ? mix(-.04, 1.06, towed(t)) : mix(-.10, 1.12, towed(t))) * W + BODY_ * s, y: (desk ? TY : Y * .300), s, f, n }), BODY_ = CL * .43;
     const K = K1 = desk ? [
       { t: .19, x: cx, y: cy, s: 1, f: [-1, 0, 0], n: [0, 0, 1] },
@@ -780,7 +783,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
   const cardsAsPaper = [
     () => { tx.course = texture(paint(1, true, papK()), false, tx.course); },
     () => { tx.evening = texture(paint(0, false, papK()), false, tx.evening); },     // the sheet's back: the notes alone
-  ], faces = [() => prints.slice(0, 2).forEach(face), () => prints.slice(2).forEach(face)], papK = () => Math.min(2, Math.max(1.5, sx));
+  ], faces = [0, 1, 2, 3].map((i) => () => face(prints[i])), papK = () => Math.min(2, Math.max(1.5, sx));
 
   /* ── drawing ───────────────────────────────────────────────────── */
   const bind = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
@@ -802,10 +805,10 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
 
   // The plane as it is x seconds in: its matrix, and its sheet folded (sent to the card where it is to be drawn).
   let M = null, folds = null;
-  function fly(x, px, py) {
+  function fly(x, px, py, ends) {
     const al = ss(span(x, ...T.a)), be = ss(span(x, ...T.b)), ga = ss(span(x, ...T.g));
     M = pose(x, px, py); folds = { al, be, ga };
-    shape(al, be, ga, -.10 * Math.sin(Math.PI * span(span(x, T.fly, REST), .1, .9)) + .05 * ga, ga * .25, U0 ? ss(span(x, ...T.h)) : 1, M);
+    shape(al, be, ga, -.10 * Math.sin(Math.PI * span(span(x, T.fly, REST), .1, .9)) + .05 * ga, ga * .25, U0 ? ss(span(x, ...T.h)) : 1, M, ends);
   }
 
   // Its shadow on the page while it lies there, the page's own two: the sheet's outline, `grow` px larger all round,
@@ -1082,15 +1085,18 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
   /* ── getting ready ─────────────────────────────────────────────── */
   let pics = [];
   // the section as the page had it: it is to stand as a still
+  let gone = false;
+  const quiet = async () => { await calm(); if (gone) throw new Error('gain: given up'); };
   function undo() {
-    hide(); if (IN) IN.undo(); IN = null;
+    gone = true; hide(); if (IN) IN.undo(); IN = null;
     sky.remove(); canvas.remove();
     title.textContent = title.textContent; title.removeAttribute('style');
     items.forEach((el) => { el.removeAttribute('style'); el.querySelector('p').removeAttribute('style'); });
   }
-  let whenReady = null;
-  function start(w) { whenReady = make(w); return whenReady; }
-  async function make(w) {
+  // First, while the hero's own pictures are on their way, all of it that needs none: its canvas, its programs, where everything
+  // is in this window, and each thing drawn once, so that the card has it built before it is wanted.
+  let opened = null, whenReady = null, tiny = 1, placed = false;
+  function stage(w, laid) {
     win = w;
     title.innerHTML = title.textContent.trim().split(/\s+/).map((t) => `<span class="gain__w"><span>${t}</span></span>`).join(' ');
     words.push(...title.querySelectorAll('.gain__w > span'));
@@ -1098,33 +1104,42 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     title.after(canvas);
     context();
     tops = new Float32Array(TOPS.length / 2).map((_, i) => parseInt(TOPS.slice(2 * i, 2 * i + 2), 36) / 1000);
+    opened = (async () => {
+      const soon = () => new Promise(requestAnimationFrame), built = gl.getExtension('KHR_parallel_shader_compile');
+      if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await soon();
+      for (const q of Object.values(pr)) { await soon(); settle(q); }
+      await laid;
+      // (drawn a twentieth of its size: it is the programs that take the time)
+      const once = (x) => () => { draw(x, x, 0, 0); hide(); };
+      for (const job of [() => { key = keyOf(win); placed = true; place(); }, () => { tiny = .05; size(); }, ...[.01, .3, .45, .62, .9, END].map(once), () => { tiny = 1; size(); }, once(.3)]) { await quiet(); job(); }
+    })();
+    opened.catch(() => {});
+  }
+  function load(w) { whenReady = make(w); return whenReady; }
+  async function make(w) {
     // The larger pictures where the window has the pixels for them. The land and its plants come twice, small first: the full ones
     // take their places when they are in.
     const k = w.desk ? w.W / LAND.W : Math.max(w.H * 1.085 / LAND.H, w.W * 1.3 / LAND.W), set = LAND.W * k * w.dpr > 1900 ? 'd' : 'm', shot = w.W * w.dpr > 1300 ? '' : '-m', at = (n) => `gain/${n}.webp`;
     const take = (n, o) => send(gl, at(n), { sharp: true, ...o }).then((r) => { tx[n] = r.t; }), two = (n) => twice(gl, at(n + '-s'), at(`${n}-${set}`), { how: 'alpha', sharp: true }, (t) => { tx[n] = t; shown = null; });
     const image = (src) => { const im = new Image(); im.decoding = 'async'; im.src = src; return im.decode().then(() => im); };
     sky.src = at('sky-' + set);
-    const come = [two('far'), two('near'), take('relief', { repeat: true }), take('twine', { how: 'alpha', repeat: true }), take('pegs', { how: 'alpha' }), take('shade'), take('knot', { how: 'alpha' }), sky.decode().catch(() => {})];
-    const four = Promise.all(SHOTS.map((s) => image(at(`shot-${s.name}${shot}`))));
-    const built = gl.getExtension('KHR_parallel_shader_compile');
-    if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await calm();
-    for (const q of Object.values(pr)) { await calm(); settle(q); }
-    pics = await four; await Promise.all(come);
-    // and each thing drawn once, so that the card has it built before it is wanted
-    for (const job of [() => place(), () => size(), ...cardsAsPaper, ...faces, ...[.01, .3, .45, .62, .9, END].map((x) => () => { draw(x, x, 0, 0); hide(); })]) { await calm(); job(); }
-    key = keyOf(win);
+    const come = Promise.all([two('far'), two('near'), take('relief', { repeat: true }), take('twine', { how: 'alpha', repeat: true }), take('pegs', { how: 'alpha' }), take('shade'), take('knot', { how: 'alpha' }), sky.decode().catch(() => {})]); come.catch(() => {});
+    const four = Promise.all(SHOTS.map((s) => image(at(`shot-${s.name}${shot}`)))); four.catch(() => {});
+    await opened;
+    pics = await four; await come;
+    for (const job of [...cardsAsPaper, ...faces]) { await quiet(); job(); }
     ready = true;
   }
   const keyOf = (w) => JSON.stringify([w.W, w.H, w.foot, w.desk, w.card, w.frame]);
   function relay(w) {
     const same = keyOf(w) === key, px = win && w.dpr === win.dpr, had = sx;
     win = w;
-    if (!gl || !tops || (same && px)) return;
+    if (!placed || (same && px)) return;
     key = keyOf(w); shown = null;
     if (!same) { place(); room = null; titleT = null; skyT = ''; }
     size();
     // (fewer px for the same window, where the card is slow: what the papers have on them is more than enough)
-    if (!same || sx > had * 1.01) [...cardsAsPaper, ...faces].forEach((f) => f());
+    if (!same || sx > had * 1.01) { cardsAsPaper.forEach((f, i) => { if (i ? tx.evening : tx.course) f(); }); faces.forEach((f, i) => { if (tx['shot' + i]) f(); }); }
     if (IN && !same) IN.lay(win, spot());
   }
   // what comes after the line, on the same canvas (start.js): made once this stands
@@ -1133,15 +1148,15 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     come.catch(() => {});
     try { await whenReady; await N.load(win, spot(), come); } catch (e) { N.undo(); throw e; }
     N.lay(win, spot());                                   // (the window may have changed meanwhile)
-    IN = N; room = null; size(); shown = null;
+    IN = N; shown = null;
   }
 
   return {
     get ready() { return ready; },
     get open() { return IN ? IN.open : 0; },               // when the last photograph is all of the window
     get still() { return IN && IN.still; },                // and how its still lies where it does at rest
-    papers() { if (ready) cardsAsPaper.forEach((f) => f()); },
-    load: start, lay: relay, draw, hide, undo, follow,
+    papers(i) { if (i ? tx.evening : tx.course) cardsAsPaper[i](); },     // (not painted yet, it will be from the postcard as it is by then)
+    stage, load, lay: relay, draw, hide, undo, follow,
     state: () => ({ W, H, foot, desk, LOW, L, K: K1, K2, K3, ropes, prints, next: IN && IN.state(), tIn, tOut, PHOTO, MM, CAP, box, still: !!(LS && LS.still), at: lineAt, seen, gl, canvas, titleFoot: title.offsetTop + title.offsetHeight, fbo: { plane: [fbo.plane.w, fbo.plane.h], small: [fbo.small.w, fbo.small.h], line: [fbo.line.w, fbo.line.h] } }),
   };
 }
