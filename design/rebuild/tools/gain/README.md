@@ -1,4 +1,4 @@
-# What the last stop is made of
+# What "What you gain" is made of
 
 `public/v2/gain.js` draws "What you gain"; these make the pictures it draws with (`public/v2/gain/`).
 
