@@ -27,6 +27,7 @@
  *                            more to come of its own accord
  *   await G.follow(make, el, end)   what comes after the line, made ready on the same canvas: `make` is start.js, `el` its
  *                            section. From then on x goes on past `end`, `end` of its own seconds more
+ *   G.leave(), G.stay()      the plane sets off from the last photograph, ahead of who goes on to the next page; and is there again
  *   G.hide()                 back at the postcard
  *   G.undo()                 it could not be made: the section as it was
  * win: { W, H } the stage, foot (how much of it a phone's bars leave), desk, dpr, card [x, y, w, h], frame (the
@@ -71,7 +72,7 @@ const TIMES = {
   desk: { a: [0, .15], b: [.11, .26], g: [.19, .36], h: [0, .15], fly: .19, rise: [.05, .84], lit: [.06, .70], words: .38, tie: [.42, .50] },
   mob: { a: [.05, .18], b: [.14, .28], g: [.21, .37], h: [0, .14], fly: .21, rise: [.05, .84], lit: [.06, .70], words: .38, tie: [.42, .50] },
 };
-const REST = 1.5, ON = 10;                               // (on the way into the last photograph the plane's time is ON and so many seconds)
+const REST = 1.5, ON = 10, OFF = 30;                      // (on the way into the last photograph the plane's time is ON and so many seconds, and OFF on its way from there)
 
 /* ── the shaders ──────────────────────────────────────────────────── */
 // The light of the photograph (18:33 on 26 July): a warm sun at the left, a third of the way up and a little on our side,
@@ -369,7 +370,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
   let W = 0, H = 0, foot = 0, desk = false, sx = 1, sy = 1, C = null, F = null, T = null, V = null, EYE = null, VIEW = null, IN = null;
   let L = null, LOW = 0, restY = 0, titleAt = [0, 0], skyAt = [0, 0], tops = null, G0 = 0, PHOTO = 0, B = 0, CAP = 0, MM = 1, OVER = 0, NEAR0 = 0, wash = 0;
   let CL = 0, SH = 0, U0 = 0, SL = 0, BODY = 0, pieces = [], sheet = null, count = 0, box = [0, 0, 0, 0];
-  let K1 = [], K2 = [], K3 = [], ropes = [], prints = [], XL = 0, tIn = 0, tOut = 0, GR = 1, strip = [0, 0];
+  let K1 = [], K2 = [], K3 = [], K4 = [], ropes = [], prints = [], XL = 0, tIn = 0, tOut = 0, GR = 1, strip = [0, 0];
 
   // clip space from css px about the window's middle, seen from `e`: from PERSP away one to one at z = 0
   function viewFrom(e, near) {
@@ -627,8 +628,20 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
       { t: .64, x: W * .82, y: Y * .435, s: W * .37 / CL, f: [-.50, -.32, -.80], n: [.12, -.86, .50] },
       { t: .95, x: W * .765, y: Y * .384, s: W * .245 / CL, f: [-.62, -.28, -.73], n: [.04, -.80, .60] },
     ];
-    Object.assign(K2[0], K[K.length - 1], { t: 0 });
-    for (const L of [K, K2, K3]) L.forEach((k, i) => { k.q = quat(frame(k.f, k.n)); if (i && k.q.reduce((d, x, j) => d + x * L[i - 1].q[j], 0) < 0) k.q = k.q.map((x) => -x); });
+    // from there, when he goes on to write to them: off ahead, the way it points, and away
+    K4 = desk ? [
+      { t: 0 },
+      { t: .17, x: W * (H > 520 ? .400 : .655), y: Y * (H > 520 ? .338 : .455), s: W * .092 / CL, f: [.66, -.30, -.69], n: [-.02, -.79, .61] },
+      { t: .36, x: W * (H > 520 ? .560 : .790), y: Y * (H > 520 ? .205 : .300), s: W * .042 / CL, f: [.68, -.34, -.65], n: [.02, -.78, .63] },
+      { t: .60, x: W * (H > 520 ? .740 : .930), y: Y * (H > 520 ? .085 : .130), s: W * .016 / CL, f: [.68, -.34, -.65], n: [.02, -.78, .63] },
+    ] : [
+      { t: 0 },
+      { t: .17, x: W * .715, y: Y * .364, s: W * .205 / CL, f: [-.64, -.30, -.71], n: [.04, -.79, .61] },
+      { t: .36, x: W * .520, y: Y * .300, s: W * .095 / CL, f: [-.68, -.30, -.67], n: [0, -.78, .63] },
+      { t: .60, x: W * .330, y: Y * .240, s: W * .036 / CL, f: [-.68, -.30, -.67], n: [0, -.78, .63] },
+    ];
+    Object.assign(K2[0], K[K.length - 1], { t: 0 }); Object.assign(K4[0], K3[K3.length - 1], { t: 0 });
+    for (const L of [K, K2, K3, K4]) L.forEach((k, i) => { k.q = quat(frame(k.f, k.n)); if (i && k.q.reduce((d, x, j) => d + x * L[i - 1].q[j], 0) < 0) k.q = k.q.map((x) => -x); });
     if (!desk) {
       // as large as the room under the photographs lets it be, all of it in the window
       const k = K[K.length - 1], top = Math.max(...ropes.flatMap((r) => r.at.map((o) => r.y0 + r.sag * .8 + o.h - OVER))) + 4, M = mat(k.q, [0, 0, 0]);
@@ -637,10 +650,10 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
       for (let i = 0; i < count * 10; i += 10) { const y = M[1] * sheet[i] + M[5] * sheet[i + 1] + M[9] * sheet[i + 2]; a = Math.min(a, y); b = Math.max(b, y); }
       k.s = Math.min(k.s, Math.max(.06, (foot - top - 16) / (b - a))); k.y = top + (foot - 10 - top) / 2 - (a + b) / 2 * k.s; K2[0].s = k.s; K2[0].y = k.y;
     }
-    for (const k of [...K, ...K2, ...K3]) k.l = Math.log(k.s);
+    for (const k of [...K, ...K2, ...K3, ...K4]) k.l = Math.log(k.s);
   }
   function along(t, get) {
-    const K = t < ON - 1 ? K1 : t - ON < K3[0].t - .04 ? K2 : K3; if (t >= ON - 1) t -= ON;   // from one to the next out of the window
+    const K = t >= OFF ? K4 : t < ON - 1 ? K1 : t - ON < K3[0].t - .04 ? K2 : K3; t -= t >= OFF ? OFF : t >= ON - 1 ? ON : 0;   // from one to the next out of the window
     let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
     const a = K[i], b = K[i + 1], h = b.t - a.t, u = clamp((t - a.t) / h), u2 = u * u, u3 = u2 * u;
     const g = (j) => (j <= 0 || j >= K.length - 1 ? 0 : (get(K[j + 1]) - get(K[j - 1])) / (K[j + 1].t - K[j - 1].t));
@@ -966,6 +979,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     tick = clock;
     return x * stretch;
   }
+  let off = null, going = false;                          // when the plane set off from the last photograph
   function draw(film, clock, mx, my) {
     if (!on) { on = true; section.classList.add('is-on'); }
     const past = IN && IN.ready ? film - END : 0, t = past < 1e-3 ? 0 : past > IN.end - 1e-3 ? IN.end : past, cam = t > 0 ? IN.at(t) : null;
@@ -973,12 +987,13 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     const x = t > 0 ? END + hold : sceneAt(Math.min(film, END), clock);
     if (t > 0 && !left) leave(x);
     left = t > 0;
-    const st = cam && cam.all ? null : lineAt(x, clock), still = cam && cam.all ? t >= IN.end : !t && !!st && LS.still === st;
+    if (going && off === null) off = clock;
+    const st = cam && cam.all ? null : lineAt(x, clock), still = cam && cam.all ? t >= IN.end && !going : !t && !!st && LS.still === st;
     if (still && t) mx = my = 0;                          // (in the photograph the pointer moves nothing)
     if (still && shown && shown.x === film && Math.abs(shown.mx - mx) + Math.abs(shown.my - my) < 1e-3) return false;
     shown = still ? { x: film, mx, my } : null;
     if (IN) IN.words(t);
-    if (cam) { into(ON + t, t, cam, st, mx, my, still); return !still; }
+    if (cam) { into(going && cam.all ? OFF + clock - off : ON + t, t, cam, st, mx, my, still); return !still; }
     if (VIEW !== V) back();
     const xp = last === null || Math.abs(x - last) > .06 ? x - 1 / 60 : last;
     last = x;
@@ -1157,6 +1172,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     get open() { return IN ? IN.open : 0; },               // when the last photograph is all of the window
     get still() { return IN && IN.still; },                // and how its still lies where it does at rest
     papers(i) { if (i ? tx.evening : tx.course) cardsAsPaper[i](); },     // (not painted yet, it will be from the postcard as it is by then)
+    leave() { going = true; off = shown = null; }, stay() { going = false; off = shown = null; },
     stage, load, lay: relay, draw, hide, undo, follow,
     state: () => ({ W, H, foot, desk, LOW, L, K: K1, K2, K3, ropes, prints, next: IN && IN.state(), tIn, tOut, PHOTO, MM, CAP, box, still: !!(LS && LS.still), at: lineAt, seen, gl, canvas, titleFoot: title.offsetTop + title.offsetHeight, fbo: { plane: [fbo.plane.w, fbo.plane.h], small: [fbo.small.w, fbo.small.h], line: [fbo.line.w, fbo.line.h] } }),
   };

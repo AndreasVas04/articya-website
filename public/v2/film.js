@@ -1391,6 +1391,7 @@ ${coastField.toString()}`;
     // The footer is the last thing the last stop says. Until it is there its links are not to be reached, nor what lies
     // under a film that holds the page.
     flag(html, 'is-foot', landing || (LAST > 4 && startReady && S > END - .30));
+    if (S === END && LAST > 4 && !ahead) near();
     const shut = LAST > 4 ? !flags['is-foot'] : held(); if (footEl && footEl.inert !== shut) footEl.inert = shut;
     flag(html, 'is-held', held());
   }
@@ -1571,6 +1572,30 @@ ${coastField.toString()}`;
     }).catch((err) => console.error('film:', err));
   }
   if (landing) rest();
+  // Contact is where the last stop sends him. Its page, what that is made with and its photograph, as its own HTML asks for it in
+  // this window, are asked for beforehand: once that stop stands, or by whoever comes near a link to it sooner.
+  let ahead = null;
+  async function near() {
+    if (ahead || (navigator.connection && navigator.connection.saveData)) return;
+    ahead = new Image();
+    const at = document.querySelector('.start__cta').href, url = (u) => new URL(u, at).href, get = (u) => fetch(u, { priority: 'low' });
+    try {
+      const doc = new DOMParser().parseFromString(await (await get(at)).text(), 'text/html');
+      for (const e of doc.querySelectorAll('link[rel="stylesheet"], link[rel="preload"], script[src], .letter img')) { const u = url(e.getAttribute('href') || e.getAttribute('src')); if (!performance.getEntriesByName(u).length) get(u).catch(() => {}); }
+      ahead = document.importNode(doc.querySelector('picture'), true);
+      for (const e of ahead.querySelectorAll('[srcset]')) e.srcset = e.getAttribute('srcset').replace(/[^\s,]+(?=\s+\d+w)/g, url);
+    } catch (e) { /* it is asked for when it is wanted */ }
+  }
+  document.querySelectorAll('a[href$="/contact/"]').forEach((a) => ['pointerenter', 'touchstart', 'focus'].forEach((n) => a.addEventListener(n, near, { once: true, passive: true })));
+  // Pressed there, its button sends the plane on ahead: it sets off as the page is asked for, and on that page it comes in over the
+  // roofs with the letter.
+  const last = started.querySelector('.start__cta');
+  last.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(LAST > 4 && startReady && S === END && G && G.ready)) return;
+    e.preventDefault(); near(); G.leave(); wake();
+    setTimeout(() => { location.href = last.href; }, 300);
+  });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && G) { G.stay(); wake(); } });
   // Without the hero's own pictures there is no film: all it has done to the page is undone, and the sections stand as stills.
   function giveUp() {
     LAST = goal = 0; END = S = 0; heroReady = false; arm();
