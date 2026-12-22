@@ -2327,9 +2327,9 @@ ${coastField.toString()}`;
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:6px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.66);pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 12px);border-radius:4px';
     const iv = [], jobs = [], longs = [], sends = [], decs = [], events = [];
-    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [], turn: [], course: [], plane: [], wind: [] };
+    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [], turn: [], course: [], plane: [], rest: [] };
     let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0, px = false;
-    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < (STOPS[2] || END) - 1e-3 ? 'fall' : LAST < 3 || S < STOPS[2] + 1e-3 ? 'evening' : S < STOPS[3] - 1e-3 ? 'turn' : LAST < 4 || S < STOPS[3] + 1e-3 ? 'course' : S < END - 1e-3 ? 'plane' : 'wind';
+    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < (STOPS[2] || END) - 1e-3 ? 'fall' : LAST < 3 || S < STOPS[2] + 1e-3 ? 'evening' : S < STOPS[3] - 1e-3 ? 'turn' : LAST < 4 || S < STOPS[3] + 1e-3 ? 'course' : S < END - 1e-3 ? 'plane' : 'rest';
     const stat = (a) => a.length ? `${a.length} · p50 ${pct(a, .5).toFixed(0)} · p95 ${pct(a, .95).toFixed(0)} · ${a.filter((x) => x > 34).length} long` : '–';
     const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
     const paint = () => {
@@ -2343,7 +2343,7 @@ ${coastField.toString()}`;
         `up ${UP}${UP === 'pixels' && !px && decs.length ? ' (worker could not: bitmaps)' : ''} · film pictures sent ${sends.length}: p50 ${pct(sends, .5).toFixed(1)} · max ${(sends.length ? Math.max(...sends) : 0).toFixed(0)} ms · decoded in the worker: p50 ${pct(decs, .5).toFixed(0)} · max ${(decs.length ? Math.max(...decs) : 0).toFixed(0)} ms`,
         `frames (ms) · land ${stat(acts.land)} | cloud ${stat(acts.cloud)} | climb ${stat(acts.climb)} | words ${stat(acts.words)}`,
         LAST > 1 ? `frames (ms) · fall ${stat(acts.fall)} | evening ${stat(acts.evening)} · its pictures ${diveReady ? 'in' : 'not in'} (${eveSet})` : '',
-        LAST > 2 ? `frames (ms) · turn ${stat(acts.turn)}${LAST > 3 ? ` | plane ${stat(acts.plane)} | wind ${stat(acts.wind)} · gain ${G && G.ready ? 'in' : 'not in'}` : ''}` : '',
+        LAST > 2 ? `frames (ms) · turn ${stat(acts.turn)}${LAST > 3 ? ` | plane ${stat(acts.plane)} | rest ${stat(acts.rest)} · gain ${G && G.ready ? 'in' : 'not in'}` : ''}` : '',
         events.length ? 'events: ' + events.join(' · ') : '',
         `S ${S.toFixed(3)} s · goal ${['hero', 'words', 'evening', 'course', 'gain'][goal]} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
         `moving ${moving} frames · p50 ${pct(iv, .5).toFixed(1)} · p95 ${pct(iv, .95).toFixed(1)} · worst ${worst.toFixed(0)} ms`,
@@ -2360,7 +2360,7 @@ ${coastField.toString()}`;
       dec(ms, isPx) { decs.push(ms); px = px || isPx; },
       event(s) { events.push(s); if (events.length > 4) events.shift(); },
       frame(dt, isMoving, job) {
-        if (act() === 'wind' && !isMoving) { acts.wind.push(dt); if (acts.wind.length > 600) acts.wind.shift(); return; }   // it never stands still
+        if (act() === 'rest' && !isMoving) { acts.rest.push(dt); if (acts.rest.length > 600) acts.rest.shift(); return; }   // the photographs swinging to rest
         if (!isMoving) return;
         moving++;
         iv.push(dt); if (iv.length > 240) iv.shift();

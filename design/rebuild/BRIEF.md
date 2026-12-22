@@ -261,14 +261,14 @@ holds the film at Training Courses until it is ready. The pictures: `design/rebu
 - **The sheet that folds is the postcard**: drawn from the page's own elements, words on the page's own baselines and in its
   own shaping, so the two change places within a pixel. Its back is Youth Exchanges, its stamp empty.
 - **IMG_3004 in three planes**, nothing in it changed; the sky is a plain picture under the title, so the mountains, the
-  pines and the plane pass in front of the letters. The needles stir and the lake ripples by moving the photograph's own
-  pixels: a few px, more in a gust.
+  pines and the plane pass in front of the letters.
 - **Real things under one light.** The twine (three plies, 120 fibres to a ply), the pegs, the hitch on the plane's keel and
   their shadows are renders of modelled objects under the photograph's sun. The paper bends, shades, takes shadow and lets
   light through in the shader.
-- **It hangs, it does not animate.** The twine is pulled by its weight and by the plane, each photograph swings about it at
-  its own rate (about twice a second), and a gust crosses from the left over pines, photographs and plane in turn. This runs
-  in real seconds whatever the film's playhead does.
+- **It hangs, it does not animate.** The twine is pulled by its weight and by the plane, and each photograph swings about it
+  at its own rate (about twice a second), in real seconds whatever the film's playhead does. A second or two after the plane
+  has gone round all of it hangs still, and from then on nothing is drawn. (It first had a wind too, over the pines, the lake,
+  the photographs and the plane. The owner, 22 Dec: "take away the wind that moves the trees and so on, it does not show".)
 - **The words** on the photographs are drawn on their paper; the page's own lie over them, clear, to be selected, copied
   (a line each) and read out.
 - **Without it** (motion reduced, no script, no WebGL 2, a file missing) the four photographs hang on their twine as a still
@@ -365,7 +365,7 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   postcard lays itself out again. Then in WebKit (WebKitGTK 2.52, `tools/webkit.py`), the engine Safari is made of: played
   through on a phone's and a laptop's window; it found two of the four photographs blank on a phone (mended), and the change
   from postcard to sheet within a px or two. **Not measured:** anything on a device, the drawing's cost there least of all
-  (`?debug=film`: "plane" and "wind").
+  (`?debug=film`: "plane" and "rest").
 - **Two things found on the way, both older than this stop.** As the film took the page over, "What we do" was seen over the
   hero for a third of a second. And a page reloaded at its footer ran the whole film again under the reader. Mended.
 - **A Chrome quirk to remember**: an opaque layer over a canvas as large as the window (here a 4 px bar at the top) leaves as
@@ -384,7 +384,7 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   follow the film.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
 - The cloud map is NASA's 2048 JPEG; NASA publishes an 8192 version.
-- **The last stop on a device**: the fold and the change from postcard to sheet, the frame times, the wind at rest, and
+- **The last stop on a device**: the fold and the change from postcard to sheet, the frame times, and
   whether Safari's bar over the page takes the sky's blue (`.bar-sky`; it follows what is written about iOS 26, untested).
 - The writing inside the logo is hardly seen on the blue (1.1–1.4:1). The file is used as it is, as he asked; a white one
   for this stop alone is his to decide.
