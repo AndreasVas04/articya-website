@@ -362,7 +362,9 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   Contrast on the worst pixels under the letters: the title 3.17:1 (its floor 3.0), the bar 4.52 on an upright tablet and
   5.31 or more elsewhere (its floor 4.5). Played by wheel, keys and finger from the hero to the footer, back to the hero and
   on again: no error. The script's own cost 1.2–1.6 ms a frame at the median. A tablet turned round at rest and at the
-  postcard lays itself out again. **Not measured:** anything on a device, the drawing's cost there least of all
+  postcard lays itself out again. Then in WebKit (WebKitGTK 2.52, `tools/webkit.py`), the engine Safari is made of: played
+  through on a phone's and a laptop's window; it found two of the four photographs blank on a phone (mended), and the change
+  from postcard to sheet within a px or two. **Not measured:** anything on a device, the drawing's cost there least of all
   (`?debug=film`: "plane" and "wind").
 - **Two things found on the way, both older than this stop.** As the film took the page over, "What we do" was seen over the
   hero for a third of a second. And a page reloaded at its footer ran the whole film again under the reader. Mended.
