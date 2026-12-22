@@ -179,7 +179,9 @@ equally well on the darkening sky (3.7:1).
 - **The gold fills Europe** 0.15–4.4 s after the words. Twenty routes leave Cyprus nearest first, low over the ground, nothing
   left behind once landed. Europe (the EU, EFTA, the UK, the western Balkans and the small states inside) turns gold as one
   region, through its own lights only: from each landing at one speed, so no country is singled out or left dark. One lossless
-  grey map holds the moment each place turns (`tools/countries.py`).
+  grey map holds the moment each place turns (`tools/countries.py`). **A scroll on or back while routes are in the air puts them
+  out** with the words (0.92 to 0.75 going back, the first 0.07 of the match cut going on). They are light added to what is under
+  them, and going back they were left on: for a second they stood white over the hero's mountains (the owner's screenshot, 22 Dec 22:53).
 
 ### 2. The match cut (`DV`, 0.95 s of the film, 1.25 of ours)
 

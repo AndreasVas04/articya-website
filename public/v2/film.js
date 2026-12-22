@@ -123,9 +123,11 @@
     bank: [0, .56],           // the near cloud, up from behind the land and away under us
     thin: [.18, .58],         // the sea of cloud parts, its thinnest first, over the lights
     words: .42,               // the words come in
+    routes: [.75, .92],       // the routes can show (on: before the first has left; back: they go out with the words)
     end: .95,
   };
   const DV = {
+    routes: [0, .07],         // the routes still in the air go out, before the ring has closed over where they land
     dive: [0, .42],           // down onto Cyprus, the island where the flag's will be
     dark: [0, .24],           // the rest of the world goes out, in a ring closing in on the island
     copper: [.17, .33],       // the island's gold turns to the flag's copper
@@ -1132,9 +1134,9 @@ ${coastField.toString()}`;
   }
 
   // The Earth, from `cam`. sky: how far the sky over it is dark; there: the Earth itself; edges: the window's fallen away;
-  // sun: the longitude it stands over; q: the routes' progress; ring: how far all but Cyprus has gone dark; foot: the row
-  // (css px) from which nothing of it is seen.
-  function drawGlobe(cam, { sky: dark = 1, there = 1, edges = 1, sun = SUN[2], q = 1, ring = 0, foot = Hh }) {
+  // sun: the longitude it stands over; q: the routes' progress, and how strongly they show; ring: how far all but Cyprus has
+  // gone dark; foot: the row (css px) from which nothing of it is seen.
+  function drawGlobe(cam, { sky: dark = 1, there = 1, edges = 1, sun = SUN[2], q = 1, routes = 1, ring = 0, foot = Hh }) {
     const { p, u } = prog.globe; gl.useProgram(p);
     if (dark >= 1) gl.disable(gl.BLEND); else over();
     gl.uniform3fv(u.uCam, cam.pos); gl.uniform3fv(u.uR, cam.r); gl.uniform3fv(u.uU, cam.u); gl.uniform3fv(u.uF, cam.f); gl.uniform3fv(u.uLens, cam.lens);
@@ -1146,7 +1148,7 @@ ${coastField.toString()}`;
     if (foot < Hh) { gl.enable(gl.SCISSOR_TEST); const y = Math.max(0, Math.floor((Hh - foot) * td)); gl.scissor(0, y, tw, th - y); }
     gl.bindVertexArray(buf.tri); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (foot < Hh) gl.disable(gl.SCISSOR_TEST);
-    if (q > 0 && q < 1 && !ring) drawRoutes(cam, q);
+    if (q > 0 && q < 1 && routes > 0) drawRoutes(cam, q, routes);
   }
   // its maps come in softly if they come late
   const lit = () => (!lampsAt ? 0 : frozen != null ? 1 : ss((performance.now() - lampsAt) / 400));
@@ -1155,7 +1157,7 @@ ${coastField.toString()}`;
   let landIn = false;                                        // the hero's land was in when the take-off began
   const fly = new Float32Array(N * 3), toV = new Float32Array(N * 3);
   places.forEach((pl, i) => { toV.set(pl.v, i * 3); fly[i * 3 + 1] = .0016 + .0065 * pl.w; });   // low: a path of light over the ground, not a flight
-  function drawRoutes(cam, q) {
+  function drawRoutes(cam, q, k) {
     const { p, u } = prog.arc, thin = desk ? 1 : .8; gl.useProgram(p);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);       // light adds to what is under it
     gl.uniform3fv(u.uCam, cam.pos); gl.uniform3fv(u.uR, cam.r); gl.uniform3fv(u.uU, cam.u); gl.uniform3fv(u.uF, cam.f); gl.uniform3fv(u.uLens, cam.lens); gl.uniform2f(u.uRes, tw, th);
@@ -1164,7 +1166,7 @@ ${coastField.toString()}`;
       fly[i * 3] = x * x * x * (x * (x * 6 - 15) + 10);
       fly[i * 3 + 2] = 1 - ss((q - START[i] - DUR) / .10);  // once landed, the light has gone into the land
     }
-    gl.uniform3fv(u.uHome, home); gl.uniform3fv(u.uTo, toV); gl.uniform3fv(u.uFly, fly); gl.uniform4f(u.uW, 5 * td * thin, 1, 7, dpr * thin);
+    gl.uniform3fv(u.uHome, home); gl.uniform3fv(u.uTo, toV); gl.uniform3fv(u.uFly, fly); gl.uniform4f(u.uW, 5 * td * thin, k, 7, dpr * thin);
     gl.bindVertexArray(buf.arc); gl.drawArrays(gl.TRIANGLES, 0, buf.arcN);
   }
 
@@ -1182,7 +1184,9 @@ ${coastField.toString()}`;
   function drawTakeoff(s) {
     const cam = climb(s), dark = span(s, T.dark[0], T.dark[1]), night = ss(span(s, .08, .50)), yh = limb(cam, W / 2), side = limb(cam, 0), bend = (isNaN(side) ? Hh * 1.2 : side) - yh;
     const land = landIn && s < T.land[1], behind = land ? hidden(null, s, Hh) + 1 : Hh, sun = mix(SUN[0], SUN[1], ss(span(s, .04, .58)));
-    drawGlobe(cam, { sky: dark, there: ss(span(s, .10, .20)), edges: ss(span(s, .6, T.end)), sun: s < T.end ? sun : mix(SUN[1], SUN[2], ss(duskC / DUSK)), q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])), foot: behind });
+    // (Going back, the routes still in the air go out with the words. They are light added to what is under them: left on, they
+    // stood white on the day's sky over the mountains.)
+    drawGlobe(cam, { sky: dark, there: ss(span(s, .10, .20)), edges: ss(span(s, .6, T.end)), sun: s < T.end ? sun : mix(SUN[1], SUN[2], ss(duskC / DUSK)), q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])), routes: ss(span(s, T.routes[0], T.routes[1])), foot: behind });
     if (s >= T.end) return;
     const day = [1, 1, 1], eve = [.17, .215, .315], c = day.map((v, i) => mix(v, eve[i], night));
     // The sea of cloud, up from behind the land, its horizon the Earth's own, closing up toward it as we climb.
@@ -1212,7 +1216,7 @@ ${coastField.toString()}`;
     // the pull-back: where the photograph is by now, of where it was at the match
     const G = dolly(eveK0, eveRect, go_(x, DV.pull[0], DV.pull[1], 1.9, 3.1)), k = G[2] / eveK0[2], ax = G[0] - eveK0[0] * k, ay = G[1] - eveK0[1] * k;
     const [a, b, c, d, tx, ty] = [A[0] * k, A[1] * k, A[2] * k, A[3] * k, A[4] * k + ax, A[5] * k + ay], sc = Math.hypot(a, b);
-    if (ring < 1) drawGlobe(cam, { ring: Math.max(1e-4, ring), edges: 1 - ss(ring), sun: SUN[2], q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])) });
+    if (ring < 1) drawGlobe(cam, { ring: Math.max(1e-4, ring), edges: 1 - ss(ring), sun: SUN[2], q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])), routes: 1 - ss(span(x, DV.routes[0], DV.routes[1])) });
     const w = span(x, DV.open[0], DV.open[1]);
     if (w < .5) {
       const { p, u } = prog.isle, [fx, fy, fw, fh] = ISLE.field, m = 60; gl.useProgram(p); over(); bind(0, tex.isle || tex.none); gl.uniform1i(u.f, 0);
