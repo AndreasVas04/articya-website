@@ -213,6 +213,22 @@ function mediaMatches(condition, vp) {
   return m[1] === "min" ? vp.w >= Number(m[2]) : vp.w <= Number(m[2]);
 }
 
+/** Do the media queries of a `<source>` hold at this viewport? One that does not
+ *  is no placement there — the browser passes over it — so nothing is asserted
+ *  of it. Widths, heights and aspect ratios, joined by `and`; anything else
+ *  throws rather than defaulting. */
+function sourceApplies(media, vp) {
+  return media.split(",").some((query) =>
+    query.trim().split(/\s+and\s+/i).every((condition) => {
+      const m = /^\(\s*(min|max)-(width|height|aspect-ratio):\s*(\d+)(?:px|\s*\/\s*(\d+))\s*\)$/.exec(condition.trim());
+      if (!m) throw new Error(`cannot resolve media: ${media}`);
+      const have = m[2] === "width" ? vp.w : m[2] === "height" ? vp.h : vp.w / vp.h;
+      const asked = m[4] ? Number(m[3]) / Number(m[4]) : Number(m[3]);
+      return m[1] === "min" ? have >= asked : have <= asked;
+    })
+  );
+}
+
 /** The CSS px width a `sizes` list resolves to — the first entry whose
  *  condition holds, and the bare length at the end if none does. */
 function resolveSizes(sizes, vp) {
@@ -261,6 +277,7 @@ walk(OUT, (file) => {
     placements.push({
       page,
       sizes,
+      media: attr(tag, "media"),
       rungs,
       ext,
       file: path.basename(rungs[0].url).replace(/-\d+\.\w+$/, ""),
@@ -281,6 +298,7 @@ for (const p of placements) {
   for (const vp of VIEWPORTS) {
     let css;
     try {
+      if (p.media && !sourceApplies(p.media, vp)) continue;
       css = resolveSizes(p.sizes, vp);
     } catch (err) {
       console.error(`verify:placements — ${p.page} ${p.file}: ${err.message}`);
