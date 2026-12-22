@@ -992,7 +992,8 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     const lift = span(x, T.fly, T.fly + .20), by = (g) => SHUT * (along(x, g) - along(xp, g));
     if (lift < 1) { shadow(fbo.soft[2], mix(-22, 0, lift), 35 + 29 * lift); shadow(fbo.soft[3], 0, 11 + 23 * lift); }
     const P = plane(x, r, smear(by(kx), by(ky)));
-    const go = st ? smear(SHUT * (ropes[0].endX(x) - ropes[0].endX(Math.max(xp, tIn))), 0) : null, LN = fbo.line;
+    // (as fast as the photographs go, not the line's end: that goes on out of the window when they are where they stay)
+    const go = st ? smear(SHUT * (ropes[0].slide(x) - ropes[0].slide(Math.max(xp, tIn))), 0) : null, LN = fbo.line;
     if (go && go[2]) { gl.bindFramebuffer(gl.FRAMEBUFFER, LN.r); gl.viewport(0, 0, LN.w, LN.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); hang(st); }
 
     onto(win.ease < 1 && x < END);                         // (what swings on its own clock is drawn whole on every card: it is being looked at)

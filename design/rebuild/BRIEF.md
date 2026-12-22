@@ -240,8 +240,11 @@ the hero's pictures are on their way, and holds the film at Training Courses onl
   light through in the shader.
 - **It hangs, it does not animate.** The twine is pulled by its weight and by the plane, and each photograph swings about it
   at its own rate (about twice a second), in real seconds whatever the film's playhead does. A second or two after the plane
-  has gone round all of it hangs still, and from then on nothing is drawn. (It first had a wind too, over the pines, the lake,
-  the photographs and the plane. The owner, 22 Dec: "take away the wind that moves the trees and so on, it does not show".)
+  has gone round all of it hangs still, and from then on nothing is drawn. What goes fast is smeared along its way, by a third
+  of what it goes in a frame at most, and the photographs by their own speed (it was the line's end's, which goes on out of
+  the window when they have arrived: they were out of focus for 0.4 s where they hung). (It first had a wind too, over the
+  pines, the lake, the photographs and the plane. The owner, 22 Dec: "take away the wind that moves the trees and so on, it
+  does not show".)
 - **The words** on the photographs are drawn on their paper; the page's own lie over them, clear, to be selected, copied
   (a line each) and read out.
 - **Without it** (motion reduced, no script, no WebGL 2, a file missing) the four photographs hang on their twine as a still
