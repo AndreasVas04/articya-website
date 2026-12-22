@@ -716,8 +716,18 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act .start:not(.is-in) .start__cta { transition: none; }
 
 .foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 12px;
   background: var(--forest);
-  padding: 28px var(--gutter) 36px;
+  padding: 20px var(--gutter) 28px;
   font-size: 14px;
   color: rgba(241, 245, 250, .64);
 }
+.foot p { margin: 0; }
+.foot__links { display: flex; margin: 0 -11px; padding: 0; list-style: none; }
+.foot__links a { display: grid; place-items: center; width: 44px; height: 44px; color: rgba(241, 245, 250, .84); transition: color .16s ease; }
+.foot :focus-visible { outline-color: var(--cloud); outline-offset: -4px; }
+@media (hover: hover) and (pointer: fine) { .foot__links a:hover { color: var(--sun); } }

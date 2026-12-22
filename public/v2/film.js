@@ -71,7 +71,7 @@
   const cards = [eveCard, crsCard].filter(Boolean);
   const sky = film.querySelector('.hero__sky');
   const cta = hero.querySelector('.hero__cta');
-  const navEl = document.querySelector('.nav');
+  const navEl = document.querySelector('.nav'), footEl = document.querySelector('.foot');
   const html = document.documentElement;
 
   // The two figures of a postcard's sentence underlined by the hand that wrote it: one stroke, and a shorter one back
@@ -2042,6 +2042,8 @@ ${coastField.toString()}`;
     const px = LAST > 4 && startReady ? S - STOPS[4] : 0;
     flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (px > .04 && px < G.open) || (S >= T.words && y > 4));
     flag(html, 'is-orbit-dark', S >= T.words - .05 && !flags['is-road']);
+    // (while the film holds the page nothing under it can be reached: the footer's links are not to be tabbed to)
+    if (footEl && flags['is-held'] !== held()) footEl.inert = held();
     flag(html, 'is-held', held());
   }
   let titleY = 0;
