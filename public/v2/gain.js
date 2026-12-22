@@ -1,4 +1,4 @@
-/* ArtiCYa v2 — "What you gain", the film's last stop.
+/* ArtiCYa v2 — "What you gain", the film's fifth stop, and the way out of it into the last of its photographs.
  *
  * A scroll at Training Courses, and its postcard folds itself into a paper plane: the corners in, the edges in, the body
  * down and the wings out. The page's dark green turns out to be a wood; the camera climbs out of it into the day, over a
@@ -18,6 +18,8 @@
  *   await G.load(win, calm)     its pictures, its programs, each drawn once; one piece of work a frame, when all is still
  *   G.lay(win)                  the window has changed
  *   G.draw(x, clock, mx, my)    the frame x seconds in; clock is real seconds, mx and my the pointer (-1..1)
+ *   await G.follow(make, el, calm, end)   what comes after the line, made ready on the same canvas: `make` is start.js,
+ *                               `el` its section. From then on x goes on past `end`, `end` of its own seconds more
  *   G.hide()                    back at the postcard
  *   G.undo()                    it could not be made: the section as it was
  * win: { W, H } the stage, foot (how much of it a phone's bars leave), desk, dpr, card [x, y, w, h], frame (the
@@ -66,6 +68,7 @@ const TIMES = {
 // The light of the photograph (18:33 on 26 July): a warm sun at the left, a third of the way up and a little on our side,
 // the blue of the sky over, green and brown under. A sheet that faces us gets 1.0 of it. x right, y down, z to us.
 const SUN = [-.70, -.47, .54];
+const SUN2 = [.34, -.92, -.20];                           // the road's (start.js): high, on the right, a little ahead of us
 const LIGHT = `
 const vec3 SUN = vec3(${SUN.join(', ')}), SUNC = vec3(1.59, 1.439, 1.185);
 vec3 amb(vec3 N) { return mix(vec3(.074, .083, .037), vec3(.386, .552, .856), .5 - .5 * N.y); }
@@ -182,11 +185,12 @@ vec3 sheet(vec2 q) {
 void main() { uv = p; const float h = .012; w = sheet(p); n = cross(sheet(p + vec2(h, 0)) - sheet(p - vec2(h, 0)), sheet(p + vec2(0, h)) - sheet(p - vec2(0, h))); gl_Position = V * vec4(w, 1); }`;
 // Pg: where its two pegs are along the top, and their size. Pic: the picture on the paper. Tw: how steeply the twine
 // leaves the pegs at the left and the right, and how far it hangs between them: its shadow lies under it.
-const FS_PRINT = `in vec2 uv; in vec3 n, w; uniform sampler2D t, shade, relief; uniform vec4 S, Pg, Pic; uniform vec3 eye, Tw; uniform vec2 off; out vec4 o;
+const FS_PRINT = `in vec2 uv; in vec3 n, w; uniform sampler2D t, shade, relief; uniform vec4 S, Pg, Pic; uniform vec3 eye, Tw; uniform vec2 off; uniform float hollow; out vec4 o;
 ${LIGHT}
 vec3 peg(vec2 m) { m /= Pg.w; vec2 q = vec2((m.x + 9.) / 30., (m.y + 4.8) / 26.); if (q.x <= 0. || q.x >= 1. || q.y <= 0. || q.y >= 1.) return vec3(1); return textureLod(shade, vec2(q.x * .9355 + .001, q.y), 0.).rgb; }
 void main() {
   vec2 p = uv * S.xy, q = p - S.xy * .5, h = abs(q) - (S.xy * .5 - 1.6);
+  if (hollow > .5 && p.x > Pic.x + 2. && p.y > Pic.y + 2. && p.x < Pic.z - 2. && p.y < Pic.w - 2.) discard;
   float d = length(max(h, 0.)) + min(max(h.x, h.y), 0.) - 1.6, aa = .75 * fwidth(d), al = 1. - smoothstep(-aa, aa * .2, d);
   vec4 c0 = texture(t, uv, -.6), r = texture(relief, p / S.w / 64. + off);
   if (al < .01) discard;
@@ -270,9 +274,8 @@ export default function gain({ stage, section, course, evening, load, end }) {
     return { p, sh, u: {} };
   };
   // asked only once it has had time to be built: asking sooner waits for it
-  function settle(name) {
-    const q = pr[name];
-    if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error(`gain: ${name}: ${q.sh.map((s) => gl.getShaderInfoLog(s)).join(' ') || gl.getProgramInfoLog(q.p)}`);
+  function settle(q) {
+    if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error(`gain: ${q.sh.map((s) => gl.getShaderInfoLog(s)).join(' ') || gl.getProgramInfoLog(q.p)}`);
     for (let i = 0; i < gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(q.p, i).name; q.u[n] = gl.getUniformLocation(q.p, n); }
     q.sh.forEach((s) => gl.deleteShader(s));
   }
@@ -356,17 +359,20 @@ export default function gain({ stage, section, course, evening, load, end }) {
   }
 
   /* ── where everything is, in this window ───────────────────────── */
-  let W = 0, H = 0, foot = 0, desk = false, sx = 1, sy = 1, C = null, F = null, T = null, V = null;
-  let L = null, LOW = 0, skyAt = [0, 0], tops = null, G0 = 0, PHOTO = 0, B = 0, CAP = 0, MM = 1, OVER = 0, NEAR0 = 0, wash = 0;
+  let W = 0, H = 0, foot = 0, desk = false, sx = 1, sy = 1, C = null, F = null, T = null, V = null, EYE = null, VIEW = null, IN = null;
+  let L = null, LOW = 0, restY = 0, titleAt = [0, 0], skyAt = [0, 0], tops = null, G0 = 0, PHOTO = 0, B = 0, CAP = 0, MM = 1, OVER = 0, NEAR0 = 0, wash = 0;
   let CL = 0, SH = 0, U0 = 0, SL = 0, BODY = 0, pieces = [], sheet = null, count = 0, box = [0, 0, 0, 0];
-  let K = [], ropes = [], prints = [], XL = 0, tIn = 0, tOut = 0, GR = 1, strip = [0, 0];
+  let K1 = [], K2 = [], K3 = [], ropes = [], prints = [], XL = 0, tIn = 0, tOut = 0, GR = 1, strip = [0, 0];
 
+  // clip space from css px about the window's middle, seen from `e`: from PERSP away one to one at z = 0
+  function viewFrom(e, near) {
+    const far = 40000, k = (far + near) / (far - near);
+    return [2 * PERSP / W, 0, 0, 0, 0, -2 * PERSP / H, 0, 0, 0, 0, -k, -1, -2 * PERSP / W * e[0], 2 * PERSP / H * e[1], e[2] * k - 2 * far * near / (far - near), e[2]];
+  }
   function place() {
     W = win.W; H = win.H; foot = win.foot; desk = win.desk; C = win.card; F = win.frame; T = desk ? TIMES.desk : TIMES.mob;
-    // clip space from css px about the window's middle: one to one at z = 0
-    const near = 200, far = 14000;
-    V = [2 * PERSP / W, 0, 0, 0, 0, -2 * PERSP / H, 0, 0, 0, 0, -(far + near) / (far - near), -1, 0, 0, PERSP * (far + near) / (far - near) - 2 * far * near / (far - near), PERSP];
-    const titleFoot = title.offsetTop + title.offsetHeight;
+    V = VIEW = viewFrom(EYE = [0, 0, PERSP], 200);
+    const titleFoot = title.offsetTop + title.offsetHeight; titleAt = [title.offsetLeft, title.offsetTop];
 
     // the land: on a desktop as wide as the window; on a phone as tall as it, its lake under the photographs
     if (desk) { const k = W / LAND.W; L = { k, x: 0, y: .548 * H - 1985 * k, near: 400 * k }; }
@@ -412,6 +418,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
     LOW = 0;
     for (const s of rest) {
       const { o } = s;
+      if (o.i === 3) restY = s.y;
       if (desk && o.i === 0) continue;                    // the first hangs in front of the pines at the left
       const tw = desk ? o.tw / 2 + 10 : o.w / 2 + 6, low = desk ? seen(s, .5, 1 - CAP * .24 / o.h)[1] + 8 : seen(s, .5, 1)[1] + 3;
       for (let i = Math.max(0, Math.floor((o.X - tw - x0) / wS * n)); i <= Math.min(n - 1, Math.ceil((o.X + tw - x0) / wS * n)); i++) LOW = Math.max(LOW, low - (y0 + tops[i] * hS));
@@ -434,8 +441,8 @@ export default function gain({ stage, section, course, evening, load, end }) {
     sx = cw / W; sy = ch / H;
     ['plane', 'small', 'line'].forEach((n) => { drop(fbo[n]); fbo[n] = null; });
     // the plane's two: one that holds it as it folds and lifts, a small one for the rest of its way
-    const most = (x0, x1) => { let w = 0, h = 0; for (let x = x0; x <= x1; x += .05) { fly(x, 0, 0); w = Math.max(w, box[2] - box[0]); h = Math.max(h, box[3] - box[1]); } return [w, h]; };
-    if (!room) room = [most(0, .92), most(.92, END)];
+    const most = (...ways) => { let w = 0, h = 0; for (const [x0, x1] of ways) for (let x = x0; x <= x1; x += .05) { fly(x, 0, 0); w = Math.max(w, Math.min(box[2], W) - Math.max(box[0], 0)); h = Math.max(h, Math.min(box[3], H) - Math.max(box[1], 0)); } return [w, h]; };
+    if (!room) room = [most([0, .92], [END + .50, END + 1.1]), most([.92, END + .50], [END + 1.1, END + K3[K3.length - 1].t])];
     const [big, small] = room, pad = 2 * reach() + 6;
     fbo.plane = layer(Math.min(cw + 64, Math.ceil((big[0] * 1.04 + pad) * sx)), Math.min(ch + 64, Math.ceil((big[1] * 1.04 + pad) * sy)), true);
     fbo.small = layer(Math.ceil((small[0] * 1.06 + pad + 40 * MM) * sx), Math.ceil((small[1] * 1.06 + pad + 40 * MM) * sy), true);
@@ -552,7 +559,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
   // line, clear under the title, out at the right; then round and into its place.
   function way(titleFoot) {
     const cx = C[0] + C[2] / 2, cy = C[1] + C[3] / 2, Y = foot, TY = titleFoot + Y * .104;
-    K = desk ? [
+    const K = K1 = desk ? [
       { t: .40, x: cx, y: cy, s: 1, f: [-1, 0, 0], n: [0, 0, 1] },
       { t: .56, x: cx + W * .010, y: cy + Y * .006, s: .97, f: [-1, .03, .04], n: [.06, -.10, 1] },
       { t: .85, x: W * .385, y: Y * .480, s: .66, f: [-.70, -.40, -.58], n: [.02, -.52, .85] },
@@ -576,18 +583,44 @@ export default function gain({ stage, section, course, evening, load, end }) {
       { t: 2.14, x: W * 1.42, y: Y * .82, s: .24, f: [-.35, .10, -.93], n: [-.44, -.62, .65] },
       { t: 2.80, x: W * .80, y: Y * .900, s: .205, f: [-.78, -.24, -.57], n: [-.16, -.70, .70] },
     ];
-    K.forEach((k, i) => { k.q = quat(frame(k.f, k.n)); if (i && k.q.reduce((d, x, j) => d + x * K[i - 1].q[j], 0) < 0) k.q = k.q.map((x) => -x); });
+    // And from there into the last photograph (t from the start of that): up and out at the top as the page goes in under
+    // it, and back from behind us once the paper has gone by, low on one side, past us and on ahead over the walkers.
+    K2 = desk ? [
+      { t: 0 },
+      { t: .22, x: W * .790, y: Y * .060, s: .34, f: [-.52, -.72, -.46], n: [-.24, -.40, .88] },
+      { t: .42, x: W * .640, y: Y * -.42, s: .44, f: [-.40, -.84, -.36], n: [-.16, -.32, .93] },
+    ] : [
+      { t: 0 },
+      { t: .20, x: W * .96, y: Y * .95, s: .22, f: [.40, .10, -.91], n: [-.30, -.70, .64] },
+      { t: .40, x: W * 1.40, y: Y * 1.10, s: .26, f: [.66, .24, -.71], n: [-.40, -.66, .63] },
+    ];
+    K3 = desk ? [
+      { t: .56, x: W * -.52, y: Y * 1.04, s: 1.30, f: [.74, -.26, -.62], n: [.06, -.92, .39] },
+      { t: .80, x: W * -.07, y: Y * .800, s: .92, f: [.62, -.32, -.72], n: [-.04, -.90, .43] },
+      { t: 1.06, x: W * .165, y: Y * .605, s: .54, f: [.50, -.32, -.80], n: [-.14, -.90, .41] },
+      { t: 1.44, x: W * .300, y: Y * .445, s: W * .175 / CL, f: [.54, -.30, -.79], n: [-.10, -.86, .50] },
+      { t: 2.20, x: W * (H > 520 ? .362 : .62), y: Y * (H > 520 ? .372 : .50), s: W * .108 / CL, f: [.64, -.28, -.72], n: [-.02, -.80, .60] },
+    ] : [
+      { t: .52, x: W * 1.75, y: Y * .98, s: 1.0, f: [-.62, -.38, -.69], n: [-.06, -.90, .43] },
+      { t: .80, x: W * 1.22, y: Y * .76, s: .74, f: [-.54, -.42, -.73], n: [.04, -.88, .47] },
+      { t: 1.06, x: W * .92, y: Y * .56, s: .44, f: [-.44, -.38, -.81], n: [.14, -.88, .45] },
+      { t: 1.44, x: W * .82, y: Y * .435, s: W * .37 / CL, f: [-.50, -.32, -.80], n: [.12, -.86, .50] },
+      { t: 2.20, x: W * .765, y: Y * .384, s: W * .245 / CL, f: [-.62, -.28, -.73], n: [.04, -.80, .60] },
+    ];
+    Object.assign(K2[0], K[K.length - 1], { t: 0 });
+    for (const L of [K, K2, K3]) L.forEach((k, i) => { k.q = quat(frame(k.f, k.n)); if (i && k.q.reduce((d, x, j) => d + x * L[i - 1].q[j], 0) < 0) k.q = k.q.map((x) => -x); });
     if (!desk) {
       // as large as the room under the photographs lets it be, all of it in the window
       const k = K[K.length - 1], top = Math.max(...ropes.flatMap((r) => r.at.map((o) => r.y0 + r.sag * .8 + o.h - OVER))) + 4, M = mat(k.q, [0, 0, 0]);
       let a = 1e9, b = -1e9;
       shape(1, 1, 1, .05, .12, 1);
       for (let i = 0; i < count * 10; i += 10) { const y = M[1] * sheet[i] + M[5] * sheet[i + 1] + M[9] * sheet[i + 2]; a = Math.min(a, y); b = Math.max(b, y); }
-      k.s = Math.min(k.s, Math.max(.06, (foot - top - 16) / (b - a))); k.y = top + (foot - 10 - top) / 2 - (a + b) / 2 * k.s;
+      k.s = Math.min(k.s, Math.max(.06, (foot - top - 16) / (b - a))); k.y = top + (foot - 10 - top) / 2 - (a + b) / 2 * k.s; K2[0].s = k.s; K2[0].y = k.y;
     }
-    for (const k of K) k.l = Math.log(k.s);
+    for (const k of [...K, ...K2, ...K3]) k.l = Math.log(k.s);
   }
   function along(t, get) {
+    const K = t <= END ? K1 : t - END < K3[0].t - .04 ? K2 : K3; if (t > END) t -= END;   // from one to the next out of the window
     let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
     const a = K[i], b = K[i + 1], h = b.t - a.t, u = clamp((t - a.t) / h), u2 = u * u, u3 = u2 * u;
     const g = (j) => (j <= 0 || j >= K.length - 1 ? 0 : (get(K[j + 1]) - get(K[j - 1])) / (K[j + 1].t - K[j - 1].t));
@@ -841,7 +874,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
 
   // The plane, on a layer of its own just large enough for it (null where none of it is in the window).
   function plane(x, day, move) {
-    const light = unit([-.42, -.52, .74].map((v, i) => mix(v, SUN[i], day))), knot = x > 1.27 && x < tOut + .04, m = reach() + 3;
+    const lit = x > END ? ss(span(x - END, .30, .62)) : 0, light = unit([-.42, -.52, .74].map((v, i) => mix(mix(v, SUN[i], day), SUN2[i], lit))), knot = x > 1.27 && x < tOut + .04, m = reach() + 3;
     let [x0, y0, x1, y1] = box;
     if (knot) { const [hx, hy] = hole(x); x0 = Math.min(x0, hx - 28 * MM); y0 = Math.min(y0, hy - 14 * MM); x1 = Math.max(x1, hx + 8 * MM); y1 = Math.max(y1, hy + 16 * MM); }
     x0 = Math.max(x0 - m, -m); y0 = Math.max(y0 - m, -m); x1 = Math.min(x1 + m, W + m); y1 = Math.min(y1 + m, H + m);
@@ -877,7 +910,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
   const vert = (x, y, z, u, v, k) => { VX[vn++] = x - W / 2; VX[vn++] = y - H / 2; VX[vn++] = z; VX[vn++] = u; VX[vn++] = v; VX[vn++] = k; };
   const quad = (a, b, c, d) => { vert(...a); vert(...b); vert(...c); vert(...b); vert(...d); vert(...c); };
   function pieceOf(bias) {
-    const { p, u } = pr.piece; gl.useProgram(p); gl.uniformMatrix4fv(u.V, false, V); gl.uniform1i(u.t, 0); gl.uniform1f(u.bias, bias); gl.uniform1f(u.al, 1);
+    const { p, u } = pr.piece; gl.useProgram(p); gl.uniformMatrix4fv(u.V, false, VIEW); gl.uniform1i(u.t, 0); gl.uniform1f(u.bias, bias); gl.uniform1f(u.al, 1);
     gl.bindVertexArray(vao.piece); gl.bindBuffer(gl.ARRAY_BUFFER, buf.piece); gl.bufferData(gl.ARRAY_BUFFER, VX.subarray(0, vn), gl.DYNAMIC_DRAW);
     return u;
   }
@@ -890,12 +923,14 @@ export default function gain({ stage, section, course, evening, load, end }) {
   }
 
   // The line: its photographs, the twine over their top edges, the pegs over it.
+  // flat: how far the last of them has straightened; then what is given is drawn between the photographs and the twine.
   const QX = new Float64Array(12), QY = new Float64Array(12);
-  function hang(st) {
+  function hang(st, flat = 0, between = null) {
     over();
-    const { p, u } = pr.print; gl.useProgram(p); gl.uniformMatrix4fv(u.V, false, V); gl.uniform3f(u.eye, 0, 0, PERSP); gl.uniform1i(u.t, 0); gl.uniform1i(u.shade, 1); gl.uniform1i(u.relief, 2); bind(1, tx.shade); bind(2, tx.relief); gl.bindVertexArray(vao.print);
+    const { p, u } = pr.print; gl.useProgram(p); gl.uniformMatrix4fv(u.V, false, VIEW); gl.uniform3f(u.eye, ...EYE); gl.uniform1i(u.t, 0); gl.uniform1i(u.shade, 1); gl.uniform1i(u.relief, 2); bind(1, tx.shade); bind(2, tx.relief); gl.bindVertexArray(vao.print);
     vn = 0; const k0 = MM / 2.8;
-    for (const { rp, xr, yr, at, v: sp, t: clk } of st) {
+    for (const { rp, xr, yr, at: hung, v: sp, t: clk } of st) {
+      const lay = 1 - flat, at = flat ? hung.map((s) => (s.o.i === 3 ? { ...s, ph: s.ph * lay, th: s.th * lay, tw: s.tw * lay, bend: s.bend * lay, o: { ...s.o, bow: s.o.bow * lay, cl: s.o.cl * lay, cr: s.o.cr * lay } } : s)) : hung;
       let n = 1; QX[0] = XL; QY[0] = rp.y0;
       const first = at.map((s) => { const j = n; if (s.pegged) { const c = Math.cos(s.ph) * s.o.a, d = Math.sin(s.ph) * s.o.a; QX[n] = s.x - c; QY[n++] = s.y - d; QX[n] = s.x + c; QY[n++] = s.y + d; } return j; });
       QX[n] = xr; QY[n++] = yr;
@@ -908,6 +943,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
         gl.uniform3f(u.O, s.x - W / 2, s.y - H / 2, 0); gl.uniform3f(u.Ex, c, d, 0); gl.uniform3f(u.Ey, -d, c, 0);
         gl.uniform4f(u.S, o.w, o.h, OVER, MM); gl.uniform4f(u.Bd, s.th, s.bend, s.tw, o.bow * k0); gl.uniform4f(u.C, o.cl * k0, o.cr * k0, s.fl * 6 * k0, clk * 34 + o.i * 1.9);
         gl.uniform4f(u.Pg, o.w / 2 - o.a, o.w / 2 + o.a, 0, PEG); gl.uniform4f(u.Pic, B, B, o.w - B, B + PHOTO); gl.uniform2f(u.off, o.i * .37, o.i * .61);
+        gl.uniform1f(u.hollow, between && o.i === 3 ? 1 : 0);                // what shows through it is drawn after it
         gl.uniform3f(u.Tw, tn - rise(j - 1) + leave(j - 1), rise(j + 1) - tn + leave(j + 1), sag(j));
         gl.drawElements(gl.TRIANGLES, GN * GN * 6, gl.UNSIGNED_SHORT, 0);
       });
@@ -925,6 +961,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
         if (i) quad(pa, qa, pb, qb); pa = qa; pb = qb;
       });
     }
+    if (between) { between(); over(); }
     const nT = vn / 6, k = MM * PEG;
     for (const { at } of st) for (const s of at) if (s.pegged) for (const e of [0, 1]) {
       const { o } = s, a = PEGS[o.i][e] * RAD + s.ph, c = Math.cos(a), d = Math.sin(a), X = s.x + (e ? 1 : -1) * o.a * Math.cos(s.ph), Y = s.y + (e ? 1 : -1) * o.a * Math.sin(s.ph), ct = Math.cos(s.th * .8), st2 = Math.sin(s.th * .8), vi = (o.i * 2 + e * 3) % 4;
@@ -959,9 +996,13 @@ export default function gain({ stage, section, course, evening, load, end }) {
   let last = null, shown = null;                          // shown: what the window has on it, once the line hangs still
   function draw(x, clock, mx, my) {
     if (!on) { on = true; section.classList.add('is-on'); }
-    const st = lineAt(x, clock), still = !!st && LS.still === st;
+    const past = IN && IN.ready ? x - END : 0, t = past < 1e-3 ? 0 : past > IN.end - 1e-3 ? IN.end : past, cam = t > 0 ? IN.at(t) : null; x = t > 0 ? END + t : Math.min(x, END);
+    const st = cam && cam.all ? null : lineAt(x, clock), still = cam && cam.all ? t >= IN.end : !!st && LS.still === st && !t;
     if (still && shown && shown.x === x && Math.abs(shown.mx - mx) + Math.abs(shown.my - my) < 1e-3) return;
     shown = still ? { x, mx, my } : null;
+    if (IN) IN.words(t);
+    if (cam) { into(x, t, cam, st, mx, my); return; }
+    if (VIEW !== V) back();
     const xp = last === null || Math.abs(x - last) > .045 ? x - 1 / 60 : last;
     last = x;
     const u = span(x, ...T.rise), r = s5(u) * .55 + ss(u) * .45, up = 1 - r, px = mx * r, py = my * r, { k } = L;
@@ -1001,8 +1042,56 @@ export default function gain({ stage, section, course, evening, load, end }) {
     if (at !== skyT) { skyT = at; sky.style.transform = at; }
     wordsAt(x, st);
   }
+  // the eye where it was before it went into the photograph, and the page's own pieces with it
+  function back() { VIEW = V; EYE = [0, 0, PERSP]; title.style.transform = sky.style.visibility = ''; skyT = ''; }
+  // Into the last photograph, t seconds on: the camera goes in to it past the line, as start.js says (cam); once the print has
+  // straightened (FLAT) the photograph itself is seen in its paper, and when the paper is out of the window, it alone.
+  const FLAT = .20;
+  function into(x, t, cam, st, mx, my) {
+    const xp = last === null || Math.abs(x - last) > .045 ? x - 1 / 60 : last, by = (g) => (xp < END ? 0 : .2 * (along(x, g) - along(xp, g))), hand = 1 - ss(span(t, 0, .3)), { k } = L;
+    last = x;
+    fly(x, mx * hand, my * hand);
+    gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, buf.sheet); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sheet, 0, count * 10);
+    const P = plane(x, 1, smear(by(kx), by(ky)));
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    over();
+    sky.style.visibility = title.style.visibility = cam.all ? 'hidden' : 'visible';
+    if (cam.all) { VIEW = null; IN.draw(t, mx, my); } else {
+      // The print's middle was at c and is at d, Z times as large, and so is the line it hangs on: seen by an eye straight in
+      // front of where that is, that much nearer. What is on our side of it grows faster (z more than Z); what is far hardly
+      // does, and goes over a little with the camera, never past its own edge.
+      const { Z, from: c, to: d } = cam, near = (z) => [(X) => d[0] + (X - c[0]) * z, (Y) => d[1] + (Y - c[1]) * z];
+      const afar = (z) => { const go = Math.sign(d[0] - c[0]) * Math.min(Math.abs(d[0] - c[0]), .96 * (z - 1) * (d[0] < c[0] ? W - c[0] : c[0])); return [(X) => c[0] + go + (X - c[0]) * z, (Y) => c[1] + (d[1] - c[1]) * .06 + (Y - c[1]) * z]; };
+      EYE = [c[0] - W / 2 - (d[0] - W / 2) / Z, c[1] - H / 2 - (d[1] - H / 2) / Z, PERSP / Z]; VIEW = viewFrom(EYE, 20);
+      const wS = LAND.W * k * 1.012, x0 = L.x - LAND.W * k * .006, yF = L.y + LOW, yN = L.y - L.near + LOW + my * 7, [fX, fY] = afar(Z ** .11), [nX, nY] = near(Z ** 1.12), foot0 = nY(yN + LAND.H * k);
+      gl.useProgram(pr.far.p); gl.uniform1i(pr.far.u.t, 0); bind(0, tx.far);
+      rect(pr.far, fX(x0 + mx * 3), fY(yF + LAND.far * k + my * 2), fX(x0 + wS + mx * 3), fY(yF + LAND.farFoot * k + my * 2));
+      const pines = (from, to) => {
+        const a = clamp(Math.round(from * sx), 0, canvas.width), b = clamp(Math.round(to * sx), 0, canvas.width), { p, u: n } = pr.near; if (b <= a) return;
+        gl.useProgram(p); gl.uniform1i(n.t, 0); gl.uniform3fv(n.dark, DARK); gl.uniform1f(n.dusk, 1); gl.uniform1f(n.lit, 1); gl.uniform1f(n.zone, 0); gl.uniform1f(n.foot, foot0); bind(0, tx.near);
+        gl.enable(gl.SCISSOR_TEST); gl.scissor(a, 0, b - a, canvas.height); rect(pr.near, nX(x0 + mx * 10), nY(yN + LAND.near * k), nX(x0 + wS + mx * 10), foot0); gl.disable(gl.SCISSOR_TEST);
+      };
+      const line = () => hang(st, ss(span(t, 0, FLAT)), t < FLAT ? null : () => IN.draw(t, mx, my));
+      if (desk) { pines(0, nX(NEAR0)); line(); pines(nX(NEAR0), W); } else { line(); pines(0, W); }
+      if (foot0 < H) fill(0, foot0 - .6, W, H);
+      const zt = Z ** .92, [tX, tY] = near(zt), zs = Z ** .07, [sX, sY] = afar(zs);
+      title.style.transform = `translate(${(tX(titleAt[0]) - titleAt[0]).toFixed(1)}px, ${(tY(titleAt[1]) - titleAt[1]).toFixed(1)}px) scale(${zt.toFixed(4)})`;
+      sky.style.transform = `translate(${sX(skyAt[0]).toFixed(2)}px, ${sY(skyAt[1]).toFixed(2)}px) scale(${zs.toFixed(4)})`;
+    }
+    if (P) lay(P.S, P.w, P.h, P.r, P.move);
+    gl.bindVertexArray(null);
+    lineOn = null; section.classList.remove('is-in');
+  }
+  // where the last photograph lies on its print: its picture's place in the window as the print hangs (x y w h), how large
+  // it is on it (css px to half a px of the photograph) and the photograph's point at the picture's corner
+  function spot() {
+    const o = prints[3], im = pics[3], pw = o.w - 2 * B, ph = PHOTO, s = Math.max(pw / im.width, ph / im.height), cw = Math.min(im.width, Math.floor(pw / s)), ch = Math.min(im.height, Math.floor(ph / s)), q = 1350 / im.width;
+    return { x: o.X - pw / 2, y: restY - OVER + B, w: pw, h: ph, s: pw / cw / q, u: Math.floor((im.width - cw) * o.at[0]) * q, v: 30 + Math.floor((im.height - ch) * o.at[1]) * q };
+  }
   function hide() {
     if (!on) return;
+    if (IN) IN.hide();
+    if (VIEW !== V) back();
     on = false; last = shown = null; LS = null;
     section.classList.remove('is-on', 'is-in'); titleT = lineOn = null;
     title.style.visibility = '';                          // hidden with the section
@@ -1012,7 +1101,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
   let pics = [];
   // the section as the page had it: it is to stand as a still
   function undo() {
-    hide();
+    hide(); if (IN) IN.undo(); IN = null;
     sky.remove(); canvas.remove();
     title.textContent = title.textContent; title.removeAttribute('style');
     items.forEach((el) => { el.removeAttribute('style'); el.querySelector('p').removeAttribute('style'); });
@@ -1032,7 +1121,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
     pics = four.slice(0, 4);
     // the plants' highest leaf in each of 504 columns, as a share of their picture
     { const cv = document.createElement('canvas'), n = 504, m = Math.round(n * near.height / near.width), g = cv.getContext('2d', { willReadFrequently: true }); cv.width = n; cv.height = m; g.drawImage(near, 0, 0, n, m); const a = g.getImageData(0, 0, n, m).data; tops = new Float32Array(n).fill(1); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) if (a[(j * n + i) * 4 + 3] > 70) { tops[i] = j / m; break; } }
-    const built = gl.getExtension('KHR_parallel_shader_compile'), jobs = Object.keys(pr).map((n) => () => settle(n)).concat(
+    const built = gl.getExtension('KHR_parallel_shader_compile'), jobs = Object.values(pr).map((q) => () => settle(q)).concat(
       Object.entries({ far, near, twine, pegs, shade, relief, knot }).map(([n, img]) => () => { tx[n] = texture(img, n === 'twine' || n === 'relief'); if (img.close) img.close(); }),
       () => { place(); }, () => size(), papers,
       // and each thing drawn once, so that the card has it built before it is wanted
@@ -1052,11 +1141,19 @@ export default function gain({ stage, section, course, evening, load, end }) {
     size();
     // (fewer px for the same window, where the card is slow: what the papers have on them is more than enough)
     if (!same || sx > had * 1.01) papers.forEach((f) => f());
+    if (IN && !same) IN.lay(win, spot());
+  }
+  // what comes after the line, on the same canvas (start.js): made once this stands
+  async function follow(make, el, calm, end) {
+    const N = make({ gl, link, settle, texture, bind, section: el, load, end });
+    try { await N.load(win, spot(), calm); } catch (e) { N.undo(); throw e; }
+    IN = N; room = null; size(); shown = null;
   }
 
   return {
     get ready() { return ready; },
-    load: start, lay: relay, draw, hide, undo,
-    state: () => ({ W, H, foot, desk, LOW, L, K, ropes, prints, tIn, tOut, PHOTO, MM, CAP, box, still: !!(LS && LS.still), at: lineAt, seen, gl, canvas, titleFoot: title.offsetTop + title.offsetHeight, fbo: { plane: [fbo.plane.w, fbo.plane.h], small: [fbo.small.w, fbo.small.h], line: [fbo.line.w, fbo.line.h] } }),
+    get open() { return IN ? IN.open : 0; },               // when the last photograph is all of the window
+    load: start, lay: relay, draw, hide, undo, follow,
+    state: () => ({ W, H, foot, desk, LOW, L, K: K1, K2, K3, ropes, prints, next: IN && IN.state(), tIn, tOut, PHOTO, MM, CAP, box, still: !!(LS && LS.still), at: lineAt, seen, gl, canvas, titleFoot: title.offsetTop + title.offsetHeight, fbo: { plane: [fbo.plane.w, fbo.plane.h], small: [fbo.small.w, fbo.small.h], line: [fbo.line.w, fbo.line.h] } }),
   };
 }

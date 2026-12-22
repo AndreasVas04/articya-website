@@ -336,7 +336,7 @@ html.is-forest, html.is-forest body { background: var(--forest); }
 .film.is-act .film__stage,
 .js .film:not(.is-act):not(.is-still) .hero { background: linear-gradient(var(--sky) 50%, #CAD5DF 90%); }
 /* as the film takes the page over, the words that wait their turn are gone at once: their way out is for later */
-.film.is-act:not(.is-set) :is(.orbit, .evening, .course, .gain) * { transition: none !important; }
+.film.is-act:not(.is-set) :is(.orbit, .evening, .course, .gain, .start) * { transition: none !important; }
 .film.is-act .hero__sky {
   display: block;
   position: absolute;
@@ -499,6 +499,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .js .film:not(.is-still) .orbit,
 .js .film:not(.is-still) .card__frame,
 .js .film:not(.is-still) .gain,
+.js .film:not(.is-still) .start,
 .js .film:not(.is-still) .print__photo,
 .js .film:not(.is-still) .print__photo::before,
 .js .film:not(.is-still) .print::before,
@@ -617,21 +618,25 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .print p::selection { background: var(--sun); color: var(--sepia-deep); }
 .gain__sky, .gain__canvas, .print__photo { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 
-/* With WebGL 2 it is the film's last stop, in the same stage (gain.js, which film.js loads while the postcards are read).
+/* With WebGL 2 it is the film's fifth stop, in the same stage (gain.js, which film.js loads while the postcards are read).
    The sky is a picture behind the title; over the title a canvas with the land, the plane and the line on it, so the
    mountains, the pines and the plane pass in front of the letters. The words of the photographs are drawn on their
-   paper there; the page's own lie over them, clear, to be selected, copied and read out. */
-.film.is-act .gain { position: absolute; inset: 0; z-index: 4; min-height: 0; padding-bottom: 0; background: none; visibility: hidden; pointer-events: none; }
+   paper there; the page's own lie over them, clear, to be selected, copied and read out. The section makes no layer of its
+   own (.finale is the two last stops' together, under the bar): the canvas is the next stop's too, whose sky and title go
+   under it as these do. */
+.film.is-act .finale { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.film.is-act .gain { position: absolute; inset: 0; min-height: 0; padding-bottom: 0; background: none; visibility: hidden; pointer-events: none; }
 .film.is-act .gain.is-on { visibility: visible; }
-.film.is-act .gain.is-late { animation: gain-late .6s ease both; }
-@keyframes gain-late { from { opacity: 0; } }
+/* arriving straight here, the page's ground gives way to it once it can be drawn */
+.film.is-act.is-late .film__stage::after { content: ""; position: absolute; inset: 0; z-index: 4; background: var(--forest); pointer-events: none; animation: late .6s ease both; }
+@keyframes late { to { opacity: 0; visibility: hidden; } }
 .film.is-act .gain__sky { position: absolute; left: 0; top: 0; z-index: 0; max-width: none; transform-origin: 0 0; }
-.film.is-act .gain__title { position: relative; z-index: 1; }
+.film.is-act .gain__title { position: relative; z-index: 0; transform-origin: 0 0; }
 /* each word of the title comes up from under its own line; the letters' tails have room under it */
 .gain__w { display: inline-block; overflow: hidden; padding: .06em .06em .24em; margin: -.06em -.06em -.24em; vertical-align: top; }
 .gain__w > span { display: inline-block; }
-.film.is-act .gain__canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
-.film.is-act .gain__line { position: absolute; inset: 0; z-index: 3; display: block; margin: 0; visibility: hidden; }
+.film.is-act .gain__canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; }
+.film.is-act .gain__line { position: absolute; inset: 0; z-index: 2; display: block; margin: 0; visibility: hidden; }
 .film.is-act .gain.is-in .gain__line { visibility: visible; }
 .film.is-act .print { position: relative; padding: 0; background: none; box-shadow: none; transform: none; }
 .film.is-act .print::before, .film.is-act .print::after, .film.is-act .print__photo::before { content: none; }
@@ -640,14 +645,68 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act .gain.is-in .gain__title, .film.is-act .gain.is-in .print p { pointer-events: auto; }
 .film.is-act .gain.is-in .print p { will-change: transform; }
 /* as the page scrolls on, the heath's foot goes to the green the footer stands on */
-.film.is-act .gain::after { content: ""; position: absolute; inset: auto 0 0; z-index: 3; height: 34%; background: linear-gradient(to top, #0F211B, rgba(15, 33, 27, 0)); opacity: var(--foot, 0); }
+.film.is-act .gain::after,
+.film.is-act .start::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: 34%; background: linear-gradient(to top, #0F211B, rgba(15, 33, 27, 0)); opacity: var(--foot, 0); }
 /* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge, if there is one, else with the
    page's ground: here the sky's blue over the sky, while under the page the ground stays the forest's green. For it
    alone: over a canvas as large as the window Chrome leaves as many px undrawn at the foot as this covers at the top. */
 .bar-sky { display: none; }
 @supports (-webkit-touch-callout: none) {
+  html.is-road .bar-sky { background: #5FA4F2 linear-gradient(90deg, #4C90E9, #5FA4F2 50%, #7DB9FB) !important; }
   html.is-day .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #2C5DA9 linear-gradient(90deg, #3874BA, #2E66B0 25%, #2C5DA9 50%, #23599F 76%, #225396); pointer-events: none; }
 }
+
+/* ── your adventure starts here: the road ────────────────────────── */
+/* The last of the four photographs, all of the window: the group on its way, and the words in the sky it walks towards. On
+   a desktop they stand at the right of the hill, on a phone over the walkers. Laid out first as a still. */
+.start {
+  position: relative;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 1.2svh) var(--gutter) 40px;
+  background: #63A9F4 url(start/still-m.webp) 50% 100% / cover no-repeat;
+  color: var(--ink);
+  overflow: hidden;
+}
+.start__title {
+  width: fit-content;
+  margin: 0 0 1.6svh -.04em;
+  font-family: var(--display);
+  font-weight: 720;
+  font-stretch: 113%;
+  letter-spacing: -.042em;
+  line-height: .94;
+  font-size: min(11.4vw, 7.4svh);
+  white-space: nowrap;
+}
+.start__title .ln, .start__title .ln > span { display: block; }
+.start__lead { margin: 0; max-width: 40ch; font-weight: 460; text-wrap: pretty; }
+.start__cta { margin-top: 2svh; }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+  .start { padding-top: calc(var(--nav-h) + .6svh); padding-left: 43.5vw; background-position: 50% 100%; }
+  .start__title { font-size: min(6.7vw, 11.6svh); margin-bottom: 2.6svh; }
+  .start__cta { margin-top: 2.6svh; }
+}
+@media (min-width: 720px) { .start { background-image: url(start/still-d.webp); } }
+@media (min-width: 720px) and (max-aspect-ratio: 9/10) { .start { background-position: 66% 100%; } }
+/* a phone on its side: the title on one line */
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) and (max-height: 520px) {
+  .start { padding-top: 76px; padding-left: 33vw; }
+  .start__title { font-size: min(4.6vw, 12svh); margin-bottom: 8px; }
+  .start__title .ln, .start__title .ln > span { display: inline-block; }
+  .start__cta { min-height: 44px; margin-top: 8px; }
+}
+.start__view { position: absolute; inset: 0; pointer-events: none; }        /* what the photograph shows, for who cannot see it */
+.start__sky { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* With WebGL 2 it is the film's last stop (start.js): the film goes into the photograph where it hangs on the line. The
+   canvas is the line's; the photograph's sky and the title lie under it, so the title rises from behind the mountains. */
+.film.is-act .start { position: absolute; inset: 0; min-height: 0; background: none; visibility: hidden; pointer-events: none; }
+.film.is-act .start__sky { position: absolute; left: 0; top: 0; z-index: 0; max-width: none; }
+.film.is-act .start__title { position: relative; z-index: 0; }
+.film.is-act .start__lead, .film.is-act .start__cta { position: relative; z-index: 2; }
+.film.is-act .start.is-open { visibility: visible; }
+.film.is-act .start.is-in > :is(.start__title, .start__lead, .start__cta) { pointer-events: auto; }
+.film.is-act .start:not(.is-in) .start__cta { transition: none; }
 
 .foot {
   background: var(--forest);

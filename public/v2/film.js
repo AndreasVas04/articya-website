@@ -2,9 +2,9 @@
  * canvas, so nothing between them is ever an empty screen and the compositor sees a single surface the whole way.
  *
  * One scroll is one stop: short of the last the page does not scroll, and a scroll of any kind plays the film on to
- * the next stop by itself (the take-off, the descent, the turn, the paper plane). At the last, "What you gain", the
- * page scrolls on as usual, and a scroll up at its top plays the film back a stop. Everything in it moves one way:
- * nothing rises to fall again.
+ * the next stop by itself (the take-off, the descent, the turn, the paper plane, the road). At the last, "Your adventure
+ * starts here.", the page scrolls on as usual, and a scroll up at its top plays the film back a stop. Everything in it
+ * moves one way: nothing rises to fall again.
  *
  *  1. The hero. One photograph (IMG_4585) cut into five planes whose pixels are the photograph's own; at rest the
  *     composite is the photograph.
@@ -35,6 +35,11 @@
  *     gain". A canvas and a script of its own (gain.js), fetched on the way to the evening and made ready while the
  *     postcards are being read; until it is, the film waits at Training Courses. It needs WebGL 2: without it the film
  *     ends at Training Courses and the photographs stand under it as a still.
+ *  8. The road (a fifth scroll): the page goes into the last of those photographs, through its paper, and comes out on the
+ *     road a few steps behind the walkers in it; the paper plane passes and goes on ahead, and "Your adventure starts
+ *     here." rises from behind the mountains, as the hero's title set. A script of its own again (start.js), on the same
+ *     canvas, fetched once the line can be drawn; until it is ready the film waits at the line, and if it cannot be made
+ *     the film ends there.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
@@ -43,8 +48,9 @@
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
  * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload. The
  * descent is S = 3.02 + x; the evening rests at 6.52, the turn is S = 6.52 + x, Training Courses rests at 7.72, the
- * paper plane is S = 7.72 + x and "What you gain" rests at 10.52. ?svh=694 lays the evening and what follows it as under
- * a phone's bars that leave the window 694 px; ?dpr=3 draws at a phone's full density.
+ * paper plane is S = 7.72 + x and "What you gain" rests at 10.52, the road is S = 10.52 + x and rests at 12.72.
+ * ?svh=694 lays the evening and what follows it as under a phone's bars that leave the window 694 px; ?dpr=3 draws at a
+ * phone's full density.
  */
 (() => {
   'use strict';
@@ -58,6 +64,7 @@
   const evening = film.querySelector('[data-evening]');
   const course = evening && film.querySelector('[data-course]');
   const gained = course && film.querySelector('[data-gain]');   // "What you gain"
+  const started = gained && film.querySelector('[data-start]');   // "Your adventure starts here."
   // the programmes' two postcards: the evening's (Youth Exchanges) and Training Courses'
   const eveCard = evening && evening.querySelector('.card');
   const crsCard = course && course.querySelector('.card');
@@ -204,6 +211,11 @@
     under: .05,               // the postcard itself goes once the sheet that folds has been over it for a few frames
     day: 1.05,                // the sky is up as far as the window's top (Safari's own bar goes to its blue)
     end: 2.80,                // where it stops: the photographs at rest
+  };
+  // ── into the last photograph, in seconds from the moment it starts (S - STOPS[4]): start.js has the rest, and says when
+  // the photograph is all of the window (G.open): the bar, gone since the print came near, is back in ink on its sky ──
+  const ST = {
+    end: 2.20,                // where it stops: on the road, the words said
   };
   // the island on the Earth and on the flag (tools/island.py): the map of its coast, and how the ground (km east and
   // south of `origin`) lies on the photograph (its pixels): scale, the north-south squash, the turn, where `origin` is
@@ -737,7 +749,7 @@
   // ── "What you gain" ───────────────────────────────────────────────
   // gain.js makes it: its canvas over the title, its pictures, the plane, the line and their motion. Here: when it is
   // fetched (once the descent to the evening is under way), what it is told of the window, and its clock.
-  let G = null, gainAsked = false, gainT = 0, gainFoot = 0, moving = false;
+  let G = null, gainAsked = false, gainT = 0, gainFoot = 0, moving = false, startReady = false;
   const gainWin = () => ({ W, H: Hh, foot: svhFoot(), desk: cardDesk, dpr, card: cardBox, frame: [crsFrame[0] - cardBox[0], crsFrame[1] - cardBox[1], crsFrame[2], crsFrame[3]] });
   // each piece of its work waits for a frame in which the film is not moving
   const calm = () => new Promise((res) => { const look = () => (moving ? requestAnimationFrame(look) : res()); requestAnimationFrame(look); });
@@ -749,10 +761,17 @@
       return G.load(gainWin(), calm);
     }).then(() => {
       // arriving straight at it (a reload lower down the page) it comes in softly
-      if (S > STOPS[3] + .05) gained.classList.add('is-late');
+      if (S > STOPS[3] + .05 && (LAST < 5 || S < STOPS[4] + .05)) film.classList.add('is-late');
       tail = 3;
       wake();
+      loadStart();
     }, (err) => { console.error('film:', err); if (G) G.undo(); G = null; if (LAST > 3) endAt(3); wake(); });
+  }
+  // and what the last of its photographs opens on (start.js, drawn on the same canvas), as soon as the line can be drawn
+  function loadStart() {
+    if (LAST < 5) return;
+    import('./start.js').then((m) => G.follow(m.default, started, calm, ST.end)).then(() => { if (S > STOPS[4] + .05) film.classList.add('is-late'); startReady = true; tail = 3; wake(); },
+      (err) => { console.error('film:', err); if (LAST > 4) endAt(4); wake(); });
   }
   // a window being dragged is laid out once it has stopped
   let gainLay = 0;
@@ -766,8 +785,9 @@
   function layCourseFlat(f) { const x = turnX; clearTurn(); f(); if (x != null) turn(x); }
   function drawGain(now) {
     const x = S - STOPS[3];
-    if (x <= 1e-4 || !G || !G.ready) { if (G) G.hide(); return false; }
-    G.draw(Math.min(x, GN.end), gainT, mx, my);
+    // (arriving straight at the last stop, nothing until it is all there)
+    if (x <= 1e-4 || !G || !G.ready || (LAST > 4 && !startReady && S > STOPS[4] + .05)) { if (G) G.hide(); return false; }
+    G.draw(x, gainT, mx, my);
     return true;
   }
 
@@ -815,13 +835,13 @@
   }
 
   // ── one scroll, one stop ──────────────────────────────────────────
-  // The film has five stops: the hero, "What we do", the evening, Training Courses, "What you gain". Short of the last
-  // the page does not scroll: a scroll of any kind (a flick, a turn of the wheel, a key) only sets the goal to the next stop, and the film (S, in
-  // seconds) plays toward it on its own clock, a critically damped spring whose top speed is one second a second, so
-  // however hard the scroll the film neither hurries nor skips. One scroll is one stop: more of it while the film is
-  // on its way is not counted. At the last stop the page scrolls on as usual; a scroll up from its very top sets the
-  // goal back a stop, played at BACK times the speed. A scroll the other way while it plays turns it round where it is.
-  const STOPS = [0, T.end].concat(evening ? [T.end + DV.end] : [], course ? [T.end + DV.end + SL.end] : [], gained ? [T.end + DV.end + SL.end + GN.end] : []);
+  // The film has six stops: the hero, "What we do", the evening, Training Courses, "What you gain", the road. Short of the
+  // last the page does not scroll: a scroll of any kind (a flick, a turn of the wheel, a key) only sets the goal to the next
+  // stop, and the film (S, in seconds) plays toward it on its own clock, a critically damped spring whose top speed is one
+  // second a second, so however hard the scroll the film neither hurries nor skips. One scroll is one stop: more of it while
+  // the film is on its way is not counted. At the last stop the page scrolls on as usual; a scroll up from its very top sets
+  // the goal back a stop, played at BACK times the speed. A scroll the other way while it plays turns it round where it is.
+  const STOPS = [0, T.end].concat(evening ? [T.end + DV.end] : [], course ? [T.end + DV.end + SL.end] : [], gained ? [T.end + DV.end + SL.end + GN.end] : [], started ? [T.end + DV.end + SL.end + GN.end + ST.end] : []);
   let LAST = STOPS.length - 1, END = STOPS[LAST];
   let St = 0, S = 0, Sv = 0, goal = 0;
   const StRaw = () => St;
@@ -876,6 +896,8 @@
     if (LAST > 2 && !courseReady && S < STOPS[2] + .05) x = Math.min(x, STOPS[2]);
     // nor does Training Courses fold until what it folds into is
     if (LAST > 3 && !(G && G.ready) && S < STOPS[3] + .05) x = Math.min(x, STOPS[3]);
+    // nor does the last photograph open until there is something behind it
+    if (LAST > 4 && !startReady) x = S < STOPS[4] + .05 ? Math.min(x, STOPS[4]) : END;
     return x;
   }
   // a critically damped spring with a top speed (after Unity's SmoothDamp)
@@ -1524,7 +1546,7 @@ void main() {
 
   // the film ends at stop n: the stops after it stand under it as stills, in their order
   function endAt(n) {
-    const rest = [hero, orbit, evening, course, gained].slice(n + 1, LAST + 1);
+    const rest = [hero, orbit, evening, course, gained, started].slice(n + 1, LAST + 1);
     STOPS.length = n + 1; LAST = n; END = STOPS[n];
     if (goal > n) { goal = n; St = END; if (S > END) { S = END; Sv = 0; } }
     film.after(...rest);
@@ -1988,6 +2010,7 @@ ${coastField.toString()}`;
       // the postcard goes from under the sheet that folds; arriving straight here, there is none until that is ready
       cflag('is-under', gx > GN.under);
       flag(html, 'is-day', gx > GN.day && !!G && G.ready);
+      flag(html, 'is-road', LAST > 4 && startReady && S > STOPS[4] + G.open - .04);
     }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
@@ -2004,12 +2027,13 @@ ${coastField.toString()}`;
     // follows it stands on that dark
     const y = frozen != null ? 0 : window.scrollY;
     footP = !held() ? ss(clamp(y / (FOOT * Hh), 0, 1)) : 0;
-    if (LAST > 3 && footP !== gainFoot) { gainFoot = footP; gained.style.setProperty('--foot', footP.toFixed(3)); }
+    if (LAST > 3 && footP !== gainFoot) { gainFoot = footP; (LAST > 4 ? started : gained).style.setProperty('--foot', footP.toFixed(3)); }
 
     // The bar: away all through the take-off; back, light on dark, with the words; away through the descent and back
     // with the evening's; away again while the page scrolls on, so the words leaving under it never meet its links.
-    flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (S >= T.words && y > 4));
-    flag(html, 'is-orbit-dark', S >= T.words - .05);
+    const px = LAST > 4 && startReady ? S - STOPS[4] : 0;
+    flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (px > .04 && px < G.open) || (S >= T.words && y > 4));
+    flag(html, 'is-orbit-dark', S >= T.words - .05 && !flags['is-road']);
     flag(html, 'is-held', held());
   }
   let titleY = 0;
@@ -2327,9 +2351,9 @@ ${coastField.toString()}`;
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:6px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.66);pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 12px);border-radius:4px';
     const iv = [], jobs = [], longs = [], sends = [], decs = [], events = [];
-    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [], turn: [], course: [], plane: [], rest: [] };
+    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [], turn: [], course: [], plane: [], rest: [], road: [], end: [] };
     let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0, px = false;
-    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < (STOPS[2] || END) - 1e-3 ? 'fall' : LAST < 3 || S < STOPS[2] + 1e-3 ? 'evening' : S < STOPS[3] - 1e-3 ? 'turn' : LAST < 4 || S < STOPS[3] + 1e-3 ? 'course' : S < END - 1e-3 ? 'plane' : 'rest';
+    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < (STOPS[2] || END) - 1e-3 ? 'fall' : LAST < 3 || S < STOPS[2] + 1e-3 ? 'evening' : S < STOPS[3] - 1e-3 ? 'turn' : LAST < 4 || S < STOPS[3] + 1e-3 ? 'course' : S < STOPS[4] - 1e-3 ? 'plane' : LAST < 5 || S < STOPS[4] + 1e-3 ? 'rest' : S < END - 1e-3 ? 'road' : 'end';
     const stat = (a) => a.length ? `${a.length} · p50 ${pct(a, .5).toFixed(0)} · p95 ${pct(a, .95).toFixed(0)} · ${a.filter((x) => x > 34).length} long` : '–';
     const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
     const paint = () => {
@@ -2343,9 +2367,9 @@ ${coastField.toString()}`;
         `up ${UP}${UP === 'pixels' && !px && decs.length ? ' (worker could not: bitmaps)' : ''} · film pictures sent ${sends.length}: p50 ${pct(sends, .5).toFixed(1)} · max ${(sends.length ? Math.max(...sends) : 0).toFixed(0)} ms · decoded in the worker: p50 ${pct(decs, .5).toFixed(0)} · max ${(decs.length ? Math.max(...decs) : 0).toFixed(0)} ms`,
         `frames (ms) · land ${stat(acts.land)} | cloud ${stat(acts.cloud)} | climb ${stat(acts.climb)} | words ${stat(acts.words)}`,
         LAST > 1 ? `frames (ms) · fall ${stat(acts.fall)} | evening ${stat(acts.evening)} · its pictures ${diveReady ? 'in' : 'not in'} (${eveSet})` : '',
-        LAST > 2 ? `frames (ms) · turn ${stat(acts.turn)}${LAST > 3 ? ` | plane ${stat(acts.plane)} | rest ${stat(acts.rest)} · gain ${G && G.ready ? 'in' : 'not in'}` : ''}` : '',
+        LAST > 2 ? `frames (ms) · turn ${stat(acts.turn)}${LAST > 3 ? ` | plane ${stat(acts.plane)} | rest ${stat(acts.rest)} · gain ${G && G.ready ? 'in' : 'not in'}` : ''}${LAST > 4 ? ` | road ${stat(acts.road)} · start ${startReady ? 'in' : 'not in'}` : ''}` : '',
         events.length ? 'events: ' + events.join(' · ') : '',
-        `S ${S.toFixed(3)} s · goal ${['hero', 'words', 'evening', 'course', 'gain'][goal]} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
+        `S ${S.toFixed(3)} s · goal ${['hero', 'words', 'evening', 'course', 'gain', 'start'][goal]} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
         `moving ${moving} frames · p50 ${pct(iv, .5).toFixed(1)} · p95 ${pct(iv, .95).toFixed(1)} · worst ${worst.toFixed(0)} ms`,
         `long frames: ${n34} over 34 ms · ${n50} over 50 ms`,
         longs.length ? 'last long: ' + longs.join(' | ') : '',
@@ -2401,7 +2425,7 @@ ${coastField.toString()}`;
     filmSent = '';
     if (heroReady) draw(now);
     lastFilm = filmSent;
-    if (frozen != null && (queue.length || !earthReady || !nightReady || (LAST > 1 && !diveReady) || (LAST > 3 && S > STOPS[3] && !(G && G.ready)) || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
+    if (frozen != null && (queue.length || !earthReady || !nightReady || (LAST > 1 && !diveReady) || (LAST > 3 && S > STOPS[3] && !(G && G.ready)) || (LAST > 4 && S > STOPS[4] && !startReady) || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
     if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -2421,7 +2445,7 @@ ${coastField.toString()}`;
   buildCourse();
   if (frozen != null) html.classList.add('is-film-frozen');
   layout();
-  // Arriving lower down the page (a reload, the back button), the film is already at the words, the night fallen.
+  // Arriving lower down the page (a reload, the back button), the film is already at its end, the night fallen.
   if (frozen != null) { St = S = frozen; goal = goalAt(frozen); }
   else if (window.scrollY > 4) { goal = LAST; St = S = END; arrivedAt = performance.now() - 2e4; }
   set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm';
@@ -2440,7 +2464,7 @@ ${coastField.toString()}`;
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
-    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length, course: LAST > 2 ? { ready: courseReady, words: TG && +TG.FL[1].toFixed(3), frame: crsFrame, slide: turnX, card: cardBox } : null, gain: LAST > 3 ? { ready: !!(G && G.ready), x: S - STOPS[3], clock: gainT } : null }), gain: () => G };
+    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length, course: LAST > 2 ? { ready: courseReady, words: TG && +TG.FL[1].toFixed(3), frame: crsFrame, slide: turnX, card: cardBox } : null, gain: LAST > 3 ? { ready: !!(G && G.ready), x: S - STOPS[3], clock: gainT } : null, start: LAST > 4 ? { ready: startReady, x: S - STOPS[4] } : null }), gain: () => G };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);
