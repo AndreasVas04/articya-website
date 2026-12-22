@@ -23,6 +23,8 @@ before anything moves.
 | On seeing the descent (15 Dec) | "As a concept so-so": the transition's quality not good enough, the evening's page "completely black behind" with only the photograph, gaps in the cut "between the arms"; "I want more creativity in the design of every page", "a perfectly smooth result with incredible design". Figma Weave and the other tools are there for whatever is needed. The direction was again left to us. |
 | On seeing the match cut (15 Dec) | "Still many flaws, in Cyprus, in the photo … I want the cuts to be perfect. Go through as many rounds as needed until everything is perfect." Twelve flaws found at the devices' own pixels and mended (below). |
 | The direction after that (14 Dec) | Offered a descent from orbit into the evening and a dawn into the morning, he left the choice to us ("whatever is most impressive … that makes people ask how was this done"). The evening was taken **in the Gerês, Portugal**. Built: the descent and the evening, alone, for his eye; the dawn waits for it. |
+| The programmes (15–21 Dec) | Many looks refused, among them: the room behind the group blurred or painted, gold lines over a photograph, labels and icons before the terms ("NPC"), numbers 01–04, a photograph cropped into a small window, the photograph and the words on separate faces, words that write themselves slowly. Kept: **two postcards**, the photograph whole, everything on them written by one hand in sepia, and the gold plane that leaves its stamp and turns one postcard into the other. The dawn is dropped. |
+| What you gain (22 Dec) | Of a first version, the postcard folding into a paper plane over a lake: "good transition, but What you gain and its points look as if they were alone there … white letters one under another". And: "make the rope, the papers, the paper plane as real as possible, so that it looks as if we are in nature". Of the second, below: "nice, go on". |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -70,9 +72,9 @@ One device per beat, never the same twice running. Only the first two exist yet.
 | Arrival — "We are ArtiCYa" | arrival | depth stage: five planes of one photograph; the page holds still | **built** (`/v2/`) |
 | the take-off | flight | one scroll, then it plays by itself (the words at 3.4 s): the title sets, the land swells and falls away as one piece, a film made for the page tips down over a sea of cloud that clears onto Cyprus; on its last frame our own Earth takes over and climbs to Europe. Everything moves one way | **built** (`/v2/`) |
 | What we do | scale | Europe from orbit at dusk, the words and numbers in the dark above the horizon from the moment the view settles; night falls across Europe, routes leave Cyprus, each country they reach turns gold through its own lights | **built** (`/v2/`) |
-| Youth Exchanges | arrival somewhere | a second scroll at "What we do", a match cut: down onto Cyprus as the rest of the world goes dark, the island fills with gold and becomes the copper island on the flag on the evening's table; the photograph opens in the island's shape; the camera pulls back in a dolly zoom, the group to its place under the title, the room behind them out of focus filling the window | **built and mended** (`/v2/`; the mended one not yet seen on a device) |
-| Training Courses | the next day | a third scroll: dawn. The evening's group sinks, the dark opens from the horizon to the morning's own blue, the cabin's land rises in three planes (already cut), the title behind the trees | planned, after his word on the descent |
-| What you gain | appetite | typographic: four lines at title scale on a golden-hour ground | planned |
+| Youth Exchanges | arrival somewhere | a second scroll at "What we do", a match cut: down onto Cyprus as the rest of the world goes dark, the island fills with gold and becomes the copper island on the flag on the evening's table; the photograph opens in the island's shape and pulls back to its place on a postcard, whose paper comes out from its edges with all that is written on it | **built** (`/v2/`) |
+| Training Courses | the next day | a third scroll: the gold plane leaves the stamp, comes back near and crosses the window, and as it passes the postcard turns over to the next | **built** (`/v2/`) |
+| What you gain | appetite | a fourth scroll: that postcard folds into a paper plane, the page's green turns out to be a wood, the camera climbs out of it into the day over a lake, and the plane tows in a twine with four of the organisation's photographs pegged to it, each with its words on its border | **built** (`/v2/`; not yet seen on a device) |
 | "Your adventure starts here." — **the peak** | a beginning | second depth stage: dusk to first light under the hand | planned |
 
 ## How the depth is made
@@ -246,6 +248,32 @@ come at 3.4 s and the view is still by 3.9 s. The night (0–4.0 s, eased in and
 - **The title** is real text under the canvas; the room adds its light over it, the group is drawn over both, so the
   title stands on the wall behind their heads.
 
+## How the last stop is made
+
+`public/v2/gain.js` (its own canvas, WebGL 2) and `public/v2/gain/`; film.js fetches it on the way down to the evening and
+holds the film at Training Courses until it is ready. The pictures: `design/rebuild/tools/gain/` (its README).
+
+- **2.8 s, one scroll.** The corners come in, the edges, the body goes down and the wings out (0–0.75 s; on a phone the
+  postcard's head goes behind first, so that no scrap of its photograph is left on the plane). The plane lifts at 0.40, the
+  camera climbs out of the wood 0.62–1.58, daylight coming down the pines, and the title rises at 1.12, alone over the
+  valley. The plane, gone out at the left, comes back towing the twine from 1.50 (1.58 on a phone); all is at rest at 2.80.
+  A scroll up plays it back to the postcard lying where it lay.
+- **The sheet that folds is the postcard**: drawn from the page's own elements, words on the page's own baselines and in its
+  own shaping, so the two change places within a pixel. Its back is Youth Exchanges, its stamp empty.
+- **IMG_3004 in three planes**, nothing in it changed; the sky is a plain picture under the title, so the mountains, the
+  pines and the plane pass in front of the letters. The needles stir and the lake ripples by moving the photograph's own
+  pixels: a few px, more in a gust.
+- **Real things under one light.** The twine (three plies, 120 fibres to a ply), the pegs, the hitch on the plane's keel and
+  their shadows are renders of modelled objects under the photograph's sun. The paper bends, shades, takes shadow and lets
+  light through in the shader.
+- **It hangs, it does not animate.** The twine is pulled by its weight and by the plane, each photograph swings about it at
+  its own rate (about twice a second), and a gust crosses from the left over pines, photographs and plane in turn. This runs
+  in real seconds whatever the film's playhead does.
+- **The words** on the photographs are drawn on their paper; the page's own lie over them, clear, to be selected, copied
+  (a line each) and read out.
+- **Without it** (motion reduced, no script, no WebGL 2, a file missing) the four photographs hang on their twine as a still
+  under the postcards. The stills' pictures are fetched only then.
+
 ## Measured, and how far to trust it
 
 Headless Chromium, software GL — good for geometry and colour, worthless for frame times.
@@ -330,6 +358,16 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   the pull-back's smoothness at the device's own frame rate, whether an iPhone fling at "What we do" ever counts as two,
   and how sharp the photograph looks on a phone, whose canvas draws at 2 pixels to the css pixel on a 3x screen
   (`?dpr=3` draws at 3).
+- **What you gain (22 Dec), headless Chromium.** Ten windows from 375 x 667 to 1920 x 1080 right at rest and on the way.
+  Contrast on the worst pixels under the letters: the title 3.17:1 (its floor 3.0), the bar 4.52 on an upright tablet and
+  5.31 or more elsewhere (its floor 4.5). Played by wheel, keys and finger from the hero to the footer, back to the hero and
+  on again: no error. The script's own cost 1.2–1.6 ms a frame at the median. A tablet turned round at rest and at the
+  postcard lays itself out again. **Not measured:** anything on a device, the drawing's cost there least of all
+  (`?debug=film`: "plane" and "wind").
+- **Two things found on the way, both older than this stop.** As the film took the page over, "What we do" was seen over the
+  hero for a third of a second. And a page reloaded at its footer ran the whole film again under the reader. Mended.
+- **A Chrome quirk to remember**: an opaque layer over a canvas as large as the window (here a 4 px bar at the top) leaves as
+  many px of the canvas undrawn at the foot. The bar that colours Safari's own is given to iOS alone.
 
 ## Open
 
@@ -344,8 +382,13 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   follow the film.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
 - The cloud map is NASA's 2048 JPEG; NASA publishes an 8192 version.
-- The page ends after the evening for now: Training Courses (the dawn) is not on the page until he has seen the
-  descent. `rooms.js` and `rooms/` stay in the tree unused; the planes and the sky field are for the dawn.
+- **The last stop on a device**: the fold and the change from postcard to sheet, the frame times, the wind at rest, and
+  whether Safari's bar over the page takes the sky's blue (`.bar-sky`; it follows what is written about iOS 26, untested).
+- The writing inside the logo is hardly seen on the blue (1.1–1.4:1). The file is used as it is, as he asked; a white one
+  for this stop alone is his to decide.
+- The page ends after "What you gain" for now. What is left for a last one, word for word: "Travel across Europe with all
+  expenses covered through Erasmus+ funding.", "Your adventure starts here.", Contact Us.
+- `rooms.js` stays in the tree unused.
 - **The morning photograph is 1536 px wide**: on a desktop it cannot fill the window without going soft. It is the
   offer panels' known debt: an activity, people at 0.40 of the height or more, 3:4, 2880 px. He was asked for the
   original.
