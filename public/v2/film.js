@@ -765,7 +765,11 @@
       tail = 3;
       wake();
       loadStart();
-    }, (err) => { console.error('film:', err); landed(false); if (G) G.undo(); G = null; if (LAST > 3) endAt(3); wake(); });
+    }, (err) => {
+      console.error('film:', err); landed(false); if (G) G.undo(); G = null; if (LAST > 3) endAt(3);
+      cflag('is-under', false); flag(html, 'is-day', false); flag(html, 'is-road', false);      // (arriving at the end, these were set for it)
+      wake();
+    });
   }
   // and what the last of its photographs opens on (start.js, drawn on the same canvas), as soon as the line can be drawn
   function loadStart() {
