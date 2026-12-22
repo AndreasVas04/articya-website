@@ -45,7 +45,7 @@
   /* where the skyline rests, as a share of the stage height. hero.js reads this same value. */
   --ridge: .74;
 }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   :root { --ridge: .68; --nav-h: 104px; }
 }
 /* One paragraph size for a window. On a desktop it grows with the window, as the display type does (7vw, 11.5vw), so it
@@ -80,7 +80,7 @@ img { display: block; }
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--gutter);
-  transition: color .18s ease, height .3s var(--ease-out);
+  transition: color .09s linear, height .3s var(--ease-out);
 }
 /* the bar stays where it is through all of the film: ink on the day's skies, light on the dark between them */
 html.is-orbit-dark .nav { background: transparent; color: var(--cloud); }
@@ -96,7 +96,7 @@ html:not(.js) .nav { position: absolute; }
 .nav__logo { display: block; }
 /* the wordmark beside it, as the live site sets it */
 .nav__word { font-family: var(--display); font-weight: 600; font-stretch: 100%; letter-spacing: -.025em; font-size: 18px; line-height: 1; }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) { .nav__word { font-size: 20px; } }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .nav__word { font-size: 20px; } }
 /* a phone's bar has room for the logo and the four links, not the word as well */
 @media (max-width: 479px) { .nav__word { display: none; } }
 .logo { display: block; height: 44px; width: auto; transition: height .3s var(--ease-out); }
@@ -127,7 +127,7 @@ html:not(.js) .nav { position: absolute; }
 }
 .nav ul a[aria-current]::after { transform: scaleX(1); }
 @media (hover: hover) and (pointer: fine) { .nav ul a:hover::after { transform: scaleX(1); } }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .logo { height: 56px; }
   .nav ul { font-size: 16px; }
 }
@@ -159,7 +159,7 @@ html:not(.js) .nav { position: absolute; }
   background: var(--space) url(earth/still-m.webp) 50% 100% / cover no-repeat;
   color: var(--cloud);
 }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .hero { padding-bottom: 0; background-position: 50% 0; background-size: cover; }
   .orbit { background-image: url(earth/still-d.webp); }
 }
@@ -228,7 +228,7 @@ html:not(.js) .nav { position: absolute; }
   transition: opacity .16s ease, transform .2s var(--ease-out), visibility 0s .2s;
 }
 
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .hero { padding-top: calc(var(--nav-h) + 1.2svh); }
   .hero__title { font-size: min(11.5vw, 24svh); margin-bottom: 22px; white-space: nowrap; }
   .hero__title .ln { display: inline-block; vertical-align: bottom; }
@@ -305,7 +305,7 @@ html:not(.js) .nav { position: absolute; }
   color: var(--sky);
 }
 .orbit :focus-visible { outline-color: var(--cloud); }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .orbit { grid-template-columns: minmax(0, 44ch) 1fr auto; grid-template-areas: "title title title" "lead . stats"; align-items: end; }
   .orbit__title { grid-area: title; font-size: min(7vw, 13svh); margin-bottom: 20px; }
   .orbit__lead { grid-area: lead; max-width: 44ch; }
@@ -469,7 +469,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .card ::selection { background: var(--sun); color: var(--ink); }
 /* the photographs and the paper are pictures, not text: a selection that runs over them leaves them as they are */
 .card__frame, .card__frame *, .card__stamp, .card__hand, .card__paper, .card__shadow, .card__shade { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   /* on a desktop the photograph whole at the left, the title and the words at its right */
   .card {
     --lead: 34px;
@@ -584,7 +584,7 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .print::before, .print::after { content: ""; position: absolute; z-index: 1; top: calc(-16.6 * var(--mm)); width: calc(9.07 * var(--mm)); height: calc(28.05 * var(--mm)); background: url(gain/pegs.webp) 0 0 / 400% 100% no-repeat; }
 .print::before { left: 14%; transform: rotate(-1.8deg); }
 .print::after { right: 14%; transform: rotate(1.4deg); background-position: 66.7% 0; }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .gain { --mm: min(.158vw, .283svh); padding-top: calc(var(--nav-h) + 2.2svh); background-image: url(gain/still-d.webp); }
   .gain__title { font-size: min(6.9vw, 11.6svh); }
   .gain__line { grid-template-columns: .87fr 1.27fr .87fr 1.27fr; gap: 0 3vw; margin-top: 8svh; }
@@ -660,7 +660,7 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .start__title .ln, .start__title .ln > span { display: block; }
 .start__lead { margin: 0; max-width: 40ch; font-weight: 460; text-wrap: pretty; }
 .start__cta { margin-top: 2svh; }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .start { padding-top: calc(var(--nav-h) + .6svh); padding-left: 43.5vw; background-position: 50% min(0px, 100svh - 67.9vw); }
   .start__title { font-size: min(6.7vw, 11.6svh); margin-bottom: 2.6svh; }
   .start__cta { margin-top: 2.6svh; }
@@ -669,13 +669,6 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 @media (min-width: 720px) and (max-aspect-ratio: 9/10) { .start { background-position: 66% 100%; } }
 /* a window nearer to a square holds more of its height, where a stranger stands at its right edge: it holds less of its width */
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) and (max-aspect-ratio: 3/2) { .start { background-size: max(110.1vw, 108.4svh) auto; background-position: 0 min(0px, 100svh - 74.7vw); } }
-/* a phone on its side: the title on one line */
-@media (min-width: 720px) and (min-aspect-ratio: 9/10) and (max-height: 520px) {
-  .start { padding-top: 76px; padding-left: 33vw; }
-  .start__title { font-size: min(4.6vw, 12svh); margin-bottom: 8px; }
-  .start__title .ln, .start__title .ln > span { display: inline-block; }
-  .start__cta { min-height: 44px; margin-top: 8px; }
-}
 .start__view { position: absolute; inset: 0; pointer-events: none; }        /* what the photograph shows, for who cannot see it */
 .start__sky { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 
@@ -732,3 +725,34 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .foot__links a { display: grid; place-items: center; width: 44px; height: 44px; color: inherit; transition: color .16s ease; }
 .foot :focus-visible { outline-color: var(--cloud); outline-offset: -4px; }
 @media (hover: hover) and (pointer: fine) { .foot__links a:hover { color: var(--sun); } }
+
+/* The postcards closer up, where a window is too low for them otherwise (film.js, layCards): the title on one line, the words
+   nearer to one another. */
+.film.is-act.is-close .card__title span { display: inline; }
+.film.is-act.is-close .card__lead { margin-bottom: 7px; }
+.film.is-act.is-close .card__terms > span { padding-left: 24px; }
+.film.is-act.is-close .card__terms > span + span { margin-top: 3px; }
+.film.is-act.is-close .card__terms > span::before { width: 18px; height: 10px; }
+
+/* ── a low window: a phone on its side ───────────────────────────── */
+/* Every section still stands on one screen: the bar and the type a step down, the titles on one line, the words closer up and
+   wider, the hero's horizon low enough for all of its words to be in the sky, the postcards closer up (film.js: is-close). */
+@media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) {
+  :root { --nav-h: 56px; --ridge: .84; }
+  .logo { height: 40px; }
+  .nav__word { font-size: 18px; }
+  .cta { min-height: 44px; }
+  .hero { padding-top: calc(var(--nav-h) + 1svh); }
+  .hero__eyebrow { margin-bottom: 7px; font-size: 13px; }
+  .hero__title { font-size: min(11.5vw, 22svh); margin-bottom: 9px; }
+  .hero__deck { max-width: 60ch; font-size: 16px; line-height: 1.4; }
+  .hero__cta { margin-top: 12px; }
+  .orbit { padding-top: calc(var(--nav-h) + 1svh); }
+  .orbit__title { margin-bottom: 10px; }
+  .orbit__lead { font-size: 16px; line-height: 1.4; }
+  .gain { padding-top: calc(var(--nav-h) + 1svh); }
+  .start { padding-top: calc(var(--nav-h) + 1svh); padding-left: 33vw; }
+  .start__title { font-size: min(4.6vw, 12svh); margin-bottom: 8px; }
+  .start__title .ln, .start__title .ln > span { display: inline-block; }
+  .start__cta { margin-top: 8px; }
+}

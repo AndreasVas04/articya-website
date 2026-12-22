@@ -133,14 +133,21 @@ to 3.6 s, is commit `941a625`.
   or stands. What moves is pictures: the postcards are painted once from the page's own elements, every word on the page's own
   baseline, and change places with them in one frame.
 - **A slow card gives up pixels, never what stands.** The heaviest frame is drawn four times out of sight and timed; if it
-  takes more than 8 ms, what moves is drawn with fewer pixels (down to half each way) and laid over the canvas, and what
-  stands is drawn whole. A page with no card at all gets the stills.
+  takes more than 8 ms, what moves is drawn with fewer pixels (down to half each way) and laid over the canvas. What stands
+  is drawn whole, and so is what goes on behind the words on its own clock: it is being looked at. A page with no card at all
+  gets the stills.
 
 **One scroll.** At every stop but the last the page does not scroll. A trackpad's or a finger's flick is one step, its momentum
 none: steps are told apart by the events' own times (`timeStamp`; the time they arrive at is the page's, not the hand's), a new
 one after a pause of 170 ms or on a push inside the momentum (two events at 2.2 times the low before them). A mouse wheel's
 notches count again after 0.6 s. A finger is one step for each time it goes down (9 px); each press of a key is one. Pinched in,
 a scroll pans. The listeners are armed only while the film holds the page.
+
+**A low window** (a phone on its side, 560 px wide or more, up to 480 tall) holds each section whole on one screen: the bar and
+the type a step down, the titles on one line, the hero's horizon at 0.84 so that its words are all in the sky. The postcards are
+laid closer up (`is-close`: the title on one line, the words' column all that the photograph leaves of the window) there, and in
+any other window where their words would not all stand: 144 windows from 560 x 320 to 1700 x 740, none over the foot (they ran
+over it in every one under 540 to 600 px tall).
 
 **The stage** is 100lvh, the window with the browser's bars put away, so no pale ground shows under it. The bar stays where it is
 all through home: ink on the hero's sky and the road's, light between. It turns 0.135 s into the take-off, the moment both read
@@ -330,7 +337,6 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **Files the page no longer asks for** stay until he has approved: `flight/`, the day's and the weather's maps, `earth/cy-day`,
   `earth/pt-night`, the evening's cut people and rooms, `rooms/evening-*`, `morning`, the dawn's planes, `rooms.js`, the first cloud
   plates, `noise.png`, and `design/rebuild/flight/`. Then one commit takes them away.
-- **Low windows** (a phone on its side, 800 x 360): the postcards' words run over the postcard's foot. Older than 22 Dec.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
 - **Safari's bar on the phone**: whether it takes the sky's blue over the last two sections (`.bar-sky`; it follows what is written
   about iOS 26, untested).

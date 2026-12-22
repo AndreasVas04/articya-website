@@ -395,7 +395,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     // the photographs: a print's picture is 108 mm high, and everything on the line is in that scale
     G0 = desk ? parseFloat(getComputedStyle(section).paddingLeft) + 4 : Math.max(17, W * .043);
     const rows = desk ? [[0, 1, 2, 3]] : [[0, 1], [2, 3]], ar = (i) => SHOTS[i].ar[desk ? 0 : 1], gap = desk ? W * .030 : 14;
-    PHOTO = desk ? Math.min((W - 2 * G0 - 3 * gap) / (ar(0) + ar(1) + ar(2) + ar(3) + 8 * .044), foot * .305)
+    PHOTO = desk ? Math.min((W - 2 * G0 - 3 * gap) / (ar(0) + ar(1) + ar(2) + ar(3) + 8 * .044), foot * (H > 480 ? .305 : .345))
       : Math.min((W - 2 * G0 - gap) / (ar(0) + ar(1) + 4 * .05), foot * (W >= 600 ? .236 : .232));
     B = Math.round(PHOTO * (desk ? .044 : .05)); CAP = Math.round(PHOTO * (desk ? .225 : .235)); MM = PHOTO / 108; OVER = 2.7 * MM;
     ropes = rows.map((row, r) => {
@@ -592,7 +592,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
       tow(.50, [.05, -.10, -.99], [.30, -.64, .70], .375), tow(.55, [.84, -.04, -.54], [.14, -.69, .71], .345), tow(.62, [.96, 0, -.28], [.06, -.70, .71], .33),
       tow(.72, [.98, .02, -.18], [.02, -.70, .71], .315), tow(.84, [.98, .01, -.18], [0, -.71, .70], .305), tow(1.0, [.94, -.10, -.32], [-.06, -.73, .68], .295),
       { t: 1.18, x: W * 1.15, y: Y * .200, s: .285, f: [-.10, -.36, -.93], n: [-.40, -.62, .67] },
-      { t: REST, x: W * .835, y: Y * .178, s: .30, f: [-.74, -.30, -.60], n: [-.08, -.62, .78] },
+      { t: REST, x: W * .835, y: Y * (H > 480 ? .178 : .245), s: H > 480 ? .30 : .235, f: [-.74, -.30, -.60], n: [-.08, -.62, .78] },
     ] : [
       { t: .21, x: cx, y: cy, s: 1, f: [0, -1, 0], n: [0, 0, 1] },
       { t: .29, x: cx, y: cy, s: .94, f: [0, -1, .03], n: [0, .08, 1] },
@@ -945,7 +945,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     }
   }
 
-  // What the window is drawn on: the canvas, or on a slow card, while anything moves, a smaller surface laid over it when done.
+  // What the window is drawn on: the canvas, or on a slow card, while the film moves, a smaller surface laid over it when done.
   let out = { w: 1, h: 1 };
   function onto(slow) {
     if (slow) { const w = Math.round(canvas.width * win.ease), h = Math.round(canvas.height * win.ease); if (!fbo.low || fbo.low.w !== w || fbo.low.h !== h) { drop(fbo.low); fbo.low = layer(w, h, false); } }

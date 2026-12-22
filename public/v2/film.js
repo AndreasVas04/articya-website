@@ -76,7 +76,8 @@
     if (typeof ResizeObserver === 'function') { let t = 0; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(handAll, 120); }).observe(cards[0]); }
   };
 
-  const mqDesk = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10)');
+  const mqDesk = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px)');
+  const mqLow = matchMedia('(max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2)');   // a phone on its side
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const query = new URLSearchParams(location.search);
@@ -277,94 +278,104 @@
   function layCards() {
     if (LAST < 2) return;
     cardsLaid = true;
-    const foot = svhFoot();
-    const nav = navBottom || (desk ? 104 : 76), gut = clamp(.039 * W, 20, 56);
-    let C, Fr, at, stamp, sizes, k = 1;
-    if (desk) {
-      // the photograph 3:4, as tall as the window leaves, the postcard up to 780 px tall; all that is on it (its
-      // border, its gaps, the words' column, the type, the stamp) in proportion, a postcard 640 px tall or less
-      // being 1 (k). The words' column 0.32 of the window, 340..420 px at 1; a narrow window takes from the column
-      // first, down to 300, then from the photograph.
-      const H0 = Math.min(foot - nav - 34, 780);
-      k = Math.max(1, H0 / 640);
-      const m = Math.round(14 * k), g = Math.round(36 * k);
-      let phH = H0 - 2 * m, phW = Math.floor(phH * .75), tw = Math.round(k * clamp(Math.round(W * .32), 340, 420));
-      const room = W - 2 * gut, across = () => m + phW + g + tw + g;
-      if (across() > room) tw = Math.max(300, tw - (across() - room));
-      if (across() > room) phW = Math.max(240, phW - (across() - room));
-      phH = Math.round(phW * 4 / 3);
-      const cw = across(), ch = phH + 2 * m;
-      C = [Math.round((W - cw) / 2), Math.round(nav + Math.max(0, (foot - nav - 34 - ch) / 2)), cw, ch];
-      Fr = [m, m, phW, phH];
-      at = { x: m + phW + g, w: tw, top: Math.round(34 * k), foot: ch - Math.round(30 * k) };
-      const sw = Math.round(44 * k);
-      stamp = [cw - g - sw, at.top, sw, Math.round(52 * k)];
-      sizes = [[34, 26], [32, 24.5], [30, 23], [28, 21.5], [26, 20]].map(([a, b]) => [+(a * k).toFixed(2), +(b * k).toFixed(2)]);
-    } else {
-      // the photograph 1.2:1 (on the evening's, 0.03 of it over the tallest head), as wide as the postcard less 10 px
-      // a side; the postcard 14 px under the logo's foot (at the bar's foot less 16 it touched the logo)
-      const top = Math.round((navInk || nav - 16) + 14), cw = W - 24, ch = Math.round(foot - top - 10), sw = 30, sh = 35.5;
-      const phW = cw - 20, phH = Math.round(phW / 1.2);
-      C = [12, top, cw, ch];
-      Fr = [10, 14 + sh + 8, phW, phH];
-      at = { x: 14, w: cw - 28, top: Fr[1] + phH + 12, foot: ch - 10, row: [14, 14, cw - 28 - sw - 12, sh] };
-      stamp = [cw - 14 - sw, 14, sw, sh];
-      sizes = [[23, 22], [22, 21], [21, 20], [20, 19], [19, 18]];
+    const foot = svhFoot(), nav = navBottom || (desk ? 104 : 76), gut = clamp(.039 * W, 20, 56);
+    const titles = cards.map((c) => c.querySelector('.card__title')), notes = cards.map((c) => c.querySelector('.card__notes'));
+    let C, Fr, stamp, k = 1;
+    // `close`, on a desktop: the title on one line and the words' column all that the photograph leaves of the window. So in a
+    // low window (a phone on its side), and in any where the words do not all stand on the postcard the other way.
+    for (let close = desk && mqLow.matches; ; close = true) {
+      film.classList.toggle('is-close', close);
+      const two = desk && !close;                           // the title on two lines
+      let at, sizes, most = 0;
+      if (desk) {
+        // the photograph 3:4, as tall as the window leaves, the postcard up to 780 px tall; all that is on it (its
+        // border, its gaps, the words' column, the type, the stamp) in proportion, a postcard 640 px tall or less
+        // being 1 (k). The words' column 0.32 of the window, 340..420 px at 1; a narrow window takes from the column
+        // first, down to 300, then from the photograph.
+        const H0 = Math.min(foot - nav - (close ? 16 : 34), 780), room = W - 2 * gut;
+        k = close ? 1 : Math.max(1, H0 / 640);
+        const m = close ? 10 : Math.round(14 * k), g = close ? 20 : Math.round(36 * k);
+        let phW = Math.floor((H0 - 2 * m) * .75), tw = close ? clamp(room - m - phW - 2 * g, 340, 560) : Math.round(k * clamp(Math.round(W * .32), 340, 420));
+        const across = () => m + phW + g + tw + g;
+        if (across() > room && !close) tw = Math.max(300, tw - (across() - room));
+        if (across() > room) phW = Math.max(close ? 150 : 240, phW - (across() - room));
+        const phH = Math.round(phW * 4 / 3), cw = across(), ch = phH + 2 * m, sw = close ? 30 : Math.round(44 * k);
+        C = [Math.round((W - cw) / 2), 0, cw, ch];
+        Fr = [m, m, phW, phH];
+        at = { x: m + phW + g, w: tw, top: close ? 13 : Math.round(34 * k), foot: ch - (close ? 9 : Math.round(30 * k)) };
+        stamp = [cw - g - sw, at.top, sw, close ? 35.5 : Math.round(52 * k)];
+        sizes = (close ? [[34, 27], [31, 25.5], [28, 24], [25, 22], [23.5, 20.5], [22, 19.5], [20.5, 18.5], [19.5, 17.5], [18.5, 16.5], [17, 16]] : [[34, 26], [32, 24.5], [30, 23], [28, 21.5], [26, 20]]).map(([a, b]) => [+(a * k).toFixed(2), +(b * k).toFixed(2)]);
+        most = close ? H0 - 9 : 0;                          // (as tall as the window lets it be, if the words need more than its photograph)
+      } else {
+        // the photograph 1.2:1 (on the evening's, 0.03 of it over the tallest head), as wide as the postcard less 10 px
+        // a side; the postcard 14 px under the logo's foot (at the bar's foot less 16 it touched the logo)
+        const top = Math.round((navInk || nav - 16) + 14), cw = W - 24, ch = Math.round(foot - top - 10), sw = 30, sh = 35.5;
+        const phW = cw - 20, phH = Math.round(phW / 1.2);
+        C = [12, top, cw, ch];
+        Fr = [10, 14 + sh + 8, phW, phH];
+        at = { x: 14, w: cw - 28, top: Fr[1] + phH + 12, foot: ch - 10, row: [14, 14, cw - 28 - sw - 12, sh] };
+        stamp = [cw - 14 - sw, 14, sw, sh];
+        sizes = [[23, 22], [22, 21], [21, 20], [20, 19], [19, 18]];
+      }
+      cards.forEach((c) => c.style.setProperty('--k', k.toFixed(4)));
+      // the title, written by the same hand, as large as lets the longest line of either fit its place: on a desktop
+      // two lines over the words (80 px at most, at 1), on a phone one beside the stamp (42)
+      titles.forEach((t) => { t.style.fontSize = '100px'; t.style.width = ''; });
+      const long = Math.max(...titles.map((t) => two ? Math.max(...[...t.children].map(inkW)) : inkW(t)));
+      const TF = Math.min(two ? 80 * k : close ? clamp(.15 * C[3], 40, 64) : 42, (two ? at.w : close ? at.w - stamp[2] - 14 : at.row[2]) * 100 / long);
+      let inkFoot = 0;
+      const setTitles = (size) => {
+        titles.forEach((t) => { t.style.fontSize = size.toFixed(2) + 'px'; });
+        const lh = parseFloat(getComputedStyle(titles[0]).lineHeight) || size;
+        // the letters of both titles together: of their first lines, and of their last
+        const firsts = titles.map((t) => inkIn(two ? t.children[0] : t, lh)), lasts = titles.map((t) => inkIn(two ? t.children[t.children.length - 1] : t, lh));
+        const inkTop = Math.min(...firsts.map((b) => b.top));
+        inkFoot = Math.max(...lasts.map((b) => b.bottom)) + (two ? lh * (titles[0].children.length - 1) : 0);
+        let titleY;
+        if (desk) {
+          // the stamp's top on the tallest letters' top
+          titleY = at.top;
+          stamp[1] = Math.round(at.top + inkTop);
+        } else {
+          // the letters (the g's tail with them) and the stamp on one row, sharing its middle; the photograph under it
+          const ih = inkFoot - inkTop, rowH = Math.max(at.row[3], ih);
+          titleY = Math.round(at.row[1] + (rowH - ih) / 2 - inkTop);
+          stamp[1] = Math.round(at.row[1] + (rowH - at.row[3]) / 2);
+          Fr[1] = Math.round(at.row[1] + rowH + 8);
+          at.top = Fr[1] + Fr[3] + 12;
+        }
+        titles.forEach((t) => { if (desk) px(t, at.x, titleY, at.w); else px(t, at.row[0], titleY); });
+      };
+      // the hand: the largest size at which every word of both stands on the postcard, the words 18 px (at 1) under
+      // the title's last letters; on a desktop the title gives up to 18% of its size before the hand gives any
+      const top = () => two ? Math.round(at.top + Math.max(titles[0].offsetHeight, inkFoot) + 18 * k) : close ? Math.round(Math.max(at.top + inkFoot + 6, stamp[1] + stamp[3] + 9)) : at.top;
+      notes.forEach((n) => px(n, at.x, 0, at.w));
+      const hands = () => {
+        for (const [L, T2] of sizes) {
+          cards.forEach((c) => { c.style.setProperty('--lead', L + 'px'); c.style.setProperty('--term', T2 + 'px'); });
+          for (const f of desk ? [1, .94, .88, .82] : [1]) {
+            setTitles(TF * f);
+            if (notes.every((n) => n.offsetHeight <= at.foot - top())) return true;
+          }
+        }
+        return false;
+      };
+      let fits = hands();
+      if (!fits && two) continue;
+      if (!fits && most > at.foot) { at.foot = most; fits = hands(); C[3] = Math.max(C[3], Math.min(most, top() + Math.max(...notes.map((n) => n.offsetHeight))) + 9); }
+      if (desk) C[1] = Math.round(nav + Math.max(0, (foot - nav - (close ? 12 : 34) - C[3]) / 2));
+      // a phone too short even for the smallest hand: the photograph gives up what the words still need, and no more
+      if (!fits && !desk) {
+        const over = Math.max(...notes.map((n) => n.offsetHeight - (at.foot - top())));
+        const phH = Math.max(Math.round(.7 * Fr[3]), Fr[3] - Math.ceil(over)), phW = Math.round(phH * 1.2);
+        Fr = [Math.round((C[2] - phW) / 2), Fr[1], phW, phH];
+        at.top = Fr[1] + phH + 12;
+      }
+      notes.forEach((n) => { n.style.top = top() + 'px'; });
+      break;
     }
     cardBox = C; cardK = k;
-    cards.forEach((c) => c.style.setProperty('--k', k.toFixed(4)));
-    const titles = cards.map((c) => c.querySelector('.card__title')), notes = cards.map((c) => c.querySelector('.card__notes'));
-    cards.forEach((c) => px(c, C[0], C[1], C[2], C[3]));
-    // the title, written by the same hand, as large as lets the longest line of either fit its place: on a desktop
-    // two lines over the words (80 px at most, at 1), on a phone one beside the stamp (42)
-    titles.forEach((t) => { t.style.fontSize = '100px'; t.style.width = ''; });
-    const long = Math.max(...titles.map((t) => desk ? Math.max(...[...t.children].map(inkW)) : inkW(t)));
-    const TF = Math.min(desk ? 80 * k : 42, (desk ? at.w : at.row[2]) * 100 / long);
-    let inkFoot = 0;
-    const setTitles = (size) => {
-      titles.forEach((t) => { t.style.fontSize = size.toFixed(2) + 'px'; });
-      const lh = parseFloat(getComputedStyle(titles[0]).lineHeight) || size;
-      // the letters of both titles together: of their first lines, and of their last
-      const firsts = titles.map((t) => inkIn(desk ? t.children[0] : t, lh)), lasts = titles.map((t) => inkIn(desk ? t.children[t.children.length - 1] : t, lh));
-      const inkTop = Math.min(...firsts.map((b) => b.top));
-      inkFoot = Math.max(...lasts.map((b) => b.bottom)) + (desk ? lh * (titles[0].children.length - 1) : 0);
-      let titleY;
-      if (desk) {
-        // the stamp's top on the tallest letters' top
-        titleY = at.top;
-        stamp[1] = Math.round(at.top + inkTop);
-      } else {
-        // the letters (the g's tail with them) and the stamp on one row, sharing its middle; the photograph under it
-        const ih = inkFoot - inkTop, rowH = Math.max(at.row[3], ih);
-        titleY = Math.round(at.row[1] + (rowH - ih) / 2 - inkTop);
-        stamp[1] = Math.round(at.row[1] + (rowH - at.row[3]) / 2);
-        Fr[1] = Math.round(at.row[1] + rowH + 8);
-        at.top = Fr[1] + Fr[3] + 12;
-      }
-      titles.forEach((t) => { if (desk) px(t, at.x, titleY, at.w); else px(t, at.row[0], titleY); });
-    };
-    // the hand: the largest size at which every word of both stands on the postcard, the words 18 px (at 1) under
-    // the title's last letters; on a desktop the title gives up to 18% of its size before the hand gives any
-    const top = () => desk ? Math.round(at.top + Math.max(titles[0].offsetHeight, inkFoot) + 18 * k) : at.top;
-    notes.forEach((n) => px(n, at.x, 0, at.w));
-    let fits = false;
-    const shares = desk ? [1, .94, .88, .82] : [1];
-    find: for (const [L, T2] of sizes) {
-      cards.forEach((c) => { c.style.setProperty('--lead', L + 'px'); c.style.setProperty('--term', T2 + 'px'); });
-      for (const f of shares) {
-        setTitles(TF * f);
-        if (notes.every((n) => n.offsetHeight <= at.foot - top())) { fits = true; break find; }
-      }
-    }
-    // a phone too short even for the smallest hand: the photograph gives up what the words still need, and no more
-    if (!fits && !desk) {
-      const over = Math.max(...notes.map((n) => n.offsetHeight - (at.foot - top())));
-      const phH = Math.max(Math.round(.7 * Fr[3]), Fr[3] - Math.ceil(over)), phW = Math.round(phH * 1.2);
-      Fr = [Math.round((C[2] - phW) / 2), Fr[1], phW, phH];
-      at.top = Fr[1] + phH + 12;
-    }
-    notes.forEach((n) => { n.style.top = top() + 'px'; });
-    cards.forEach((c) => { px(c.querySelector('.card__frame'), Fr[0], Fr[1], Fr[2], Fr[3]); hand(c.querySelector('.card__lead')); });
+    cards.forEach((c) => { px(c, C[0], C[1], C[2], C[3]); px(c.querySelector('.card__frame'), Fr[0], Fr[1], Fr[2], Fr[3]); hand(c.querySelector('.card__lead')); });
     px(eveStamp, stamp[0], stamp[1], stamp[2], stamp[3]);
     cardFrame = Fr; stampAt = stamp;
     // the photographs in their places: as wide as those. Of the evening's its rows down to its own foot, so the flag hanging
@@ -1541,7 +1552,7 @@ ${coastField.toString()}`;
     if (G) { G.undo(); G = null; }
     prints.forEach((im) => im.remove());
     [canvas, sky, titleEl, ...cards, ...cards.flatMap((c) => [...c.querySelectorAll('[style]')])].forEach((el) => el.removeAttribute('style'));
-    film.classList.remove('is-act', 'is-set', 'is-earth'); html.className = 'js'; for (const el of [hero, orbit, evening, course]) el.classList.remove('is-deep', 'is-words', 'is-own', 'is-own-3');
+    film.classList.remove('is-act', 'is-set', 'is-earth', 'is-close'); html.className = 'js'; for (const el of [hero, orbit, evening, course]) el.classList.remove('is-deep', 'is-words', 'is-own', 'is-own-3');
     if (footEl) footEl.inert = false;
     still();
   }
@@ -1633,7 +1644,7 @@ ${coastField.toString()}`;
     wake();
   }, { passive: true });
   new ResizeObserver(() => { layout(); wake(); }).observe(stage);
-  mqDesk.addEventListener('change', () => { layout(); wake(); });
+  for (const q of [mqDesk, mqLow]) q.addEventListener('change', () => { layout(); wake(); });
   new IntersectionObserver((en) => { visible = en[0].isIntersecting; wake(); }).observe(stage);
   document.addEventListener('visibilitychange', () => { drawn = ''; wake(); });
   canvas.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); heroReady = false; tex = {}; queue.length = 0; });
