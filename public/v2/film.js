@@ -2022,7 +2022,7 @@ ${coastField.toString()}`;
       // the postcard goes from under the sheet that folds; arriving straight here, there is none until that is ready
       cflag('is-under', gx > GN.under);
       flag(html, 'is-day', gx > GN.day && (landing || (!!G && G.ready)));
-      flag(html, 'is-road', landing || (LAST > 4 && startReady && S > STOPS[4] + G.open - .04));
+      flag(html, 'is-road', landing || (LAST > 4 && startReady && S > STOPS[4] + G.open - (flags['is-road'] ? .5 : .04)));      // (its colours change while the bar is away)
     }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
