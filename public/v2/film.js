@@ -2,7 +2,8 @@
  * and the road follow in the same frame on a canvas of their own (gain.js, start.js).
  *
  * One scroll is one stop: short of the last the page does not scroll, and a scroll of any kind plays the film on to the next
- * stop by itself, in under a second. The next section's words are there to be read a little after half way, while what is
+ * stop by itself, in a little over a second (PACE), nothing in it hurried: every movement starts from rest and takes all the
+ * time there is. The next section's words are there to be read after half way or two thirds of it, while what is
  * round them still comes to rest: nobody waits for a scene to end. A scroll while it plays is taken at once, on or back: the
  * film only goes faster. And it waits for nothing: what a transition needs is on the card before it is asked for, in a small
  * version first if the line is slow, and is replaced by the full one where it stands.
@@ -99,7 +100,8 @@
   const ss = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
   const eio3 = (x) => { x = clamp(x, 0, 1); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const easeOut = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3.2);
-  // The camera's own way between two places: off at once (as u^a), and a long soft landing (as the b-th power of what is left)
+  // The camera's own way between two places: from rest (as u^p), quickest a third to half way there, and a soft landing (as the
+  // q-th power of what is left). The harder both are, the more of the way goes by in the middle of it, and the more hurried it looks
   const go_ = (x, a, b, p = 1.7, q = 3.4) => 1 - Math.pow(1 - Math.pow(span(x, a, b), p), q);
   const geo = (lat, lon) => [Math.cos(lat * DEG) * Math.sin(lon * DEG), Math.sin(lat * DEG), Math.cos(lat * DEG) * Math.cos(lon * DEG)];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -112,35 +114,38 @@
     return [p2 / DEG, l2 / DEG];
   }
 
-  // ── when, in seconds from the moment each transition starts ───────
+  // ── when, in the film's own seconds from the moment each transition starts (PACE: what one takes of ours) ───────
   const T = {
-    title: [0, .42],          // the title sets
-    land: [0, .47],           // the land swells and falls away under the camera
-    dark: [.03, .46],         // the sky goes from day to night, from the top down
+    title: [0, .46],          // the title sets
+    land: [0, .51],           // the land swells and falls away under the camera
+    dark: [.03, .48],         // the sky goes from day to night, from the top down
     rise: [0, .95],           // the climb: the horizon up from the photograph's to its place under the words, and bending
     bank: [0, .56],           // the near cloud, up from behind the land and away under us
     thin: [.18, .58],         // the sea of cloud parts, its thinnest first, over the lights
-    words: .40,               // the words come in
+    words: .42,               // the words come in
     end: .95,
   };
   const DV = {
-    dive: [0, .40],           // down onto Cyprus, the island where the flag's will be
+    dive: [0, .42],           // down onto Cyprus, the island where the flag's will be
     dark: [0, .24],           // the rest of the world goes out, in a ring closing in on the island
     copper: [.17, .33],       // the island's gold turns to the flag's copper
     swap: [.30, .36],         // and is the flag's
     open: [.35, .57],         // the photograph opens in the island's shape
-    pull: [.42, .95],         // the camera pulls back from the flag, to the postcard
+    pull: [.40, .95],         // the camera pulls back from the flag, to the postcard
     ground: [.46, .74],       // the page's green comes in round it
     end: .95,
   };
   const SL = {
-    turn: .05,                // the postcard starts to turn
-    mid: .31,                 // the plane is over its middle, and it is edge on
-    fly: .58,                 // the plane is out at the left
+    turn: [.02, .80],         // the postcard turns over, in one sweep
+    mid: .352,                // it is edge on, and the plane is over its middle (where the sweep is half way: go_ below)
+    fly: .64,                 // the plane is out at the left
     end: .80,                 // the next lies at rest
   };
-  const GN = { end: .98, day: .34 };                        // gain.js has the rest; day: the sky is up as far as the window's top
+  const GN = { end: .98, day: .39 };                        // gain.js has the rest; day: the sky is up as far as the window's top
   const ST = { end: .95 };                                  // start.js has the rest
+  // How many seconds a second of the film takes, transition by transition: all the times here are the film's own.
+  // (?pace=1.3 plays all of it so much slower than it is meant, ?pace=.8 quicker: to compare on a device.)
+  const PACE = [1.3, 1.32, 1.3, 1.48, 1.36].map((k) => k * clamp(+query.get('pace') || 1, .3, 5));
   const BACK = 1.15;                                        // a scroll up plays it back this many times as fast
   // at "What we do", on its own clock, in seconds from the words' arrival: the gold leaves Cyprus and fills Europe
   const GOLD = [.15, 4.4], DUSK = 1.6;
@@ -526,12 +531,12 @@
 
   // ── one scroll, one stop ──────────────────────────────────────────
   // The film has six stops: the hero, "What we do", the two postcards, "What you gain", the road. A scroll of any kind sets the
-  // goal to the next, and the film (S, in seconds from the page's start) plays toward it on its own clock, a second a second.
+  // goal to the next, and the film (S, in seconds from the page's start) plays toward it on its own clock (PACE).
   // It answers in the frame it is asked. A scroll while it plays moves the goal on, or back: the film goes as much faster as
-  // keeps it under a second from there, passing a stop without resting at it.
+  // keeps it about a second from there, passing a stop without resting at it.
   const STOPS = [0]; for (const x of [T, DV, SL, GN, ST]) STOPS.push(+(STOPS[STOPS.length - 1] + x.end).toFixed(4));
   let LAST = 5, END = STOPS[5];
-  let S = 0, Sv = 0, goal = 0, debt = 0;                     // debt: seconds the film is behind, for frames that took too long
+  let S = 0, Sv = 0, goal = 0, brisk = false, debt = 0;                     // debt: seconds the film is behind, for frames that took too long
   const goalAt = (s) => { let g = 0; for (let i = 1; i <= LAST; i++) if (s >= STOPS[i] - .02) g = i; return g; };   // the stop a held film stands at, or last passed
   const held = () => frozen == null && (goal < LAST || S < END);              // (with nothing to play, it holds nothing)
   const resting = () => S === STOPS[goal];
@@ -540,6 +545,7 @@
     to = clamp(to, 0, LAST);
     if (frozen != null || goal === to) return;
     goal = to;
+    const dir = Math.sign(STOPS[to] - S); brisk = STOPS.filter((x) => (x - S) * dir > 1e-6 && (STOPS[to] - x) * dir >= 0).length > 1;   // asked for more than the next stop
     if (!heroReady) rest();                                 // asked on without the hero's pictures: what comes next is fetched now
     arm();
     wake();
@@ -565,7 +571,8 @@
     if (frozen != null) { S = reach(frozen); Sv = 0; return; }
     const to = reach(STOPS[goal]), left = to - S;
     if (!left) { Sv = debt = 0; return; }
-    const want = Math.sign(left) * clamp(Math.abs(left) / .9, 1, 2.4) * (left < 0 ? BACK : 1), more = Math.min(debt, dt * Math.min(1, debt / .15));
+    let act = 0; while (act < 4 && (left > 0 ? S >= STOPS[act + 1] : S > STOPS[act + 1])) act++;
+    const want = Math.sign(left) * (brisk ? clamp(Math.abs(left) / .9, 1 / PACE[act], 2.4) : 1 / PACE[act]) * (left < 0 ? BACK : 1), more = Math.min(debt, dt * Math.min(1, debt / .15));
     Sv += (want - Sv) * (1 - Math.exp(-dt / .03));
     debt -= more;                                           // (made good at twice the pace at most, so a long frame is neither a jump nor a delay)
     const s = S + Sv * (dt + more);
@@ -606,7 +613,7 @@
   // the climb, s seconds in: from over the cloud, the horizon where the photograph's is, up to where it settles. The height
   // grows as its logarithm, so what is under us goes away at an even rate.
   function climb(s) {
-    const e = go_(s, T.rise[0], T.rise[1], 1.7, 3.2), P = settled, y0 = 1 - 2 * (horizonY + .01 * Hh) / Hh;
+    const e = go_(s, T.rise[0], T.rise[1], 2.0, 2.6), P = settled, y0 = 1 - 2 * (horizonY + .01 * Hh) / Hh;
     const alt = Math.exp(mix(Math.log(.035), Math.log(P.alt), e)), yl = mix(y0, P.yl, e), at = stand(alt, yl, P.yc, P.head);
     const lean = ss(span(s, T.words, T.end));
     return camera({ lat: at.lat - my * .8 * lean, lon: at.lon + mx * 1.2 * lean, alt, head: P.head, phi: at.phi });
@@ -622,7 +629,7 @@
   // north-west to the north and tipping from the horizon to the angle the flag was photographed at, the island moving to
   // where the flag's will lie
   function dive(x) {
-    const P = settled, M = match, e = (a, b) => go_(x, mix(DV.dive[0], DV.dive[1], a), mix(DV.dive[0], DV.dive[1], b), 1.8, 2.6);
+    const P = settled, M = match, e = (a, b) => go_(x, mix(DV.dive[0], DV.dive[1], a), mix(DV.dive[0], DV.dive[1], b), 2.2, 2.4);
     const tg = slerp(home, isleAt, e(0, .8));
     let dh = M.head - P.head; dh -= 360 * Math.round(dh / 360);
     const head = P.head + dh * e(0, 1), tip = e(0, 1), phi = mix(P.phi, M.phi, tip), ya = mix(P.yc, M.ya, tip);
@@ -1179,7 +1186,7 @@ ${coastField.toString()}`;
     if (s >= T.end) return;
     const day = [1, 1, 1], eve = [.17, .215, .315], c = day.map((v, i) => mix(v, eve[i], night));
     // The sea of cloud, up from behind the land, its horizon the Earth's own, closing up toward it as we climb.
-    const thin = span(s, T.thin[0], T.thin[1]), wide = Math.max(W, (Hh * (1 + settled.yl) / 2 + 8) / (1 - CLOUD.sea.top) * CLOUD.sea.ar), e = go_(s, 0, T.end, 1.7, 3.2), sw = wide * mix(1.6, 1.0, e);
+    const thin = span(s, T.thin[0], T.thin[1]), wide = Math.max(W, (Hh * (1 + settled.yl) / 2 + 8) / (1 - CLOUD.sea.top) * CLOUD.sea.ar), e = go_(s, 0, T.end, 2.0, 2.6), sw = wide * mix(1.6, 1.0, e);
     if (thin < 1 && tex.sea) drawCloud('sea', W / 2, yh + 2 + .13 * sw / CLOUD.sea.ar * (1 - ss(span(s, 0, .26))), sw, bend, c, thin, soft_('sea'));
     // The near cloud, that stood behind the land too, away under us.
     const b = span(s, T.bank[0], T.bank[1]);
@@ -1199,11 +1206,11 @@ ${coastField.toString()}`;
   }
   function drawMatch(x) {
     if (!tex.card0) bake(0);                                // (asked for before the page had a moment to spare for it)
-    const e = go_(x, DV.dive[0], DV.dive[1], 1.8, 2.6), ring = span(x, DV.dark[0], DV.dark[1]), g = ss(span(x, DV.ground[0], DV.ground[1]));
+    const e = go_(x, DV.dive[0], DV.dive[1], 2.2, 2.4), ring = span(x, DV.dark[0], DV.dark[1]), g = ss(span(x, DV.ground[0], DV.ground[1]));
     ground(g);
     const cam = dive(x), A = isleOn(cam, ss(span(e, .55, 1)));     // the photograph's px to the window's, as the island lies
     // the pull-back: where the photograph is by now, of where it was at the match
-    const G = dolly(eveK0, eveRect, go_(x, DV.pull[0], DV.pull[1], 1.9, 3.6)), k = G[2] / eveK0[2], ax = G[0] - eveK0[0] * k, ay = G[1] - eveK0[1] * k;
+    const G = dolly(eveK0, eveRect, go_(x, DV.pull[0], DV.pull[1], 1.9, 3.1)), k = G[2] / eveK0[2], ax = G[0] - eveK0[0] * k, ay = G[1] - eveK0[1] * k;
     const [a, b, c, d, tx, ty] = [A[0] * k, A[1] * k, A[2] * k, A[3] * k, A[4] * k + ax, A[5] * k + ay], sc = Math.hypot(a, b);
     if (ring < 1) drawGlobe(cam, { ring: Math.max(1e-4, ring), edges: 1 - ss(ring), sun: SUN[2], q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])) });
     const w = span(x, DV.open[0], DV.open[1]);
@@ -1256,8 +1263,8 @@ ${coastField.toString()}`;
   function drawTurn(x) {
     if (!tex.card1) bake(1);
     ground(1);
-    const away = x < SL.mid, u = span(x, SL.turn, SL.mid) ** 2, v = 1 - (1 - span(x, SL.mid, SL.end)) ** (2 * (SL.end - SL.mid) / (SL.mid - SL.turn));
-    const ry = away ? -90 * u : 90 - 90 * v, z = away ? 30 * u : 30 * (1 - v), sc = away ? 1 - .05 * u : .95 + .05 * v, i = away ? 0 : 1, shade = Math.abs(Math.sin(ry * DEG)), [, , cw, ch] = cardBox, [fx, fy, fw, fh] = cardFrame;
+    // one turn of half a circle, quickest where it is edge on and only as quick there as it has to be
+    const th = 180 * go_(x, SL.turn[0], SL.turn[1], 1.7, 2.6), away = th < 90, ry = away ? -th : 180 - th, shade = Math.abs(Math.sin(ry * DEG)), z = 30 * shade, sc = 1 - .05 * shade, i = away ? 0 : 1, [, , cw, ch] = cardBox, [fx, fy, fw, fh] = cardFrame;
     if (Math.abs(ry) < 89.9) {
       const M = SHADE_M; if (tex.shadow) pic(tex.shadow, turned(ry, z, sc, -M, -M, cw + 2 * M, ch + 2 * M));
       cardAt(tex['card' + i], turned(ry, z, sc, 0, 0, cw, ch), { shade });
@@ -1282,7 +1289,7 @@ ${coastField.toString()}`;
     const [gain, start] = await scripts;
     if (gain.err) throw gain.err;
     if (LAST < 4) return null;                              // the film has been given up meanwhile
-    G = gain.m.default({ section: gained, send, twice, paint: (i, photo, k) => paint(cards[i], photo ? seenAs(i) : null, k), calm, glopt: GLOPT, end: GN.end });
+    G = gain.m.default({ section: gained, send, twice, paint: (i, photo, k) => paint(cards[i], photo ? seenAs(i) : null, k), calm, glopt: GLOPT, end: GN.end, pace: PACE[3] });
     G.stage(gainWin(), laid);
     return start;
   }

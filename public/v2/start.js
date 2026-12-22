@@ -1,7 +1,7 @@
 /* ArtiCYa v2 — "Your adventure starts here.", the film's last stop.
  *
  * A scroll at "What you gain", and the page goes into the last of its photographs, "All expenses covered". The print
- * straightens and comes near; its paper opens round us like a window and is gone by half a second; and the road, the walkers,
+ * straightens and comes near; its paper opens round us like a window and is gone by two thirds of the way; and the road, the walkers,
  * the lake and the mountains are no longer a picture on a line but where we are, a few steps behind the group. The paper plane
  * passes us and goes on ahead. At the hero the title sets behind the mountains; here it rises from behind them, there to be
  * read before the photograph has quite come to rest. A scroll up plays it all back, out through the paper to the line.
@@ -99,7 +99,7 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
   function look(g) { const z = (R.s / spot.s) ** (1 - g), [x, y] = way(z); return { g, s: R.s / z, x, y }; }
   // Off at once, quick through the paper, then a long glide. The paper is a little nearer than what is seen in it, so it grows a little faster.
   function at(t) {
-    const c = look(1 - (1 - span(t, 0, END) ** 1.7) ** 6.5), { g, s, x, y } = c, p = spot, uw = p.w / p.s, uh = p.h / p.s;
+    const c = look(1 - (1 - span(t, 0, END) ** 1.8) ** 5), { g, s, x, y } = c, p = spot, uw = p.w / p.s, uh = p.h / p.s;
     const q = ss(span(g, .30, out.g)) + Math.max(0, g - out.g) * 2, r = mix(1, out.r, q), xl = mix(p.u, out.x, q), yt = mix(p.v, out.y, q);
     const X = (u) => W / 2 + (u - x) * s, Y = (v) => H / 2 + (v - y) * s, open = [X(xl), Y(yt), X(xl + uw * r), Y(yt + uh * r)];
     const all = open[0] <= 0 && open[1] <= 0 && open[2] >= W && open[3] >= H;
@@ -127,8 +127,10 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
     shown = t;
     const c = at(t); sky.style.transform = `translate(${(W / 2 - c.x * c.s).toFixed(2)}px, ${(H / 2 - (c.y + UP) * c.s).toFixed(2)}px) scale(${(c.s / R.s).toFixed(5)})`;
     section.classList.toggle('is-on', t > 0); section.classList.toggle('is-open', t >= open0); section.classList.toggle('is-in', t >= END - .15);
-    lines.forEach((el, i) => { const k = eOut(span(t, open0 - .01 + i * .03, open0 + .34 + i * .03), 2.7); el.style.transform = k >= 1 ? '' : `translateY(${(rise * (1 - k)).toFixed(1)}px)`; });
-    rest.forEach((el, i) => { const k = eOut(span(t, open0 + .23 + i * .04, open0 + .41 + i * .04), 2); el.style.opacity = k >= 1 ? '' : k.toFixed(3); el.style.transform = k >= 1 ? '' : `translateY(${(18 * (1 - k)).toFixed(1)}px)`; });
+    // (all of it within what is left of the film once the paper is out of the window)
+    const late = (q) => mix(open0, END, q);
+    lines.forEach((el, i) => { const k = eOut(span(t, late(i * .07), late(.86 + i * .07)), 2.7); el.style.transform = k >= 1 ? '' : `translateY(${(rise * (1 - k)).toFixed(1)}px)`; });
+    rest.forEach((el, i) => { const k = eOut(span(t, late(.42 + i * .10), late(.88 + i * .10)), 2); el.style.opacity = k >= 1 ? '' : k.toFixed(3); el.style.transform = k >= 1 ? '' : `translateY(${(18 * (1 - k)).toFixed(1)}px)`; });
   }
 
   /* ── getting ready ─────────────────────────────────────────────── */

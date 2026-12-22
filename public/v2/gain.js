@@ -1,11 +1,11 @@
 /* ArtiCYa v2 — "What you gain", the film's fifth stop, and the way out of it into the last of its photographs.
  *
  * A scroll at Training Courses, and its postcard folds itself into a paper plane: the corners in, the edges in, the body
- * down and the wings out, in a third of a second. While it folds the page's dark green turns out to be a wood; the camera
+ * down and the wings out, in half a second. While it folds the page's dark green turns out to be a wood; the camera
  * climbs out of it into the day, over a lake in the north of Portugal (IMG_3004, parted into its near plants, its land and
- * its sky; nothing in it is changed). The title is there to be read a little after half a second, and the plane, come round at
+ * its sky; nothing in it is changed). The title is there to be read after a little over half of it, and the plane, come round at
  * the left, draws a jute twine across under it with four of the organisation's own photographs pegged to it, each with what it
- * shows written on its border. All of that is within a second. Then, for whoever stays, the plane comes round to its place in
+ * shows written on its border. All of that is a second and a half. Then, for whoever stays, the plane comes round to its place in
  * the sky and the photographs swing to rest, on their own clock; nobody waits for it. A scroll up plays it all back, down to
  * the postcard lying where it lay.
  *
@@ -15,7 +15,7 @@
  * real seconds, whatever the film's playhead does. Once it hangs still nothing moves, and nothing is drawn.
  *
  * film.js loads this as soon as the hero stands, and uses it so:
- *   const G = gain({ section, send, twice, paint, calm, glopt, end });
+ *   const G = gain({ section, send, twice, paint, calm, glopt, end, pace });
  *       send(gl, src, o)     a picture on its way to a card, in strips, off the page's thread: resolves to { t, w, h }
  *       twice(gl, small, full, o, put)   the same picture in two sizes, the small one put in its place first
  *       paint(i, photo, k)   a postcard painted from the page's own (0 Youth Exchanges, 1 Training Courses), k px to a css px
@@ -63,13 +63,13 @@ const PEGS = [[-2.1, 1.4], [1.2, -1.8], [-1.5, 2.2], [2.0, -1.1]];   // how each
 const PERSP = 2000;                                       // the eye, css px from the page
 const PEG = .85;                                          // the pegs' size
 
-/* ── when, in seconds ─────────────────────────────────────────────── */
+/* ── when, in seconds of the film (one takes `pace` of ours) ───────── */
 // a: the corners in. b: the edges in. g: the body down and the wings out. h: on a phone first the postcard's head goes,
 // behind. fly: the plane's way. rise: the camera out of the wood. lit: the day down the wood. words: the title. tie: the twine's
 // end has reached the plane's keel. The film's playhead goes to `end`; what is after it runs on its own clock, to REST.
 const TIMES = {
-  desk: { a: [0, .15], b: [.11, .26], g: [.19, .36], h: [0, .15], fly: .19, rise: [.08, .70], lit: [.08, .62], words: .38, tie: [.42, .50] },
-  mob: { a: [.05, .18], b: [.14, .28], g: [.21, .37], h: [0, .14], fly: .21, rise: [.08, .70], lit: [.08, .62], words: .38, tie: [.42, .50] },
+  desk: { a: [0, .15], b: [.11, .26], g: [.19, .36], h: [0, .15], fly: .19, rise: [.05, .84], lit: [.06, .70], words: .38, tie: [.42, .50] },
+  mob: { a: [.05, .18], b: [.14, .28], g: [.21, .37], h: [0, .14], fly: .21, rise: [.05, .84], lit: [.06, .70], words: .38, tie: [.42, .50] },
 };
 const REST = 1.5, ON = 10;                               // (on the way into the last photograph the plane's time is ON and so many seconds)
 
@@ -254,7 +254,7 @@ function clip(poly, a, b, c) {
 // the near plants' highest leaf in each of 504 columns, in thousandths of their picture's height (design/rebuild/tools/film/pack.py)
 const TOPS = '1515150z0z0z121f181c1f1y1y1y2n394l4c454545484r4r4r4y5e5a5a5e4o4o4o4l5757575q5k5n5n5n5n5n5u5n5n666369757b7b8k8e8a8a848h8a9w8t8q8484847i6s6p6p6m6m6z6s6m6j6d60605x5x635q5e5e5a514y5e5e5e606669636s6z6s6d6g6d6d6s848a849p9g9g9j9j9g9g9g9g9p9m9g9g9zar9s9w8t8q8a8a8a848487817y7y7v7y7v7v848e8e8a848181817y817y7y8a8e8ha8a2a29p9m9m9j9g9d9g9m9s9p9m9j9j9j9jabafaba5a2afayararard8d2cvcsd2d8cvcscscvcjcjc9c6cccccpcpcsd2czcpcpcjcmcjcgcscpcmcjcmcvcvcvcvdlczc9c6c6c3cpbtbqbtbtbkbkbtalalalalaobnbkbkbkbkcpcsczd2d5didydydodldldfdodbd5czd2d8d8dldre4e7e7e7eaede7e4e4e4eaeadydydydydye1dydye1dydududydudodrdrdldldidididfdfdbd8d5d5cvcscscpcpb4b4b1b1b1b1b1aoaiaiafaialb4b7b7bababebebebkc6c9cmcmd8dbd8d5d8dfdidldldldididididididfdldidfdfdidididldodidldldldodododododldldldodododrdududrdrdododldldldidfdidldodldodododrdrdrdrdrdrdrdodododldfdbdbdbdldld8d5d5d2czcvcvczczczczczcjc9c6c6c9cgcmcmcvcvd2d2d2czczd2d5d5d8d8d8czd2d2d5d2cvcscpcpcvcpcpcscscscvcvczczczdfdidldldidfdfdfdfdi8n8h8h8a8a7b787875757b7b78787y8475727575544y4l4l4l4i4i4i4i4i4i';
 
-export default function gain({ section, send, twice, paint, calm, glopt, end }) {
+export default function gain({ section, send, twice, paint, calm, glopt, end, pace }) {
   const title = section.querySelector('.gain__title');
   const items = SHOTS.map((s) => section.querySelector(`[data-shot="${s.name}"]`));
   const END = end;
@@ -583,7 +583,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     // Up from the postcard's place, round at the left, in sight all the way, and across under the title with the line behind it,
     // quick at first and slowing, so that the photographs come to their places as the film ends; then, on its own clock, out at
     // the right, round and into its own. How far along the line's end is (shares of the window) comes first, and the plane is so much ahead of it.
-    const towed = (t) => 1 - (1 - span(t, .50, 1.0)) ** 2.2, tow = (t, f, n, s) => ({ t, x: (desk ? mix(-.04, 1.06, towed(t)) : mix(-.10, 1.12, towed(t))) * W + BODY_ * s, y: (desk ? TY : Y * .300), s, f, n }), BODY_ = CL * .43;
+    const towed = (t) => 1 - (1 - span(t, .47, 1.0) ** 1.35) ** 2.2, tow = (t, f, n, s) => ({ t, x: (desk ? mix(-.04, 1.06, towed(t)) : mix(-.10, 1.12, towed(t))) * W + BODY_ * s, y: (desk ? TY : Y * .300), s, f, n }), BODY_ = CL * .43;
     const K = K1 = desk ? [
       { t: .19, x: cx, y: cy, s: 1, f: [-1, 0, 0], n: [0, 0, 1] },
       { t: .27, x: cx + W * .002, y: cy, s: .93, f: [-1, .02, .02], n: [.05, -.12, 1] },
@@ -959,8 +959,8 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
   // is played back in the playhead's time.
   let hold = 0, stretch = 1, tick = null, left = false;
   function sceneAt(x, clock) {
-    if (tick === null || clock < tick || clock - tick > .25) hold = x >= END - 1e-6 ? clamp(clock - x, 0, REST - END) : 0;
-    else if (x >= END - 1e-6) hold = Math.min(REST - END, hold + clock - tick);
+    if (tick === null || clock < tick || clock - tick > .25) hold = x >= END - 1e-6 ? clamp((clock - x) / pace, 0, REST - END) : 0;
+    else if (x >= END - 1e-6) hold = Math.min(REST - END, hold + (clock - tick) / pace);
     if (x >= END - 1e-6) { tick = clock; stretch = 1 + hold / END; return END + hold; }
     if (x < .02 || tick === null) stretch = 1;
     tick = clock;
@@ -982,7 +982,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     if (VIEW !== V) back();
     const xp = last === null || Math.abs(x - last) > .06 ? x - 1 / 60 : last;
     last = x;
-    const u = span(x, ...T.rise), r = s5(u) * .55 + ss(u) * .45, up = 1 - r, px = mx * r, py = my * r, { k } = L;
+    const u = span(x, ...T.rise), r = ss(u), up = 1 - r, px = mx * r, py = my * r, { k } = L;
     // how far over their places the planes stand before the camera has risen
     const nY = L.y - L.near + LOW * r - up * (L.y - L.near + LAND.heath * k + 24) + py * 7, nX = L.x + px * 10, fY = L.y + LOW * r - up * .20 * H + py * 2, fX = L.x + px * 3, foot0 = nY + LAND.H * k;
 

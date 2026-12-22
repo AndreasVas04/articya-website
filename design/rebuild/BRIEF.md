@@ -73,12 +73,12 @@ One device per beat, never the same twice running. All of home exists now (22 De
 | beat | feeling | device | state |
 |---|---|---|---|
 | Arrival — "We are ArtiCYa" | arrival | depth stage: five planes of one photograph; the page holds still | **built** (`/v2/`) |
-| the take-off | flight | one scroll, 0.95 s: the title sets behind the mountains, the land swells and falls away over a sea of cloud, day goes to night from the top of the sky down, the horizon bends into the Earth's and the cloud parts over Europe's lights | **built** (`/v2/`) |
-| What we do | scale | Europe from orbit at night, the words and numbers in the dark above the horizon from 0.40 s; behind them, on their own clock, routes leave Cyprus and each country they reach turns gold through its own lights | **built** (`/v2/`) |
-| Youth Exchanges | arrival somewhere | a second scroll, 0.95 s, a match cut: Cyprus, gold already, comes up as the world goes dark round it, is the copper island on the flag on the evening's table; the photograph opens in the island's shape and the camera pulls back to it on a postcard, written on already | **built** (`/v2/`) |
-| Training Courses | the next day | a third scroll, 0.80 s: the gold plane leaves the stamp, comes round near and crosses the window, and as it passes the postcard turns over to the next | **built** (`/v2/`) |
-| What you gain | appetite | a fourth scroll, 0.98 s: that postcard is a paper plane in a third of a second, the page's green turns out to be a wood, the camera climbs out of it into the day over a lake, and the plane tows in a twine with four of the organisation's photographs pegged to it, each with its words on its border | **built** (`/v2/`) |
-| "Your adventure starts here." — **the peak** | a beginning | a fifth scroll, 0.95 s: the camera goes into the last of the four photographs, "All expenses covered"; its paper goes by like a window's frame, and we are on the road, a few steps behind the group; the title rises from behind the mountains it set behind at the start, and the paper plane passes and goes on ahead | **built** (`/v2/`) |
+| the take-off | flight | one scroll, 1.2 s: the title sets behind the mountains, the land swells and falls away over a sea of cloud, day goes to night from the top of the sky down, the horizon bends into the Earth's and the cloud parts over Europe's lights | **built** (`/v2/`) |
+| What we do | scale | Europe from orbit at night, the words and numbers in the dark above the horizon from 0.55 s; behind them, on their own clock, routes leave Cyprus and each country they reach turns gold through its own lights | **built** (`/v2/`) |
+| Youth Exchanges | arrival somewhere | a second scroll, 1.25 s, a match cut: Cyprus, gold already, comes up as the world goes dark round it, is the copper island on the flag on the evening's table; the photograph opens in the island's shape and the camera pulls back to it on a postcard, written on already | **built** (`/v2/`) |
+| Training Courses | the next day | a third scroll, 1.05 s: the gold plane leaves the stamp, comes round near and crosses the window, and as it passes the postcard turns over to the next | **built** (`/v2/`) |
+| What you gain | appetite | a fourth scroll, 1.45 s: that postcard is a paper plane in half a second, the page's green turns out to be a wood, the camera climbs out of it into the day over a lake, and the plane tows in a twine with four of the organisation's photographs pegged to it, each with its words on its border | **built** (`/v2/`) |
+| "Your adventure starts here." — **the peak** | a beginning | a fifth scroll, 1.3 s: the camera goes into the last of the four photographs, "All expenses covered"; its paper goes by like a window's frame, and we are on the road, a few steps behind the group; the title rises from behind the mountains it set behind at the start, and the paper plane passes and goes on ahead | **built** (`/v2/`) |
 
 ## How the depth is made
 
@@ -104,20 +104,27 @@ One device per beat, never the same twice running. All of home exists now (22 De
 
 The hero, "What we do" and the two postcards share one frame and one WebGL canvas (`public/v2/film.js`); "What you gain" and
 the road follow in the same frame on a canvas of their own (`gain.js`, `start.js`). Written anew on 22 Dec for the owner's
-request of 16:40. What it was before, with a generated flight over the clouds (122 frames, 4 to 6 MB) and transitions of 2.5
-to 3.6 s, is commit `941a625`.
+request of 16:40 (no transition may hold the visitor up), and given its pace the same night, when he had seen it at 0.8 to 0.98 s a
+transition: "make them a little smoother, they look hurried". What it was before, with a generated flight over the clouds (122
+frames, 4 to 6 MB) and transitions of 2.5 to 3.6 s, is commit `941a625`; the hurried one is `af7140b`.
 
 **The rules it is staged by**
 
-- **Under a second, and readable before that.** From the scroll to the next stop 0.80 to 0.98 s; the next section's words are
-  there from 0.4 to 0.7 s. What is slow and worth seeing goes on behind the words on its own clock and nobody waits for it:
-  the gold over Europe (4.4 s), the paper plane coming round to its place (0.5 s more), the photographs swinging to rest.
+- **A little over a second, and readable before that.** From the scroll to the next stop 1.05 to 1.45 s; the next section's words
+  are there from 0.55 to 0.8 s. What is slow and worth seeing goes on behind the words on its own clock and nobody waits for it:
+  the gold over Europe (4.4 s), the paper plane coming round to its place (0.8 s more), the photographs swinging to rest.
+- **Hurry is speed, not length.** At 0.95 s and eased hard (peak speed 2.5 times the mean) nearly all of a transition had gone
+  by in its first half second, at up to 34 px a frame, and the rest crept. So the movement is spread over the time there is:
+  every way starts from rest, is quickest a third to half way and lands softly (`go_`: off as u^1.9 to u^2.2, the last of it as
+  the 2.4th to 3.1st power of what is left; peak 1.65 to 1.7 times the mean). On a phone's window what is seen now goes by at
+  13 to 21 px a frame at most, where it was 18 to 34.
 - **Fewer things, not faster ones.** Each transition keeps the one move people would tell someone about and loses the rest.
-  Every way starts at once and lands long (`go_`: off as u^1.7, the last of it as the 3.2nd power of what is left).
-- **It answers in the frame it is asked.** S, in seconds from the page's start, runs a second a second toward the goal. A
-  scroll while it plays moves the goal on, or back; the film then goes as much faster as keeps it under a second from there
-  (2.4 times at most), passing a stop without resting. Never more than 2.2 s of film ahead of what is seen. Back is 1.15
-  times as fast.
+- **It answers in the frame it is asked.** S is in the film's own seconds; one of them takes `PACE` of ours (1.3, 1.32, 1.3, 1.48
+  and 1.36, transition by transition), so that a transition can be given more time or less without touching its timetable. All
+  the times below are the film's own. S runs toward the goal; a scroll while it plays moves the goal on, or back, and the film
+  then goes as much faster as keeps it about a second from there (2.4 times at most), passing a stop without resting. Never more
+  than 2.2 s of film ahead of what is seen. Back is 1.15 times as fast. `?pace=1.3` plays all of it so much slower than it is
+  meant, `?pace=.8` quicker: to compare on a device.
 - **It waits for nothing.** What needs no picture is done first: every program drawn once before there is anything to see,
   the postcards laid and painted, the line's canvas made. Pictures come in the order the film needs them, six at a time, large
   ones small first (18 to 76 KB: `*-s.webp`), the full ones after everything small is in, swapped where they stand. At 3 Mbit,
@@ -137,14 +144,15 @@ to 3.6 s, is commit `941a625`.
   is drawn whole, and so is what goes on behind the words on its own clock: it is being looked at. A page with no card at all
   gets the stills.
 
-**One scroll.** At every stop but the last the page does not scroll. A trackpad's or a finger's flick is one step, its momentum
-none: steps are told apart by the events' own times (`timeStamp`; the time they arrive at is the page's, not the hand's), a new
-one after a pause of 170 ms or on a push inside the momentum (two events at 2.2 times the low before them). A mouse wheel's
-notches count again after 0.6 s. A finger is one step for each time it goes down (9 px); each press of a key is one. Pinched in,
-a scroll pans. On a page that can hardly keep up, a frame of a fifth of a second is no pause of the hand (only so much of a gap
-counts as the page was there for), and several steps handed over as one are weighed by the time they took. The film makes good
-the time of a long frame at twice its pace, so that neither a jump nor a delay is seen: at 17 frames a second a transition still
-takes 1.1 s, and one scroll is one step. The listeners are armed only while the film holds the page.
+**One scroll.** At every stop but the last the page does not scroll. A trackpad's or a finger's flick is one step, its
+momentum none: steps are told apart by the events' own times (`timeStamp`; the time they arrive at is the page's, not the
+hand's), a new one after a pause of 170 ms or on a push inside the momentum (two events at 2.2 times the low before them). A
+mouse wheel's notches count again after 0.6 s. A finger is one step for each time it goes down (9 px); each press of a key is
+one. Pinched in, a scroll pans. On a page that can hardly keep up, a frame of a fifth of a second is no pause of the hand
+(only so much of a gap counts as the page was there for), and several steps handed over as one are weighed by the time they
+took. The film makes good the time of a long frame at twice its pace, so that neither a jump nor a delay is seen: at 17 frames
+a second a transition still takes a tenth of a second longer than it should, and one scroll is one step. The listeners are
+armed only while the film holds the page.
 
 **A low window** (a phone on its side, 560 px wide or more, up to 480 tall) holds each section whole on one screen: the bar and
 the type a step down, the titles on one line, the hero's horizon at 0.84 so that its words are all in the sky. The postcards are
@@ -156,16 +164,16 @@ over it in every one under 540 to 600 px tall).
 all through home: ink on the hero's sky and the road's, light between. It turns 0.135 s into the take-off, the moment both read
 equally well on the darkening sky (3.7:1).
 
-### 1. The take-off (`T`, 0.95 s)
+### 1. The take-off (`T`, 0.95 s of the film, 1.24 of ours)
 
-- **The title sets** 0–0.42: 0.52 of the window down, from rest and quickening (power 1.55), until the cloud's horizon has it.
-- **The land swells and falls away** 0–0.47 as one piece about a point in the sky, darkening as the light goes. Planes moving
+- **The title sets** 0–0.46: 0.52 of the window down, from rest and quickening (power 1.55), until the cloud's horizon has it.
+- **The land swells and falls away** 0–0.51 as one piece about a point in the sky, darkening as the light goes. Planes moving
   apart would open gaps the photograph has nothing for.
-- **Night comes from the top of the sky down** 0.03–0.46 over the photograph's own sky, with the air's glow at the horizon.
+- **Night comes from the top of the sky down** 0.03–0.48 over the photograph's own sky, with the air's glow at the horizon.
 - **The sea of cloud** (`clouds/sea`, `clouds/bank`) is up from behind the land, its horizon the one we stood at, bending into
   the Earth's as we climb; it parts 0.18–0.58, its thinnest first, over the lights. **No cloud is on the Earth once it is there**:
   the weather that drifted over it, and in the owner's screenshot covered it, is gone.
-- **The words** 0.40. The view is solved from them: the horizon a margin under the words whatever the window, Cyprus at 86–88%
+- **The words** 0.42. The view is solved from them: the horizon a margin under the words whatever the window, Cyprus at 86–88%
   of its height, Europe between. The Earth is cast ray by ray: NASA's lights, its land hardly lit, the air at its edge. It needs
   neither the day's maps nor the weather's any more.
 - **The gold fills Europe** 0.15–4.4 s after the words. Twenty routes leave Cyprus nearest first, low over the ground, nothing
@@ -173,27 +181,28 @@ equally well on the darkening sky (3.7:1).
   region, through its own lights only: from each landing at one speed, so no country is singled out or left dark. One lossless
   grey map holds the moment each place turns (`tools/countries.py`).
 
-### 2. The match cut (`DV`, 0.95 s)
+### 2. The match cut (`DV`, 0.95 s of the film, 1.25 of ours)
 
 - **Two islands.** The flag on the evening's table carries a map of Cyprus. `tools/island.py` finds the island on both and fits
   one on the other (they overlap 97%); the film works out the camera that sees the real one exactly there: from 24.6° off
-  straight down, at the height that gives the same km to the px. The view is on it at 0.40, on one curve.
+  straight down, at the height that gives the same km to the px. The view is on it at 0.42, on one curve.
 - **It is gold from the first frame**, while the rest of the world goes out in a ring closing in on it (0–0.24), and turns to the
   flag's copper 0.17–0.33. The dark is why this can be quick: there is one thing to look at.
 - **The photograph opens in the island's shape** 0.35–0.57, from an exact 16-bit distance map of the flag's coast (worked out in
   a worker, never through an image decoder), growing outward as well as larger, so it always holds the whole island.
-- **The camera pulls back** 0.42–0.95 to the postcard the photograph is on, its words already written. The photograph is one flat
+- **The camera pulls back** 0.40–0.95 to the postcard the photograph is on, its words already written. The photograph is one flat
   picture all the way. (Before: a dolly zoom with the people cut from the room and the room out of focus; two effects more than
   the moment needs, and he had refused both kinds.)
 
-### 3. The turn (`SL`, 0.80 s)
+### 3. The turn (`SL`, 0.80 s of the film, 1.04 of ours)
 
-The postcard starts to turn at 0.05 and is edge on at 0.31, as the gold plane, off its stamp in the first frame and round near
-us, crosses its middle; the next slows to rest from the speed the first left at. The plane is out at the left by 0.58.
+The postcard turns over in one sweep, 0.02–0.80. It is edge on at 0.352, as the gold plane, off its stamp in the first frame and
+round near us, crosses its middle, and there it is the next. The plane is out at the left by 0.64. (It was two moves, one speeding
+up to edge on and one slowing down from it: the postcard was over in a fifth of a second.)
 
 ### Holding it still
 
-`?film=S` holds the film S seconds from the page's start (0, 0.95, 1.90, 2.70, 3.68 and 4.63 are the stops), `&after=3` how long
+`?film=S` holds the film S of its own seconds from the page's start (0, 0.95, 1.90, 2.70, 3.68 and 4.63 are the stops), `&after=3` how long
 the last stop's own clock has run (20 by default); `__film.seek(S, after)` moves a held film without a reload; `__film.state()`
 says where all is. `?svh=694` lays it as under a phone's bars that leave the window 694 px. `?dpr=3` draws at a phone's full
 density. `?gl` lets a browser without a graphics card play it. `?debug=film` shows what the device itself measures, for a
@@ -209,14 +218,14 @@ prints the skylines `gain.js` and `start.js` carry.
 the hero's pictures are on their way, and holds the film at Training Courses only if it is not ready by then. The pictures:
 `design/rebuild/tools/gain/` (its README).
 
-- **0.98 s, one scroll.** The corners come in from the first frame, the edges, the body goes down and the wings out: a paper
-  plane at 0.36 (on a phone the postcard's head goes behind first, so that no scrap of its photograph is left on it). It lifts at
-  0.19, turns at the left within the window and crosses under the title with the twine behind it, slowing all the way, so that
-  the photographs come to their places as the film ends. Under it the camera climbs out of the wood 0.08–0.70, daylight coming
-  down the pines, and the title rises at 0.38. **Then, on its own clock**, the plane goes out at the right and comes round to its
-  place in the sky (at 1.5) and the photographs swing to rest: the visitor is reading by then, or has gone on. A scroll up plays
-  all of it back in the film's time, to the postcard lying where it lay. (It took 2.8 s, and one or two more when its files were
-  not there: they were asked for on the way down to the evening.)
+- **0.98 s of the film, 1.45 of ours, one scroll.** The corners come in from the first frame, the edges, the body goes down and
+  the wings out: a paper plane at 0.37 (on a phone the postcard's head goes behind first, so that no scrap of its photograph is
+  left on it). It lifts at 0.19, turns at the left within the window and crosses under the title with the twine behind it,
+  slowing all the way, so that the photographs come to their places as the film ends. Under it the camera climbs out of the wood
+  0.05–0.84, daylight coming down the pines, and the title rises at 0.38. **Then, on its own clock**, the plane goes out at the
+  right and comes round to its place in the sky (at 1.5) and the photographs swing to rest: the visitor is reading by then, or
+  has gone on. A scroll up plays all of it back in the film's time, to the postcard lying where it lay. (It took 2.8 s, and one
+  or two more when its files were not there: they were asked for on the way down to the evening.)
 - **The sheet that folds is the postcard**: drawn from the page's own elements, words on the page's own baselines and in its
   own shaping, so the two change places within a pixel. Its back is Youth Exchanges, its stamp empty.
 - **IMG_3004 in three planes**, nothing in it changed; the sky is a plain picture under the title, so the mountains, the
@@ -238,10 +247,10 @@ the hero's pictures are on their way, and holds the film at Training Courses onl
 `public/v2/start.js` and `public/v2/start/`; gain.js fetches it once its own line hangs, and draws it on its own canvas inside
 its own frame, so nothing is added to what the browser puts together. The pictures: `design/rebuild/tools/start/` (its README).
 
-- **0.95 s, one scroll.** The print straightens and comes near, quick through its paper, which is out of the window at about
-  half a second; then the camera glides the last of the way. The title rises from behind the skyline as the paper goes, in a
-  third of a second, the sentence and the button 0.23 s after it starts. A scroll up plays it all back, out through the paper to
-  the line over the lake.
+- **0.95 s of the film, 1.3 of ours, one scroll.** The print straightens and comes near, quickest through its paper, which is
+  out of the window at about 0.6; then the camera glides the last of the way. In what is left the title rises from behind the
+  skyline, the sentence and the button from two fifths of it on. A scroll up plays it all back, out through the paper to the line
+  over the lake.
 - **What it says without a word**: the four photographs are what you gain; this one is the promise that it costs nothing;
   you go in. The hero's title set behind mountains; this one comes up from behind them.
 - **The photograph (hero-1) is one flat picture** and grows as a whole. Only its sky is cut from it, for the title. The paper
@@ -271,11 +280,15 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   the old ranges line ran along the far ridge for 400 px. Composited at the hero's mid offsets over dark bars
   standing in for the title, the old cut shows the flat pale shape, the white halo and the step; the new one cuts
   the bars on the ridges themselves. The new skyline was checked against the photograph at 4x along its length.
-- **The transitions (22 Dec, evening).** Real scrolls (keys, wheel, finger), from the event to the stop: 0.97, 0.97, 0.82, 0.99 and
-  0.97 s on, 0.77 to 0.97 back (they were 3.4, 3.6, 1.2, 3 and 2.5 to the words). The film moves within 20 to 60 ms and does not stand
-  still on the way; two flicks 0.28 s apart are two stops on in 1.75 s, three in 2.24; one flick's momentum is never a second step.
-  The same on lines of 20, 8 and 3 Mbit scrolled at every 0.3 s. Every sixtieth of a second looked at on both windows: nothing
-  jumps. What stands at each stop is what stood before, to a fraction of a px.
+- **The transitions (22 Dec, night).** Real scrolls (keys, wheel, finger), from the event to the stop: 1.27, 1.27, 1.06, 1.48 and
+  1.31 s on, 0.93 to 1.30 back (they were 3.4, 3.6, 1.2, 3 and 2.5 to the words, then for some hours 0.97, 0.97, 0.82, 0.99, 0.97). The
+  film moves within 20 to 60 ms and does not stand still on the way; two flicks 0.28 s apart are two stops on in 2.04 s, three in
+  2.51; one flick's momentum is never a second step. The same on a line of 3 Mbit scrolled at every 0.3 s, and on a processor four
+  times slower with the owner's window (1695 x 992). What stands at each stop is what stood before, to a fraction of a px.
+- **How fast what is seen goes by** (dense optical flow between frames a sixtieth apart, 75th percentile where there is something
+  to see, 393 x 734; px a frame at the peak, and the time the middle 80% of the movement takes), hurried and now: the take-off 18
+  and 0.45 s, now 13 and 0.68; the match cut 19 and 0.65, now 15 and 0.68; the turn 49 and 0.18, now 13 and 0.40; the plane 34 and
+  0.53, now 21 and 0.82; the road 34 and 0.40, now 20 and 0.62. The road at 22 (2.2 s) was what he had called smooth.
 - **The script's own time a frame**, on a processor four times slower than the test machine's: 1 ms at the middle in the first three
   transitions, 2 to 9 in the last two (19 at worst, on a laptop's window).
 - **The first scroll**, asked for at eight moments from 0 to 2.4 s after the hero: from 0.3 s on the film moves after 23 to 56 ms on
@@ -284,8 +297,9 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **What it asks for**, until everything is in: 47 requests and 4.7 MB on a phone (157 and 9.0 before), of which the hero 1.9 MB.
 - **The words against what moves behind them** (the ink's own px, 21 moments, 393 x 734 at 2 and 1232 x 715): "What we do" 10.6:1 or
   more from the moment it is there, the postcards 6.5, "What you gain" 4.3 on the phone and 3.2 on the laptop (its floor 3.0), the
-  road 6.1, its sentence 7.5, the footer 6.0. The bar's links dip twice while something passes: 3.7 as night falls, 2.6 for a
-  tenth of a second as a print's white border goes by under them.
+  road 5.9, its sentence 6.4, the footer 6.0; on a phone on its side (734 x 340) "What you gain" 3.1. The bar's links dip while
+  something passes: 3.5 as night falls, and to 1.2 for up to five frames at a time as the prints' white borders go by under them
+  on the way to the road.
 - In WebKit (WebKitGTK 2.52) the whole film there and back on a phone's and a laptop's window: no error from the card. Eight more
   windows from 320 x 568 to 3440 x 1300. No script, no card, a software card, motion reduced, any of the three scripts or the
   pictures or the typefaces missing: the stills, or the film as far as it can go.
@@ -335,8 +349,9 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 
 ## Open
 
-- **All five transitions on the devices**: the iPhone and the laptop in Brave are the judges. What to look at: the first scroll as
-  soon as the page is there; two quick ones; the postcard to the plane; whether anything is late (`?debug=film`).
+- **All five transitions on the devices**, their pace first (`?pace=`): the iPhone and the laptop in Brave are the judges. What
+  to look at: the first scroll as soon as the page is there; two quick ones; the postcard to the plane; whether anything is late
+  (`?debug=film`).
 - **Files the page no longer asks for** stay until he has approved: `flight/`, the day's and the weather's maps, `earth/cy-day`,
   `earth/pt-night`, the evening's cut people and rooms, `rooms/evening-*`, `morning`, the dawn's planes, `rooms.js`, the first cloud
   plates, `noise.png`, and `design/rebuild/flight/`. Then one commit takes them away.
