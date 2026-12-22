@@ -995,7 +995,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end }) 
     const go = st ? smear(SHUT * (ropes[0].endX(x) - ropes[0].endX(Math.max(xp, tIn))), 0) : null, LN = fbo.line;
     if (go && go[2]) { gl.bindFramebuffer(gl.FRAMEBUFFER, LN.r); gl.viewport(0, 0, LN.w, LN.h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); hang(st); }
 
-    onto(win.ease < 1 && !still);
+    onto(win.ease < 1 && x < END);                         // (what swings on its own clock is drawn whole on every card: it is being looked at)
     over();
     if (r > 0) {
       const wS = LAND.W * k * 1.012, ox = LAND.W * k * .006;

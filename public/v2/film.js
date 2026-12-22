@@ -1384,7 +1384,7 @@ ${coastField.toString()}`;
     const key = [S, inFirst ? mx : 0, inFirst ? my : 0, enter, goldC, duskC, lampsAt ? lit() : 0, tick0].join();
     if (key === drawn) return playing;
     drawn = key;
-    const q = moving || playing ? ease : 1;
+    const q = moving ? ease : 1;
     onto(q);
     if (S <= 0) drawLand(0);
     else if (S <= STOPS[1]) drawTakeoff(S);
