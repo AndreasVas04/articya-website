@@ -809,13 +809,15 @@
   }
   // Until the flight's first frames are in, the take-off waits just after it starts; while the rest are arriving, at
   // the last frame it has. On any ordinary line this never shows: the frames come in while the hero is being read.
-  // And at the film's end it waits for the Earth's maps, on frames that already look like the Earth.
+  // And at the film's end it waits for the Earth's maps, on frames that already look like the Earth. (A page restored
+  // lower down stands at the last stop from the start: past a thing's place there is no going back to wait for it.)
   function flightHold(x) {
-    if (!flightFailed) {
+    const before = S < T.flight[1];
+    if (!flightFailed && before) {
       if (!flightReady) return Math.min(x, HOLD);
       if (FL.fetching && FL.got < FL.F.n) x = Math.min(x, T.flight[0] + shareOf(Math.max(0, FL.got - 1), FL.F) * (T.flight[1] - T.flight[0]));
     }
-    if (!earthReady && heroReady) x = Math.min(x, flightFailed ? HOLD : T.flight[1] - SEAM.x);
+    if (!earthReady && heroReady && before) x = Math.min(x, flightFailed ? HOLD : T.flight[1] - SEAM.x);
     // and the descent does not leave the words until its pictures are on the card
     if (!diveReady && S < T.end + .05) x = Math.min(x, T.end);
     // and the evening does not change for Training Courses until its pictures are in
@@ -1900,7 +1902,7 @@ ${coastField.toString()}`;
     const dy = S > 0 ? Math.round((horizonAt(S) - horizonY) * 10) / 10 : 0;
     if (dy !== skyDy) { skyDy = dy; sky.style.transform = `translate(${skyXY[0]}px, ${skyXY[1] + dy}px)`; }
     // once the flight covers the window, the photograph's sky and the title are never seen again until it comes back
-    flag(film, 'is-earth', S > T.deepen[1] + .02 && (flightReady || (flightFailed && earthReady)));
+    flag(film, 'is-earth', S > T.deepen[1] + .02 && (flightReady || (flightFailed && earthReady) || S > T.end + .05));
     // the words of "What we do" are there from the view's settling until the descent starts; the evening's from the
     // moment its light is in focus
     const dx = S - T.end;                                   // seconds into the descent
