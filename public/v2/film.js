@@ -1349,7 +1349,7 @@ ${coastField.toString()}`;
       flag(html, 'is-road', landing || (LAST > 4 && startReady && S > STOPS[4] + G.open));
     }
     // the bar: ink on the hero's sky and the road's, light on all between
-    flag(html, 'is-orbit-dark', S > .20 && !flags['is-road']);
+    flag(html, 'is-orbit-dark', S > .135 && !flags['is-road']);
     // The footer is the last thing the last stop says. Until it is there its links are not to be reached, nor what lies
     // under a film that holds the page.
     flag(html, 'is-foot', landing || (LAST > 4 && startReady && S > END - .30));
