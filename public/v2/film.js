@@ -108,7 +108,8 @@
   const PREMUL = UP === 'premul' ? 'premultiply' : 'none';
 
   // Under reduced motion there is no film: the stylesheet lays the sections out as stills.
-  if (reduce) { stillHand(); return; }
+  const still = () => { film.classList.add('is-still'); stillHand(); };
+  if (reduce) { still(); return; }
 
   const DEG = Math.PI / 180;
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -2338,9 +2339,10 @@ ${coastField.toString()}`;
   Promise.race([fontsIn, new Promise((r) => setTimeout(r, 900))]).then(() => { hero.classList.add('is-live'); if (glOK) layout(); });
   // the postcards are laid once their two typefaces are in
   if (cards.length && document.fonts && document.fonts.load) Promise.all([document.fonts.load('780 60px Archivo'), document.fonts.load('500 30px Caveat')]).then(() => { if (glOK && LAST > 1) { layEvening(); wake(); } else handAll(); }, () => {});
-  if (!initGL()) { stillHand(); return; }                 // no WebGL: the stylesheet's stills stand
+  if (!initGL()) { still(); return; }                     // no WebGL: the stylesheet's stills stand
   glOK = true;
   film.classList.add('is-act');
+  requestAnimationFrame(() => requestAnimationFrame(() => film.classList.add('is-set')));
   if (LAST < 2) stillHand();                              // the card would not build the descent: the postcards stand as stills
   buildCourse();
   if (frozen != null) html.classList.add('is-film-frozen');
@@ -2421,7 +2423,7 @@ ${coastField.toString()}`;
       prog.dive ? group('eveRoomH', 'evening/room-bokeh.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
     ])).then(() => { loadCourse(); wake(); });
-  }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); });
+  }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); film.classList.add('is-still'); });
 
   // ── the one scroll's listeners ───────────────────────────────────
   // While the film holds the page (at every stop but the last, and all through what plays between them) a scroll of

@@ -331,7 +331,12 @@ html.is-orbit-dark, html.is-orbit-dark body { background: var(--space); }
 /* From the evening on it is the forest's green, the ground of the programmes' pages and of the footer under them */
 html.is-forest, html.is-forest body { background: var(--forest); }
 .film.is-act { height: 100lvh; }
-.film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; background: var(--sky); }
+.film.is-act .film__stage { position: relative; height: 100lvh; overflow: hidden; }
+/* until the hero's sky is in, and under its foot until the land has risen over it, the colours it has there */
+.film.is-act .film__stage,
+.js .film:not(.is-act):not(.is-still) .hero { background: linear-gradient(var(--sky) 50%, #CAD5DF 90%); }
+/* as the film takes the page over, the words that wait their turn are gone at once: their way out is for later */
+.film.is-act:not(.is-set) :is(.orbit, .evening, .course) * { transition: none !important; }
 .film.is-act .hero__sky {
   display: block;
   position: absolute;
@@ -486,6 +491,13 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
   .card__terms > span + span { margin-top: calc(12px * var(--k, 1)); }
   .card__terms > span::before { width: calc(22px * var(--k, 1)); height: calc(12px * var(--k, 1)); }
 }
+
+/* Where there is a script, a still's pictures are fetched once it is known that it is to stand (film.js: is-still). The film
+   has no use for them, and as the page opened they came ahead of its own: on a phone .9 MB, the hero's among them, which
+   was seen for a moment, half of it in, and taken away again. */
+.js .film:not(.is-still) .hero,
+.js .film:not(.is-still) .orbit,
+.js .film:not(.is-still) .card__frame { background-image: none; }
 
 /* With WebGL they are the film's third and fourth stops, in the same stage (film.js lays them: layEvening). The descent
    lands the evening's photograph in its place on the postcard, drawn by the canvas; the paper, cut round it, comes out
