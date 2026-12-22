@@ -1148,6 +1148,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
   async function follow(make, el, calm, end) {
     const N = make({ gl, link, settle, texture, bind, section: el, load, end });
     try { await N.load(win, spot(), calm); } catch (e) { N.undo(); throw e; }
+    N.lay(win, spot());                                   // (the window may have changed meanwhile)
     IN = N; room = null; size(); shown = null;
   }
 
