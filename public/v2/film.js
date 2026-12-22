@@ -201,7 +201,7 @@
 
   // ── geometry ──────────────────────────────────────────────────────
   let W = 0, Hh = 0, dpr = 1, desk = false, cfg = CFG.mob, scale = 1, ox = 0, oy = 0;
-  let navBottom = 0, navInk = 0, settled = null, takeC = [0, 0], zEnd = 2, skyXY = [0, 0], skyDy = null, horizonY = 0;
+  let navBottom = 0, navInk = 0, settled = null, takeC = [0, 0], zEnd = 2, horizonY = 0;
   function layout() {
     W = stage.clientWidth;
     Hh = stage.clientHeight;
@@ -222,9 +222,9 @@
     // the sky shares the land's scale whenever that covers the frame, so sky and land register exactly
     const need = Math.max(W / META.W, (ridge * Hh * 1.02) / META.sky.horizon);
     const sScale = Math.max(scale, need);
-    skyXY = [sScale === scale ? ox : (W - META.W * sScale) / 2, ridge * Hh - META.sky.horizon * sScale]; skyDy = null;
     sky.style.width = META.W * sScale + 'px';
     sky.style.height = META.sky.h * sScale + 'px';
+    sky.style.transform = `translate(${(sScale === scale ? ox : (W - META.W * sScale) / 2).toFixed(2)}px, ${(ridge * Hh - META.sky.horizon * sScale).toFixed(1)}px)`;
 
     // two device pixels to the css pixel at most, phones included, and no more of them in all than a tablet's card fills
     // several times over in a frame
@@ -1305,11 +1305,10 @@ ${coastField.toString()}`;
     if (enterAt && enter < 1) enter = clamp((now - enterAt) / 1350, 0, 1);
 
     // The hero's reading matter steps out as the take-off starts and comes back as it lands. The title sets, from rest, quickening,
-    // until the cloud's horizon has it. The photograph's sky goes up with that horizon.
+    // until the cloud's horizon has it. The photograph's sky stands still, night coming down over it: nothing as large as the
+    // window moves in the page, and nothing of the hero is given a layer of its own.
     flag(hero, 'is-deep', S > .5 || (S > .004 && (goal > 0 || frozen != null)));
-    const up = S > 0 && S < T.end ? limb(climb(S), W / 2) - limb(climb(0), W / 2) : 0;
     set1(titleEl, 'title', 'transform', S > 0 ? `translate(0, ${(TITLE_SET * Hh * Math.pow(span(S, T.title[0], T.title[1]), 1.55)).toFixed(1)}px)` : '');
-    set1(sky, 'sky', 'transform', `translate(${skyXY[0].toFixed(2)}px, ${(skyXY[1] + up).toFixed(1)}px)`);
     // once the sky over us is dark, the photograph's and the title are not seen again until it comes back
     flag(film, 'is-earth', S > T.dark[1] + .02);
     // "What we do": from where its sky is dark, until the film is asked on or back
