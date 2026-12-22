@@ -529,6 +529,7 @@
     to = clamp(to, 0, LAST);
     if (frozen != null || goal === to) return;
     goal = to;
+    if (!heroReady) rest();                                 // asked on without the hero's pictures: what comes next is fetched now
     arm();
     wake();
   }
@@ -1130,6 +1131,9 @@ ${coastField.toString()}`;
   }
   // its maps come in softly if they come late
   const lit = () => (!lampsAt ? 0 : frozen != null ? 1 : ss((performance.now() - lampsAt) / 400));
+  // and so does a picture that comes while it is on
+  const cameAt = {}, soft_ = (name) => (frozen != null || !cameAt[name] ? 1 : ss((performance.now() - cameAt[name]) / 250));
+  let landIn = false;                                        // the hero's land was in when the take-off began
   const fly = new Float32Array(N * 3), toV = new Float32Array(N * 3);
   places.forEach((pl, i) => { toV.set(pl.v, i * 3); fly[i * 3 + 1] = .0016 + .0065 * pl.w; });   // low: a path of light over the ground, not a flight
   function drawRoutes(cam, q) {
@@ -1158,16 +1162,16 @@ ${coastField.toString()}`;
   // The take-off, s seconds in.
   function drawTakeoff(s) {
     const cam = climb(s), dark = span(s, T.dark[0], T.dark[1]), night = ss(span(s, .08, .50)), yh = limb(cam, W / 2), side = limb(cam, 0), bend = (isNaN(side) ? Hh * 1.2 : side) - yh;
-    const land = s < T.land[1], behind = land ? hidden(null, s, Hh) + 1 : Hh, sun = mix(SUN[0], SUN[1], ss(span(s, .04, .58)));
+    const land = landIn && s < T.land[1], behind = land ? hidden(null, s, Hh) + 1 : Hh, sun = mix(SUN[0], SUN[1], ss(span(s, .04, .58)));
     drawGlobe(cam, { sky: dark, there: ss(span(s, .10, .20)), edges: ss(span(s, .6, T.end)), sun: s < T.end ? sun : mix(SUN[1], SUN[2], ss(duskC / DUSK)), q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])), foot: behind });
     if (s >= T.end) return;
     const day = [1, 1, 1], eve = [.17, .215, .315], c = day.map((v, i) => mix(v, eve[i], night));
     // The sea of cloud, up from behind the land, its horizon the Earth's own, closing up toward it as we climb.
     const thin = span(s, T.thin[0], T.thin[1]), wide = Math.max(W, (Hh * (1 + settled.yl) / 2 + 8) / (1 - CLOUD.sea.top) * CLOUD.sea.ar), e = go_(s, 0, T.end, 1.7, 3.2), sw = wide * mix(1.6, 1.0, e);
-    if (thin < 1) drawCloud('sea', W / 2, yh + 2 + .13 * sw / CLOUD.sea.ar * (1 - ss(span(s, 0, .26))), sw, bend, c, thin, 1);
+    if (thin < 1 && tex.sea) drawCloud('sea', W / 2, yh + 2 + .13 * sw / CLOUD.sea.ar * (1 - ss(span(s, 0, .26))), sw, bend, c, thin, soft_('sea'));
     // The near cloud, that stood behind the land too, away under us.
     const b = span(s, T.bank[0], T.bank[1]);
-    if (b < 1) { const bw = Math.max(1.35 * W, .95 * Hh * CLOUD.bank.ar), z = 1 + .9 * b * b, bh = bw / CLOUD.bank.ar; drawCloud('bank', W * (desk ? .42 : .30), horizonY + .21 * bh - .10 * Hh * ss(span(s, 0, .24)) + Hh * .72 * Math.pow(b, 2.4), bw * z, bend * .4, c.map((v) => Math.min(1, v * 1.08)), 0, 1 - ss(span(b, .76, 1))); }
+    if (b < 1) { const bw = Math.max(1.35 * W, .95 * Hh * CLOUD.bank.ar), z = 1 + .9 * b * b, bh = bw / CLOUD.bank.ar; drawCloud('bank', W * (desk ? .42 : .30), horizonY + .21 * bh - .10 * Hh * ss(span(s, 0, .24)) + Hh * .72 * Math.pow(b, 2.4), bw * z, bend * .4, c.map((v) => Math.min(1, v * 1.08)), 0, (1 - ss(span(b, .76, 1))) * soft_('bank')); }
     // the land goes with the light
     if (land) drawLand(s, day.map((v, i) => mix(v, [.10, .15, .26][i], ss(span(s, .06, .40)))));
   }
@@ -1195,7 +1199,7 @@ ${coastField.toString()}`;
       const { p, u } = prog.isle, [fx, fy, fw, fh] = ISLE.field, m = 60; gl.useProgram(p); over(); bind(0, tex.isle || tex.none); gl.uniform1i(u.f, 0);
       gl.uniformMatrix4fv(u.m, false, atAff(a * (fw + 2 * m), b * (fw + 2 * m), c * (fh + 2 * m), d * (fh + 2 * m), a * (fx - m) + c * (fy - m) + tx, b * (fx - m) + d * (fy - m) + ty));
       gl.uniform4f(u.at, fx - m, fy - m, fw + 2 * m, fh + 2 * m); gl.uniform2f(u.pad, 0, 0); gl.uniform4f(u.fbox, ...ISLE.field); gl.uniform3f(u.gold, ...GOLDEN); gl.uniform3f(u.copper, ...ISLE.copper);
-      gl.uniform4f(u.k, 1 / (sc * td), ss(span(x, DV.copper[0], DV.copper[1])), .55 * (1 - ss(span(x, .10, DV.copper[1]))), tex.isle ? ss(span(x, 0, .06)) : 0);
+      gl.uniform4f(u.k, 1 / (sc * td), ss(span(x, DV.copper[0], DV.copper[1])), .55 * (1 - ss(span(x, .10, DV.copper[1]))), tex.isle ? ss(span(x, 0, .06)) * soft_('isle') : 0);
       gl.bindVertexArray(buf.rect); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     if (x < DV.swap[0]) return;
@@ -1362,7 +1366,9 @@ ${coastField.toString()}`;
   function draw() {
     const gx = S - STOPS[3];
     if (LAST > 3 && G) { if (gx > 0 && G.ready && !(LAST > 4 && !startReady && S > STOPS[4] + .05)) return G.draw(gx, gainT, mx, my); G.hide(); if (gx > 0) return false; }
-    if (!heroReady || css.canvas === 'hidden') { drawn = ''; return false; }
+    if (S <= 0 || S >= T.land[1] || frozen != null) landIn = heroReady;
+    if (css.canvas === 'hidden') { drawn = ''; return false; }
+    if (S <= 0 && !heroReady) { if (drawn !== 'bare') onto(1); drawn = 'bare'; return false; }   // (nothing but its sky)
     const inFirst = S <= STOPS[1] + 1e-6, playing = S >= T.words && S <= STOPS[1] + .1 && (goldC < GOLD[1] || duskC < DUSK || (lampsAt && lit() < 1));
     const key = [S, inFirst ? mx : 0, inFirst ? my : 0, enter, goldC, duskC, lampsAt ? lit() : 0, tick0].join();
     if (key === drawn) return playing;
@@ -1394,9 +1400,10 @@ ${coastField.toString()}`;
   async function trial() {
     if (frozen != null) return;
     let best = 1e3;
-    for (let i = 0; i < 4 && best > 8; i++) {
+    for (let i = 0, looks = 0; i < 4 && best > 8 && looks < 40; looks++) {
       await calm();
-      if (moving || !heroReady || S > 0) return;
+      if (moving || !heroReady) continue;
+      i++;
       const t0 = performance.now(), { f, w, h } = surface(canvas.width, canvas.height);
       tw = w; th = h; td = dpr; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.viewport(0, 0, w, h);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); drawTakeoff(.31); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -1404,6 +1411,7 @@ ${coastField.toString()}`;
       while (gl.getSyncParameter(mark, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 200) await new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
       gl.deleteSync(mark); best = Math.min(best, performance.now() - t0);
     }
+    if (best > 999) return;
     gl.deleteTexture(small.t); gl.deleteFramebuffer(small.f); small = null; drawn = '';
     ease = best > 8 ? clamp(Math.sqrt(7 / best), .5, 1) : 1; cardMs = best;
     if (ease < 1 && G) G.lay(gainWin());
@@ -1490,29 +1498,43 @@ ${coastField.toString()}`;
   opened.catch(() => {});
   const set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm', wide = W * dpr > 1600, plate = wide ? '' : '-m';
   const skyReady = new Promise((res) => { const i = new Image(); i.onload = () => { sky.src = i.src; (sky.decode ? sky.decode() : Promise.resolve()).then(res, res); }; i.onerror = res; i.src = `planes/${set}/sky.jpg`; });
-  const as = (name) => (r) => { const was = tex[name]; tex[name] = r.t; if (was) gl.deleteTexture(was); drawn = ''; wake(); return r; };
-  Promise.all(ORDER.map((k) => send(gl, `planes/${set}/${k}.webp`, { how: 'alpha' }).then(as(k))).concat(skyReady)).then(() => {
+  const as = (name) => (r) => { const was = tex[name]; tex[name] = r.t; if (was) gl.deleteTexture(was); else cameAt[name] = performance.now(); drawn = ''; wake(); return r; };
+  // First the hero's own. The rest, in the order the film needs it, once those are in, or as soon as the film is asked on without
+  // them. Arriving at the end, the road first of all.
+  const first = landing ? opened.catch(() => {}) : Promise.resolve();
+  const heroIn = first.then(() => Promise.all(ORDER.map((k) => send(gl, `planes/${set}/${k}.webp`, { how: 'alpha' }).then(as(k))).concat(skyReady))).then(() => {
     heroReady = true;
     if (S > .02) enter = 1; else { enterAt = performance.now(); calmAt = Math.max(calmAt, enterAt + 1350); }   // arriving further on: no entrance to sit through
     window.__film = { state: () => ({ S, Sv, goal, STOPS, END, T, DV, SL, W, Hh, dpr, scale, horizonY, w: canvas.width, h: canvas.height, held: held(), heroReady, ease, cardMs, clouds: !!(tex.sea && tex.bank), lamps: !!lampsAt, isle: !!tex.isle, shots: [!!tex.shot0, !!tex.shot1], own: [shown(0), shown(1)], baked: baked === bakeN && baked > 0, goldC, duskC, settled, match, eveRect, eveK0, eveReach, cardBox, cardFrame, queue: queue.length, waiting: line.length + asked.size, busy: !!raf, flags: { ...flags }, gain: G ? { ready: G.ready, x: S - STOPS[3], clock: gainT } : null, start: { ready: startReady, open: G ? G.open : 0 } }), gain: () => G, limb: (s) => limb(climb(s), W / 2), tex };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); drawn = ''; wake(); };
-    // the clouds and the Earth
-    ['sea', 'bank'].forEach((n) => later(send(gl, `clouds/${n}${plate}.webp`, { how: 'alpha' }).then(as(n))));
-    const lamps = { how: 'lum', sharp: true };
-    const sky2 = Promise.all([send(gl, 'earth/eu-night-m.webp', lamps).then(as('night')), send(gl, 'earth/g-night.webp', lamps).then(as('far2')), send(gl, 'earth/land.webp', { sharp: true }).then(as('dim')), send(gl, 'earth/arrive.webp', { how: 'lum', mips: false }).then(as('arrive'))]).then(() => { lampsAt = performance.now(); drawn = ''; wake(); }); later(sky2);
-    // the island, and the two photographs, for the canvas and for the page's own postcards
-    later(send(gl, 'evening/isle.json', { how: 'field' }).then(as('isle')));
-    [['evening/photo-s.webp', wide ? 'evening/photo-l.webp' : 'evening/photo-m.webp'], ['rooms/course-s.webp', 'rooms/course.webp']].forEach(([little, full], i) => later(twice(gl, little, full, { blob: true, sharp: true }, (t, r) => {
-      tex['shot' + i] = t;
-      const im = new Image(); im.src = r.blob ? URL.createObjectURL(r.blob) : full;
-      later(im.decode().then(() => { prints[i].src = im.src; return prints[i].decode(); }).then(() => { prints[i].dataset.in = '1'; if (i) paperSoon(0); wake(); }));
-    })));
-    later(sky2.then(trial));
-    // the plane, the line and the road; and then everything that has come small, whole
-    loadGain(opened).then(() => { fuller.forEach((f) => f()); if (wide) later(send(gl, 'earth/eu-night.webp', { ...lamps, low: true }).then(as('night'))); });
+    rest();
     wake();
-  }).catch((err) => { console.error('film:', err); giveUp(); });
+  });
+  heroIn.catch((err) => { console.error('film:', err); if (goal < 1) giveUp(); });      // (the reader is further on: the hero stays without its land)
+  let restAsked = false;
+  function rest() {
+    if (restAsked) return;
+    restAsked = true;
+    const line = landing ? loadGain(opened) : null;
+    first.then(() => {
+      // the clouds and the Earth
+      ['sea', 'bank'].forEach((n) => later(send(gl, `clouds/${n}${plate}.webp`, { how: 'alpha' }).then(as(n))));
+      const lamps = { how: 'lum', sharp: true };
+      const sky2 = Promise.all([send(gl, 'earth/eu-night-m.webp', lamps).then(as('night')), send(gl, 'earth/g-night.webp', lamps).then(as('far2')), send(gl, 'earth/land.webp', { sharp: true }).then(as('dim')), send(gl, 'earth/arrive.webp', { how: 'lum', mips: false }).then(as('arrive'))]).then(() => { lampsAt = performance.now(); drawn = ''; wake(); }); later(sky2);
+      // the island, and the two photographs, for the canvas and for the page's own postcards
+      later(send(gl, 'evening/isle.json', { how: 'field' }).then(as('isle')));
+      [['evening/photo-s.webp', wide ? 'evening/photo-l.webp' : 'evening/photo-m.webp'], ['rooms/course-s.webp', 'rooms/course.webp']].forEach(([little, full], i) => later(twice(gl, little, full, { blob: true, sharp: true }, (t, r) => {
+        tex['shot' + i] = t;
+        const im = new Image(); im.src = r.blob ? URL.createObjectURL(r.blob) : full;
+        later(im.decode().then(() => { prints[i].src = im.src; return prints[i].decode(); }).then(() => { prints[i].dataset.in = '1'; if (i) paperSoon(0); wake(); }));
+      })));
+      later(Promise.all([sky2, heroIn]).then(trial));
+      // the plane, the line and the road; and then everything that has come small, whole
+      (line || loadGain(opened)).then(() => { fuller.forEach((f) => f()); if (wide) later(send(gl, 'earth/eu-night.webp', { ...lamps, low: true }).then(as('night'))); });
+    }).catch((err) => console.error('film:', err));
+  }
+  if (landing) rest();
   // Without the hero's own pictures there is no film: all it has done to the page is undone, and the sections stand as stills.
   function giveUp() {
     LAST = goal = 0; END = S = 0; heroReady = false; arm();
