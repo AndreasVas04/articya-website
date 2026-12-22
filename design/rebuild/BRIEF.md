@@ -110,8 +110,8 @@ frames, 4 to 6 MB) and transitions of 2.5 to 3.6 s, is commit `941a625`; the hur
 
 **The rules it is staged by**
 
-- **A little over a second, and readable before that.** From the scroll to the next stop 1.05 to 1.45 s; the next section's words
-  are there from 0.55 to 0.8 s. What is slow and worth seeing goes on behind the words on its own clock and nobody waits for it:
+- **A little over a second, and readable before that.** From the scroll to the next stop 1.05 to 1.45 s; its title can be read
+  after 0.7, 0.95, 0.65, 0.8 and 0.95 s. What is slow and worth seeing goes on behind the words on its own clock and nobody waits for it:
   the gold over Europe (4.4 s), the paper plane coming round to its place (0.8 s more), the photographs swinging to rest.
 - **Hurry is speed, not length.** At 0.95 s and eased hard (peak speed 2.5 times the mean) nearly all of a transition had gone
   by in its first half second, at up to 34 px a frame, and the rest crept. So the movement is spread over the time there is:
