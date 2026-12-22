@@ -184,6 +184,11 @@ export default function start({ gl, link, settle, texture, bind, section, load, 
     hide() { shown = null; section.classList.remove('is-on', 'is-open', 'is-in'); },
     undo() { sky.remove(); section.classList.remove('is-on', 'is-open', 'is-in'); [title, ...lines, ...rest].forEach((el) => el.removeAttribute('style')); },
     get open() { return open0; },
+    // the still under the same photograph (v2.css), as a background's place and size; none where it does not reach
+    get still() {
+      const [x, y, w, h] = W < 720 ? [552, -190, 698, 1298] : [82, -196, 1420, 1311], X = W / 2 - (R.x - x) * R.s, Y = H / 2 - (R.y - y) * R.s;
+      return X < 1 && Y < 1 && X + w * R.s > W - 1 && Y + h * R.s > H - 1 ? { W, H, at: `${X.toFixed(2)}px ${Y.toFixed(2)}px`, size: `${(w * R.s).toFixed(2)}px ${(h * R.s).toFixed(2)}px` } : null;
+    },
     state: () => ({ R, spot, open0, rise, at, scene }),
   };
 }

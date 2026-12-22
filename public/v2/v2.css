@@ -682,7 +682,7 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .start__lead { margin: 0; max-width: 40ch; font-weight: 460; text-wrap: pretty; }
 .start__cta { margin-top: 2svh; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) {
-  .start { padding-top: calc(var(--nav-h) + .6svh); padding-left: 43.5vw; background-position: 50% 100%; }
+  .start { padding-top: calc(var(--nav-h) + .6svh); padding-left: 43.5vw; background-position: 50% min(0px, 100svh - 67.9vw); }
   .start__title { font-size: min(6.7vw, 11.6svh); margin-bottom: 2.6svh; }
   .start__cta { margin-top: 2.6svh; }
 }
@@ -708,11 +708,11 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act .start:is(.is-in, .is-landing) > :is(.start__title, .start__lead, .start__cta) { pointer-events: auto; }
 /* arriving straight here, the still stands until it can be drawn, and gives way to it */
 .film.is-act .start:is(.is-landing, .is-landed) { visibility: visible; }
-.film.is-act .start:is(.is-landing, .is-landed)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #63A9F4 url(start/still-m.webp) 50% 100% / cover no-repeat; }
+.film.is-act .start:is(.is-landing, .is-landed)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #63A9F4 url(start/still-m.webp) var(--still-at, 50% 100%) / var(--still-size, cover) no-repeat; }
 .film.is-act .start:is(.is-landing, .is-landed) .start__title { z-index: 2; }
-.film.is-act .start.is-landed::before { animation: late .6s ease both; }
-@media (min-width: 720px) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-image: url(start/still-d.webp); } }
-@media (min-width: 720px) and (max-aspect-ratio: 9/10) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-position: 66% 100%; } }
+.film.is-act .start.is-landed::before { animation: late .3s ease both; }
+@media (min-width: 720px) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-image: url(start/still-d.webp); background-position: var(--still-at, 50% min(0px, 100svh - 67.9vw)); } }
+@media (min-width: 720px) and (max-aspect-ratio: 9/10) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-position: var(--still-at, 66% 100%); } }
 .film.is-act .start:not(.is-in) .start__cta { transition: none; }
 
 .foot {

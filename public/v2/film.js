@@ -778,12 +778,18 @@
       (err) => { console.error('film:', err); landed(false); if (LAST > 4) endAt(4); wake(); });
   }
   // Arriving straight at the last stop, its still stands there until it can be drawn, and gives way to it.
-  function land() { if (LAST > 4) { landing = true; started.classList.add('is-landing'); } }
+  const layStill = (r) => { if (r && r.W === W && r.H === Hh) for (const k of ['at', 'size']) started.style.setProperty('--still-' + k, r[k]); };
+  function land() {
+    if (LAST < 5) return;
+    landing = true; started.classList.add('is-landing');
+    // where the photograph lay when the page was left, in the same window: the still lies there too
+    layStill(history.state && history.state.road);
+  }
   function landed(well) {
     if (!landing) return;
     landing = false;
     started.classList.remove('is-landing');
-    if (well) { started.classList.add('is-landed'); setTimeout(() => started.classList.remove('is-landed'), 800); }
+    if (well) { layStill(G.still); started.classList.add('is-landed'); setTimeout(() => started.classList.remove('is-landed'), 800); }
   }
   // a window being dragged is laid out once it has stopped
   let gainLay = 0;
@@ -2462,7 +2468,7 @@ ${coastField.toString()}`;
   // Arriving lower down the page (a reload, the back button), or back from where its last button leads, the film is already
   // at its end, the night fallen.
   const came = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  window.addEventListener('pagehide', () => { if (frozen == null) try { history.replaceState({ ...history.state, atEnd: !held() }, ''); } catch (e) {} });
+  window.addEventListener('pagehide', () => { if (frozen == null) try { history.replaceState({ ...history.state, atEnd: !held(), road: G && G.still }, ''); } catch (e) {} });
   if (frozen != null) { St = S = frozen; goal = goalAt(frozen); }
   else if (window.scrollY > 4 || (came && came.type === 'back_forward' && history.state && history.state.atEnd)) { goal = LAST; St = S = END; arrivedAt = performance.now() - 2e4; land(); }
   set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm';

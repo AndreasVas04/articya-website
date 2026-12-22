@@ -1155,6 +1155,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
   return {
     get ready() { return ready; },
     get open() { return IN ? IN.open : 0; },               // when the last photograph is all of the window
+    get still() { return IN && IN.still; },                // and how its still lies where it does at rest
     load: start, lay: relay, draw, hide, undo, follow,
     state: () => ({ W, H, foot, desk, LOW, L, K: K1, K2, K3, ropes, prints, next: IN && IN.state(), tIn, tOut, PHOTO, MM, CAP, box, still: !!(LS && LS.still), at: lineAt, seen, gl, canvas, titleFoot: title.offsetTop + title.offsetHeight, fbo: { plane: [fbo.plane.w, fbo.plane.h], small: [fbo.small.w, fbo.small.h], line: [fbo.line.w, fbo.line.h] } }),
   };
