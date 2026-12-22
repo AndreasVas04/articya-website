@@ -122,7 +122,7 @@
   const PREMUL = UP === 'premul' ? 'premultiply' : 'none';
 
   // Under reduced motion there is no film: the stylesheet lays the sections out as stills.
-  const still = () => { film.classList.add('is-still'); stillHand(); };
+  const still = () => { film.classList.add('is-still'); html.classList.remove('is-coming'); stillHand(); };
   if (reduce) { still(); return; }
 
   const DEG = Math.PI / 180;
@@ -1566,6 +1566,7 @@ void main() {
   function endAt(n) {
     const rest = [hero, orbit, evening, course, gained, started].slice(n + 1, LAST + 1);
     STOPS.length = n + 1; LAST = n; END = STOPS[n];
+    if (n < 5) html.classList.remove('is-whole');
     if (goal > n) { goal = n; St = END; if (S > END) { S = END; Sv = 0; } }
     film.after(...rest);
   }
@@ -2045,15 +2046,17 @@ ${coastField.toString()}`;
     // follows it stands on that dark
     const y = frozen != null ? 0 : window.scrollY;
     footP = !held() ? ss(clamp(y / (FOOT * Hh), 0, 1)) : 0;
-    if (LAST > 3 && footP !== gainFoot) { gainFoot = footP; (LAST > 4 ? started : gained).style.setProperty('--foot', footP.toFixed(3)); }
+    if (LAST === 4 && footP !== gainFoot) { gainFoot = footP; gained.style.setProperty('--foot', footP.toFixed(3)); }
 
     // The bar: away all through the take-off; back, light on dark, with the words; away through the descent and back
     // with the evening's; away again while the page scrolls on, so the words leaving under it never meet its links.
     const px = LAST > 4 && startReady ? S - STOPS[4] : 0;
-    flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (px > .04 && px < G.open) || (S >= T.words && y > 4));
+    flag(html, 'is-nav-away', (S > .02 && S < T.words) || (dx > .06 && dx < DV.words - .1) || (px > .04 && px < G.open) || (S >= T.words && y > 4 && !flags['is-road']));
     flag(html, 'is-orbit-dark', S >= T.words - .05 && !flags['is-road']);
-    // (while the film holds the page nothing under it can be reached: the footer's links are not to be tabbed to)
-    if (footEl && flags['is-held'] !== held()) footEl.inert = held();
+    // The footer is the last thing the last stop says. Until it is there its links are not to be reached, nor what lies
+    // under a film that holds the page.
+    flag(html, 'is-foot', landing || (LAST > 4 && startReady && S > END - .30));
+    const shut = LAST > 4 ? !flags['is-foot'] : held(); if (footEl && footEl.inert !== shut) footEl.inert = shut;
     flag(html, 'is-held', held());
   }
   let titleY = 0;
@@ -2459,6 +2462,8 @@ ${coastField.toString()}`;
   if (!initGL()) { still(); return; }                     // no WebGL: the stylesheet's stills stand
   glOK = true;
   film.classList.add('is-act');
+  if (LAST > 4) html.classList.add('is-whole');           // all of the page is in the film: its footer lies on the last stop
+  html.classList.remove('is-coming');
   requestAnimationFrame(() => requestAnimationFrame(() => film.classList.add('is-set')));
   if (LAST < 2) stillHand();                              // the card would not build the descent: the postcards stand as stills
   if (LAST > 3) { const b = document.createElement('div'); b.className = 'bar-sky'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
@@ -2544,7 +2549,7 @@ ${coastField.toString()}`;
       prog.dive ? group('eveRoomH', 'evening/room-bokeh.webp', 'tile', 'dive') : null,
       prog.dive ? group('eveFront', `evening/front-${eveSet}.webp`, 'plane', 'dive', 'premul') : null,
     ])).then(() => { loadCourse(); wake(); });
-  }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); film.classList.add('is-still'); });
+  }).catch((err) => { console.error('film:', err); film.classList.remove('is-act'); html.classList.remove('is-whole'); film.classList.add('is-still'); });
 
   // ── the one scroll's listeners ───────────────────────────────────
   // While the film holds the page (at every stop but the last, and all through what plays between them) a scroll of
