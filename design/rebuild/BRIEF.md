@@ -141,7 +141,10 @@ to 3.6 s, is commit `941a625`.
 none: steps are told apart by the events' own times (`timeStamp`; the time they arrive at is the page's, not the hand's), a new
 one after a pause of 170 ms or on a push inside the momentum (two events at 2.2 times the low before them). A mouse wheel's
 notches count again after 0.6 s. A finger is one step for each time it goes down (9 px); each press of a key is one. Pinched in,
-a scroll pans. The listeners are armed only while the film holds the page.
+a scroll pans. On a page that can hardly keep up, a frame of a fifth of a second is no pause of the hand (only so much of a gap
+counts as the page was there for), and several steps handed over as one are weighed by the time they took. The film makes good
+the time of a long frame at twice its pace, so that neither a jump nor a delay is seen: at 17 frames a second a transition still
+takes 1.1 s, and one scroll is one step. The listeners are armed only while the film holds the page.
 
 **A low window** (a phone on its side, 560 px wide or more, up to 480 tall) holds each section whole on one screen: the bar and
 the type a step down, the titles on one line, the hero's horizon at 0.84 so that its words are all in the sky. The postcards are

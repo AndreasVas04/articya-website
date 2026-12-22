@@ -531,7 +531,7 @@
   // keeps it under a second from there, passing a stop without resting at it.
   const STOPS = [0]; for (const x of [T, DV, SL, GN, ST]) STOPS.push(+(STOPS[STOPS.length - 1] + x.end).toFixed(4));
   let LAST = 5, END = STOPS[5];
-  let S = 0, Sv = 0, goal = 0;
+  let S = 0, Sv = 0, goal = 0, debt = 0;                     // debt: seconds the film is behind, for frames that took too long
   const goalAt = (s) => { let g = 0; for (let i = 1; i <= LAST; i++) if (s >= STOPS[i] - .02) g = i; return g; };   // the stop a held film stands at, or last passed
   const held = () => frozen == null && (goal < LAST || S < END);              // (with nothing to play, it holds nothing)
   const resting = () => S === STOPS[goal];
@@ -564,10 +564,11 @@
   function follow(dt) {
     if (frozen != null) { S = reach(frozen); Sv = 0; return; }
     const to = reach(STOPS[goal]), left = to - S;
-    if (!left) { Sv = 0; return; }
-    const want = Math.sign(left) * clamp(Math.abs(left) / .9, 1, 2.4) * (left < 0 ? BACK : 1);
+    if (!left) { Sv = debt = 0; return; }
+    const want = Math.sign(left) * clamp(Math.abs(left) / .9, 1, 2.4) * (left < 0 ? BACK : 1), more = Math.min(debt, dt * Math.min(1, debt / .15));
     Sv += (want - Sv) * (1 - Math.exp(-dt / .03));
-    const s = S + Sv * dt;
+    debt -= more;                                           // (made good at twice the pace at most, so a long frame is neither a jump nor a delay)
+    const s = S + Sv * (dt + more);
     if ((to - s) * left <= 0) { S = to; Sv = 0; } else S = s;
   }
 
@@ -1457,11 +1458,13 @@ ${coastField.toString()}`;
 
   // ── the loop ──────────────────────────────────────────────────────
   // It runs only while something moves or is on its way: at rest the page costs nothing.
-  let raf = 0, visible = true, lastNow = 0;
+  let raf = 0, visible = true, lastNow = 0, away = 0;        // away: how much of the time since the last step of a wheel went on frames that took too long
   function tick(now) {
     raf = 0;
-    const gap = lastNow ? now - lastNow : 0, dt = gap > 0 && gap < 250 ? Math.min(.05, gap / 1000) : 1 / 60, was = S;
+    const gap = lastNow ? now - lastNow : 0, real = gap > 0 && gap < 400 ? gap / 1000 : 1 / 60, dt = Math.min(.05, real), was = S;
+    if (moving) debt = Math.min(.4, debt + real - dt);
     lastNow = now;
+    if (gap > 50) away += gap;
     step(now, dt);
     moving = was !== S;
     if (diag && gap) diag.frame(gap);
@@ -1577,22 +1580,26 @@ ${coastField.toString()}`;
     wAt = now;
     if (!holds && !back) return;
     if (ev.cancelable) ev.preventDefault();
-    if (gap > 170 || dir !== wDir) { wSum = wPeak = wLow = wRise = 0; wDone = false; wTop = gap > 170; }   // a new turn of the wheel
-    const turned = dir !== wDir;
+    const notch = ev.deltaMode === 1 || (a >= 40 && Math.abs(ev.wheelDeltaY || 0) >= 120 && ev.wheelDeltaY % 120 === 0), turned = dir !== wDir;
+    // How hard it is turned, in px a sixtieth of a second: a page that was busy is handed several of a trackpad's steps as one.
+    // And of a pause only so much counts as the page was there for.
+    const since = raf && lastNow ? performance.now() - lastNow : 0, hard = notch || gap < 24 ? a : a * 16 / Math.min(gap, 900), paused = gap - away - (since > 50 ? since : 0) > 170;
+    away = 0;
+    if (paused || turned) { wSum = wPeak = wLow = wRise = 0; wDone = false; wTop = paused; }   // a new turn of the wheel
     wDir = dir;
     // A step at once at rest, or turned the other way. On from a stop it has not reached yet, not for a mouse's notches that
     // are one turn of its wheel, however slowly made.
-    const notch = ev.deltaMode === 1 || (a >= 40 && Math.abs(ev.wheelDeltaY || 0) >= 120 && ev.wheelDeltaY % 120 === 0), free = turned || resting() || now - wLast > (notch ? 600 : 300);
-    const take = () => { wLast = now; wDone = true; wPeak = a; wLow = wRise = 0; push(dir); };
+    const free = turned || resting() || now - wLast > (notch ? 600 : 300);
+    const take = () => { wLast = now; wDone = true; wPeak = hard; wLow = wRise = 0; push(dir); };
     if (!wDone) {
-      wSum += a; wPeak = Math.max(wPeak, a);
+      wSum += a; wPeak = Math.max(wPeak, hard);
       // (at the last stop, one that carried the page up from further down has to push on for some way more)
       if (wSum > (back && !wTop ? .3 * Hh : 3) && free) take();
       return;
     }
-    if (!wLow) { wPeak = Math.max(wPeak, a); if (a < .6 * wPeak) wLow = a; }        // it grows, then it dies away
-    else { wLow = Math.min(wLow, a); wRise = a > Math.max(12, 2.2 * wLow) ? wRise + 1 : 0; }
-    if ((wRise > 1 && free) || (!wLow && a >= .8 * wPeak && now - wLast > 620)) take();
+    if (!wLow) { wPeak = Math.max(wPeak, hard); if (hard < .6 * wPeak) wLow = hard; }        // it grows, then it dies away
+    else { wLow = Math.min(wLow, hard); wRise = hard > Math.max(12, 2.2 * wLow) ? wRise + 1 : 0; }
+    if ((wRise > 1 && free) || (!wLow && hard >= .8 * wPeak && now - wLast > 620)) take();
   }
   function onTouchStart(ev) {
     touchY = ev.touches.length === 1 ? ev.touches[0].clientY : null;
