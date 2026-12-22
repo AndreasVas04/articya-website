@@ -106,7 +106,8 @@ The hero, "What we do" and the two postcards share one frame and one WebGL canva
 the road follow in the same frame on a canvas of their own (`gain.js`, `start.js`). Written anew on 22 Dec for the owner's
 request of 16:40 (no transition may hold the visitor up), and given its pace the same night, when he had seen it at 0.8 to 0.98 s a
 transition: "make them a little smoother, they look hurried". What it was before, with a generated flight over the clouds (122
-frames, 4 to 6 MB) and transitions of 2.5 to 3.6 s, is commit `941a625`; the hurried one is `af7140b`.
+frames, 4 to 6 MB) and transitions of 2.5 to 3.6 s, is commit `941a625`; the hurried one is `af7140b`. **The pace is approved**
+(22 Dec 22:53, on the iPhone, against 1.3 and 0.8 times it: "the normal speed is just fine").
 
 **The rules it is staged by**
 
@@ -357,9 +358,9 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 
 ## Open
 
-- **All five transitions on the devices**, their pace first (`?pace=`): the iPhone and the laptop in Brave are the judges. What
-  to look at: the first scroll as soon as the page is there; two quick ones; the postcard to the plane; whether anything is late
-  (`?debug=film`).
+- **All five transitions on the devices**, on and back: the pace is settled on the iPhone; still to be looked at there and on
+  the laptop in Brave: the first scroll as soon as the page is there; two quick ones; the way back from each stop; whether
+  anything is late (`?debug=film`).
 - **Files the page no longer asks for** stay until he has approved: `flight/`, the day's and the weather's maps, `earth/cy-day`,
   `earth/pt-night`, the evening's cut people and rooms, `rooms/evening-*`, `morning`, the dawn's planes, `rooms.js`, the first cloud
   plates, `noise.png`, and `design/rebuild/flight/`. Then one commit takes them away.
