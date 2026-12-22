@@ -130,7 +130,8 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
     // (all of it within what is left of the film once the paper is out of the window)
     const late = (q) => mix(open0, END, q);
     lines.forEach((el, i) => { const k = eOut(span(t, late(i * .07), late(.86 + i * .07)), 2.7); el.style.transform = k >= 1 ? '' : `translateY(${(rise * (1 - k)).toFixed(1)}px)`; });
-    rest.forEach((el, i) => { const k = eOut(span(t, late(.42 + i * .10), late(.88 + i * .10)), 2); el.style.opacity = k >= 1 ? '' : k.toFixed(3); el.style.transform = k >= 1 ? '' : `translateY(${(18 * (1 - k)).toFixed(1)}px)`; });
+    // (the sentence once the title has passed the place where it stands)
+    rest.forEach((el, i) => { const k = eOut(span(t, late(.60 + i * .06), late(.94 + i * .06)), 2); el.style.opacity = k >= 1 ? '' : k.toFixed(3); el.style.transform = k >= 1 ? '' : `translateY(${(18 * (1 - k)).toFixed(1)}px)`; });
   }
 
   /* ── getting ready ─────────────────────────────────────────────── */

@@ -167,6 +167,9 @@ equally well on the darkening sky (3.7:1).
 ### 1. The take-off (`T`, 0.95 s of the film, 1.24 of ours)
 
 - **The title sets** 0–0.46: 0.52 of the window down, from rest and quickening (power 1.55), until the cloud's horizon has it.
+  The line over it, the sentence and the button fade first, in 0.16 s; going back they come in, in 0.36 s, once the title has
+  risen past the place where they stand (0.10). (They did neither: the animation they come in with at the start held them from
+  then on, so they went and came from one frame to the next, and going back the title rose through them.)
 - **The land swells and falls away** 0–0.51 as one piece about a point in the sky, darkening as the light goes. Planes moving
   apart would open gaps the photograph has nothing for.
 - **Night comes from the top of the sky down** 0.03–0.48 over the photograph's own sky, with the air's glow at the horizon.
@@ -251,8 +254,8 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 
 - **0.95 s of the film, 1.3 of ours, one scroll.** The print straightens and comes near, quickest through its paper, which is
   out of the window at about 0.6; then the camera glides the last of the way. In what is left the title rises from behind the
-  skyline, the sentence and the button from two fifths of it on. A scroll up plays it all back, out through the paper to the line
-  over the lake.
+  skyline, the sentence and the button from three fifths of it on, once the title has passed the place where they stand. A scroll
+  up plays it all back, out through the paper to the line over the lake.
 - **What it says without a word**: the four photographs are what you gain; this one is the promise that it costs nothing;
   you go in. The hero's title set behind mountains; this one comes up from behind them.
 - **The photograph (hero-1) is one flat picture** and grows as a whole. Only its sky is cut from it, for the title. The paper

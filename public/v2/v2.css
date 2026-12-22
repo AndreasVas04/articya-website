@@ -183,7 +183,7 @@ html:not(.js) .nav { position: absolute; }
 .hero__cta {
   position: relative;
   z-index: 3;
-  transition: opacity .5s ease, transform .6s var(--ease-out), visibility 0s;
+  transition: opacity .36s ease, transform .5s var(--ease-out), visibility 0s;
 }
 .hero__eyebrow {
   display: flex;
@@ -216,7 +216,8 @@ html:not(.js) .nav { position: absolute; }
   .cta:hover::before { background: var(--ink); }
 }
 .cta:active { transform: scale(.97); }
-.hero__cta { margin-top: 18px; }
+.hero__cta { margin-top: 18px; transition: opacity .36s ease, transform .5s var(--ease-out), visibility 0s, background-color .16s ease, color .16s ease; }
+.hero__cta:active { transition-duration: .12s; }
 
 /* as the take-off starts the reading matter steps out, down, the way everything goes */
 .is-deep .hero__eyebrow,
@@ -252,7 +253,9 @@ html:not(.js) .nav { position: absolute; }
   to   { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero__eyebrow, .js .hero__deck, .js .hero__cta { animation: rise .62s var(--ease-out) both; }
+  /* (backwards, not both: an animation goes on holding its last frame against .is-deep as well, and the words did not fade
+     when the film came and went: they were gone, and back, from one frame to the next) */
+  .js .hero__eyebrow, .js .hero__deck, .js .hero__cta { animation: rise .62s var(--ease-out) backwards; }
   .js .hero__eyebrow { animation-delay: .05s; }
   .js .hero__deck    { animation-delay: .42s; }
   .js .hero__cta     { animation-delay: .50s; }

@@ -1342,6 +1342,14 @@ ${coastField.toString()}`;
   const flag = (el, name, on) => { if (flags[name] === on) return; flags[name] = on; el.classList.toggle(name, on); };
   const css = {}, set1 = (el, key, name, v) => { if (css[key] === v) return; css[key] = v; el.style[name] = v; };
   let heroReady = false, lampsAt = 0, goldC = 0, duskC = 0, drawn = '';
+  // asked on while the hero's reading matter is still coming in, it goes from where it is
+  function stepOut() {
+    for (const el of hero.querySelectorAll('.hero__eyebrow, .hero__deck, .hero__cta')) for (const a of el.getAnimations ? el.getAnimations() : []) {
+      if (a.animationName !== 'rise') continue;
+      const { opacity, transform } = getComputedStyle(el); a.cancel();
+      el.style.opacity = opacity; el.style.transform = transform; void getComputedStyle(el).opacity; el.style.opacity = el.style.transform = '';
+    }
+  }
 
   function step(now, dt) {
     follow(dt);
@@ -1350,10 +1358,13 @@ ${coastField.toString()}`;
     if (Math.abs(mxT - mx) + Math.abs(myT - my) < .002) { mx = mxT; my = myT; }
     if (enterAt && enter < 1) enter = clamp((now - enterAt) / 1350, 0, 1);
 
-    // The hero's reading matter steps out as the take-off starts and comes back as it lands. The title sets, from rest, quickening,
-    // until the cloud's horizon has it. The photograph's sky stands still, night coming down over it: nothing as large as the
-    // window moves in the page, and nothing of the hero is given a layer of its own.
-    flag(hero, 'is-deep', S > .5 || (S > .004 && (goal > 0 || frozen != null)));
+    // The hero's reading matter steps out as the take-off starts and comes back as it lands, once the title, rising from behind
+    // the land, has passed the place where it stands. The title sets, from rest, quickening, until the cloud's horizon has it.
+    // The photograph's sky stands still, night coming down over it: nothing as large as the window moves in the page, and
+    // nothing of the hero is given a layer of its own.
+    const deep = S > .10 || (S > .004 && (goal > 0 || frozen != null));
+    if (deep && !flags['is-deep']) stepOut();
+    flag(hero, 'is-deep', deep);
     set1(titleEl, 'title', 'transform', S > 0 ? `translate(0, ${(TITLE_SET * Hh * Math.pow(span(S, T.title[0], T.title[1]), 1.55)).toFixed(1)}px)` : '');
     // once the sky over us is dark, the photograph's and the title are not seen again until it comes back
     flag(film, 'is-earth', S > T.dark[1] + .02);
