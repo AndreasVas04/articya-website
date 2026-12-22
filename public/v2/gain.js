@@ -802,9 +802,10 @@ export default function gain({ stage, section, course, evening, load, end }) {
     cv.width = Math.round(o.w * k); cv.height = Math.round(o.h * k);
     g.scale(cv.width / o.w, cv.height / o.h);
     g.fillStyle = PRINT; g.fillRect(0, 0, o.w, o.h);
-    const s = Math.max(pw / im.width, ph / im.height), [ax, ay] = o.at;
+    // (whole px, and never past the picture's edge: Safari draws nothing of a bitmap asked for a hair more than there is)
+    const s = Math.max(pw / im.width, ph / im.height), [ax, ay] = o.at, cw = Math.min(im.width, Math.floor(pw / s)), ch = Math.min(im.height, Math.floor(ph / s));
     g.imageSmoothingQuality = 'high';
-    g.drawImage(im, (im.width - pw / s) * ax, (im.height - ph / s) * ay, pw / s, ph / s, B, B, pw, ph);
+    g.drawImage(im, Math.floor((im.width - cw) * ax), Math.floor((im.height - ch) * ay), cw, ch, B, B, pw, ph);
     g.lineWidth = .7;
     for (const [c, pts] of [['rgba(30, 22, 10, .42)', [[B, B + ph], [B, B], [B + pw, B]]], ['rgba(255, 255, 255, .35)', [[B + pw, B], [B + pw, B + ph], [B, B + ph]]]]) { g.strokeStyle = c; g.beginPath(); pts.forEach((p) => g.lineTo(...p)); g.stroke(); }
     const cs = getComputedStyle(o.p), text = o.p.textContent;
