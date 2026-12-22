@@ -688,6 +688,8 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 }
 @media (min-width: 720px) { .start { background-image: url(start/still-d.webp); } }
 @media (min-width: 720px) and (max-aspect-ratio: 9/10) { .start { background-position: 66% 100%; } }
+/* a window nearer to a square holds more of its height, where a stranger stands at its right edge: it holds less of its width */
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) and (max-aspect-ratio: 3/2) { .start { background-size: max(110.1vw, 108.4svh) auto; background-position: 0 min(0px, 100svh - 74.7vw); } }
 /* a phone on its side: the title on one line */
 @media (min-width: 720px) and (min-aspect-ratio: 9/10) and (max-height: 520px) {
   .start { padding-top: 76px; padding-left: 33vw; }
@@ -713,6 +715,7 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act .start.is-landed::before { animation: late .3s ease both; }
 @media (min-width: 720px) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-image: url(start/still-d.webp); background-position: var(--still-at, 50% min(0px, 100svh - 67.9vw)); } }
 @media (min-width: 720px) and (max-aspect-ratio: 9/10) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-position: var(--still-at, 66% 100%); } }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) and (max-aspect-ratio: 3/2) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-size: var(--still-size, max(110.1vw, 108.4svh) auto); background-position: var(--still-at, 0 min(0px, 100svh - 74.7vw)); } }
 .film.is-act .start:not(.is-in) .start__cta { transition: none; }
 
 .foot {
