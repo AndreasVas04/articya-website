@@ -28,6 +28,7 @@ before anything moves.
 | The last stop (22 Dec, on seeing it) | "The transition is nice, but when I move the mouse I see the cuts and the imperfections of the people walking … if it cannot be made perfect, then make it not move." And: "in the transition too there are imperfections where the people are." Of the photograph in one piece but with depth: "it feels like the photo is stretching." So it is one flat picture that grows as a whole, and nothing moves it at rest: "nice, now it's smooth". |
 | The footer (22 Dec, on seeing a dark strip under the last photograph) | "Fix the footer, make it more into the page, it's not nice like that." It lies on the photograph's own foot; the page ends there. |
 | The transitions (22 Dec, 16:40, from the iPhone) | "Home is fine as a design. I want the emphasis on the transitions." The first "stalls the visitor: someone may not want to wait 3 s for the next section"; it should be "like a normal transition, under 1 s, without losing its magic"; now and then white clouds cover the Earth, and now and then it lags: "on every device 100% smoothly, no matter what". The others stall too: Cyprus under 1 s; the postcard takes "1–2 s to become the paper plane". "I don't want you to simply rush them, I want them as smooth as can be without stalling." So all five were staged anew (below), not sped up. |
+| The next page (22 Dec, 23:19) | "Go on with whichever page you want, and do the whole of it." Contact was taken: every "Contact Us" of home leads there, and it was still the old design. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -277,6 +278,32 @@ its own frame, so nothing is added to what the browser puts together. The pictur
   under it to scroll to. (It was a green strip under the photograph.) It can be tabbed to only while it is there.
 - **Without it** (motion reduced, no script, no WebGL 2, a file missing) the photograph stands as a still under the same words.
 
+## How Contact is made
+
+`public/v2/contact/` (what its pictures are: `design/rebuild/tools/contact/README.md`). One screen, words as on the live page.
+
+- **The idea.** Home's paper plane is a letter. In one of the organisation's own photographs, a village lane, a small stone
+  letterbox stands on the wall. So: the lane at dusk, the lamps come on, the plane comes in over the roofs and opens into the letter
+  with the addresses; press the e-mail and the letter folds up again, goes round, down the lane and into the slot, and the mail opens.
+- **From home** its last button sends the plane on ahead (0.3 s, while the page is asked for); the page, its script and its
+  photograph have been asked for already, once that stop stood. Back from Contact, home stands at that stop.
+- **Coming in, 1.16 s.** Title, sentence, bar and footer are there from the first frame. The street's lamps take a few tries, then
+  the house's, as the plane goes by it. It opens from half a second on; the addresses can be read at 0.95. Then the page's own letter
+  takes the drawing's place, the same to the pixel (best fit: no shift, at 1x, 2x and 3x), and the canvas is gone.
+- **Going out, 1.1 s**, the mail asked for at 0.84 s, by one timer from the press and a link of its own, so that a phone still takes it
+  for the press's. The sheet is 21 cm beside a box of 45, so it is that small when it gets there; past the line of the slot it is
+  not drawn. Another letter comes when he is back from the mail, or after a second and a half where nothing came over the page.
+- **The plane is the sheet**: the geometry is the postcard's of "What you gain" (gain.js), turned on its side, with the page's own
+  words painted on it line by line. Its light is the lane's: warm by how near a lamp is, blue where only the day is left, through the paper
+  where a lamp is behind it; as it opens it goes over to the light that is painted on the letter.
+- **The writing is text**: it selects and copies as four lines. The two strokes under an address are redrawn under the pointer.
+- **At rest** the page is one layer, and nothing is drawn.
+- **Without it**: no WebGL 2, or not ready 1.5 s in, the letter comes in as it is; on a machine that cannot keep up the flight is
+  left and the letter is there; reduced motion, no script or a script that does not come: it stands there. The e-mail is then a
+  link like any other, as it is for a press with a key held.
+- **In every window** the street's lamp stays clear of the words (over the title on a desktop, under the sentence on a phone), and the
+  letterbox is in the picture; on a phone it is behind the letter, and shows as that folds.
+
 ## Measured, and how far to trust it
 
 Headless Chromium, software GL — good for geometry and colour, worthless for frame times.
@@ -356,6 +383,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **A Chrome quirk to remember**: an opaque layer over a canvas as large as the window (here a 4 px bar at the top) leaves as
   many px of the canvas undrawn at the foot. The bar that colours Safari's own is given to iOS alone.
 
+- **Contact (23 Dec).** The words against the lane, the ink's own px, lamps on: on phones (320 to 430 wide) the sentence 4.8:1 or more,
+  the title 4.8, the bar 5.0, the letter's labels 5.1; on a tablet held upright 5.3, 4.9, 4.7 and 5.3; on desktops 6.5, 5.2, 6.1 and
+  5.6. No picture is painted larger than it was fetched, up to 1920 at 2x and 430 at 3x. The page weighs 600 KB on an iPhone, 830 on a MacBook. Of the thread's time a frame takes 0.2 ms (0.6 on a
+  processor four times slower). WebKit plays it whole, GL error 0. Not seen on his devices yet.
+
 ## Open
 
 - **All five transitions on the devices**, on and back: the pace is settled on the iPhone; still to be looked at there and on
@@ -369,8 +401,13 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   about iOS 26, untested).
 - The writing inside the logo is hardly seen on the blue (1.1–1.4:1). The file is used as it is, as he asked; a white one
   for this stop alone is his to decide.
-- **Home says all that the live home says.** What is left of the site: About, FAQ and Contact, as they are on the live site
-  for now; the last stop's button goes to Contact.
+- **The cables in the lane's sky.** The old site's rules kept this photograph off for them. In a window higher than wide the words are
+  clear of them (a quarter of the frame, the bundle in it, is out at the left); one still runs down to the house at the right, and on a
+  desktop the lamp's own are at the left. Taking them out would be a retouch, so it is his to say.
+- **Contact on the devices**: the letter coming in, and posting it, on the iPhone and in Brave: whether the mail opens as it should
+  after 0.84 s, in Safari and inside other apps.
+- **Home says all that the live home says**, and Contact all that the live Contact says. What is left of the site: About and FAQ, as
+  they are on the live site for now.
 - **The photograph of Training Courses is 1536 px wide** (Youth Exchanges' is 3024): enough for where it stands, not for a full
   window. The offer panels' known debt holds: an activity, people at 0.40 of the height or more, 3:4, 2880 px. He was asked for
   the original.
