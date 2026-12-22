@@ -749,7 +749,7 @@
   // ── "What you gain" ───────────────────────────────────────────────
   // gain.js makes it: its canvas over the title, its pictures, the plane, the line and their motion. Here: when it is
   // fetched (once the descent to the evening is under way), what it is told of the window, and its clock.
-  let G = null, gainAsked = false, gainT = 0, gainFoot = 0, moving = false, startReady = false;
+  let G = null, gainAsked = false, gainT = 0, gainFoot = 0, moving = false, startReady = false, landing = false;
   const gainWin = () => ({ W, H: Hh, foot: svhFoot(), desk: cardDesk, dpr, card: cardBox, frame: [crsFrame[0] - cardBox[0], crsFrame[1] - cardBox[1], crsFrame[2], crsFrame[3]] });
   // each piece of its work waits for a frame in which the film is not moving
   const calm = () => new Promise((res) => { const look = () => (moving ? requestAnimationFrame(look) : res()); requestAnimationFrame(look); });
@@ -761,17 +761,25 @@
       return G.load(gainWin(), calm);
     }).then(() => {
       // arriving straight at it (a reload lower down the page) it comes in softly
-      if (S > STOPS[3] + .05 && (LAST < 5 || S < STOPS[4] + .05)) film.classList.add('is-late');
+      if (S > STOPS[3] + .05 && !landing) film.classList.add('is-late');
       tail = 3;
       wake();
       loadStart();
-    }, (err) => { console.error('film:', err); if (G) G.undo(); G = null; if (LAST > 3) endAt(3); wake(); });
+    }, (err) => { console.error('film:', err); landed(false); if (G) G.undo(); G = null; if (LAST > 3) endAt(3); wake(); });
   }
   // and what the last of its photographs opens on (start.js, drawn on the same canvas), as soon as the line can be drawn
   function loadStart() {
     if (LAST < 5) return;
-    import('./start.js').then((m) => G.follow(m.default, started, calm, ST.end)).then(() => { if (S > STOPS[4] + .05) film.classList.add('is-late'); startReady = true; tail = 3; wake(); },
-      (err) => { console.error('film:', err); if (LAST > 4) endAt(4); wake(); });
+    import('./start.js').then((m) => G.follow(m.default, started, calm, ST.end)).then(() => { startReady = true; landed(true); tail = 3; wake(); },
+      (err) => { console.error('film:', err); landed(false); if (LAST > 4) endAt(4); wake(); });
+  }
+  // Arriving straight at the last stop, its still stands there until it can be drawn, and gives way to it.
+  function land() { if (LAST > 4) { landing = true; started.classList.add('is-landing'); } }
+  function landed(well) {
+    if (!landing) return;
+    landing = false;
+    started.classList.remove('is-landing');
+    if (well) { started.classList.add('is-landed'); setTimeout(() => started.classList.remove('is-landed'), 800); }
   }
   // a window being dragged is laid out once it has stopped
   let gainLay = 0;
@@ -2009,8 +2017,8 @@ ${coastField.toString()}`;
       gainT = frozen != null ? (frozenT != null ? frozenT : gx + (gx > GN.end - 1e-3 ? frozenAfter : 0)) : gx > 0 ? gainT + dt : 0;
       // the postcard goes from under the sheet that folds; arriving straight here, there is none until that is ready
       cflag('is-under', gx > GN.under);
-      flag(html, 'is-day', gx > GN.day && !!G && G.ready);
-      flag(html, 'is-road', LAST > 4 && startReady && S > STOPS[4] + G.open - .04);
+      flag(html, 'is-day', gx > GN.day && (landing || (!!G && G.ready)));
+      flag(html, 'is-road', landing || (LAST > 4 && startReady && S > STOPS[4] + G.open - .04));
     }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
@@ -2445,9 +2453,12 @@ ${coastField.toString()}`;
   buildCourse();
   if (frozen != null) html.classList.add('is-film-frozen');
   layout();
-  // Arriving lower down the page (a reload, the back button), the film is already at its end, the night fallen.
+  // Arriving lower down the page (a reload, the back button), or back from where its last button leads, the film is already
+  // at its end, the night fallen.
+  const came = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+  window.addEventListener('pagehide', () => { if (frozen == null) try { history.replaceState({ ...history.state, atEnd: !held() }, ''); } catch (e) {} });
   if (frozen != null) { St = S = frozen; goal = goalAt(frozen); }
-  else if (window.scrollY > 4) { goal = LAST; St = S = END; arrivedAt = performance.now() - 2e4; }
+  else if (window.scrollY > 4 || (came && came.type === 'back_forward' && history.state && history.state.atEnd)) { goal = LAST; St = S = END; arrivedAt = performance.now() - 2e4; land(); }
   set = W * cfg.zoom * dpr > 1950 ? 'd' : 'm';
   eveSet = eveRect[2] * (EVE.front[2] - EVE.front[0]) * dpr > 1150 ? 'd' : 'm';   // the group's piece is 2048 or 1024 px across
   const skyReady = image(`planes/${set}/sky.jpg`).then(() => { sky.src = `planes/${set}/sky.jpg`; }, () => {});

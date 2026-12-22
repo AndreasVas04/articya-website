@@ -705,7 +705,14 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act .start__title { position: relative; z-index: 0; }
 .film.is-act .start__lead, .film.is-act .start__cta { position: relative; z-index: 2; }
 .film.is-act .start.is-open { visibility: visible; }
-.film.is-act .start.is-in > :is(.start__title, .start__lead, .start__cta) { pointer-events: auto; }
+.film.is-act .start:is(.is-in, .is-landing) > :is(.start__title, .start__lead, .start__cta) { pointer-events: auto; }
+/* arriving straight here, the still stands until it can be drawn, and gives way to it */
+.film.is-act .start:is(.is-landing, .is-landed) { visibility: visible; }
+.film.is-act .start:is(.is-landing, .is-landed)::before { content: ""; position: absolute; inset: 0; z-index: 1; background: #63A9F4 url(start/still-m.webp) 50% 100% / cover no-repeat; }
+.film.is-act .start:is(.is-landing, .is-landed) .start__title { z-index: 2; }
+.film.is-act .start.is-landed::before { animation: late .6s ease both; }
+@media (min-width: 720px) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-image: url(start/still-d.webp); } }
+@media (min-width: 720px) and (max-aspect-ratio: 9/10) { .film.is-act .start:is(.is-landing, .is-landed)::before { background-position: 66% 100%; } }
 .film.is-act .start:not(.is-in) .start__cta { transition: none; }
 
 .foot {
