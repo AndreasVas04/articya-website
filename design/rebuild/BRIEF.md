@@ -122,7 +122,9 @@ to 3.6 s, is commit `941a625`.
   the postcards laid and painted, the line's canvas made. Pictures come in the order the film needs them, six at a time, large
   ones small first (18 to 76 KB: `*-s.webp`), the full ones after everything small is in, swapped where they stand. At 3 Mbit,
   scrolling every 0.3 s from the moment the hero is there, nothing is waited for. Only the plane and the road can hold the
-  film, at the stop before them, until their scripts and first pictures are there.
+  film, at the stop before them, until their scripts and first pictures are there. Asked on before the hero's own pictures are
+  in, the film goes on without its land and fetches what comes next; what arrives while it plays comes in softly. Whoever
+  comes back to the end (from Contact) gets the road's pictures first.
 - **Nothing heavy under anything that moves.** Pictures are fetched, decoded and turned into raw bytes in a worker and go to
   the card in strips of 1 MB: at rest as many as fit in 5 ms of a frame, one a frame while the film moves. A picture painted
   or a program drawn for the first time waits until the film rests and the hero's title and land have come in, and has a frame
