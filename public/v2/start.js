@@ -9,7 +9,8 @@
  * The photograph (hero-1) is parted into its sky, its land and five groups of walkers (design/rebuild/tools/start), each
  * px its own: laid together at rest they are the photograph. While the camera comes up the near is smaller than it was
  * taken, by how near it is, and what a walker stood in front of is seen beside him for a moment: that much of the land,
- * and of the sky over the picture's top, is carried on from what is next to it.
+ * and of the sky over the picture's top, is carried on from what is next to it. Once there, nothing moves it, the pointer
+ * neither: what is behind a walker is not in the photograph, and whoever could look for it would find the cut.
  *
  * gain.js makes this once its own line hangs, and draws it inside its frame, on its canvas:
  *   const N = start({ gl, link, settle, texture, bind, section, load, end });
@@ -17,7 +18,7 @@
  *   N.lay(win, spot)                the window has changed
  *   N.at(t)                         the camera t seconds in: { Z, from, to } the print's (how much nearer, and its middle from
  *                                   where to where), open [x0, y0, x1, y1] its picture's place in the window, all: it is all of it
- *   N.draw(t, mx, my)               the photograph, inside `open`
+ *   N.draw(t)                       the photograph, inside `open`
  *   N.words(t)                      the page's words and sky
  * Lengths of the photograph are in halves of its px: it is 1512 x 1115 of them.
  */
@@ -47,12 +48,12 @@ const CREW = [
 // further back by `back` draws it in towards AHEAD by that; at the photograph's own edges it holds. Past those edges, while
 // the window looks a little beyond them, the last of the picture is drawn out (edge: left, right, foot).
 const VS = `layout(location = 0) in vec2 p; layout(location = 1) in float qa;
-uniform vec4 box, at; uniform vec3 map, edge; uniform vec2 win, lean; uniform float q0, back; out vec2 uv;
+uniform vec4 box, at; uniform vec3 map, edge; uniform vec2 win; uniform float q0, back; out vec2 uv;
 void main() {
   vec2 P = box.xy + p * box.zw; float q = q0 < 0. ? qa : q0;
   vec2 D = (vec2(${AHEAD.join('., ')}.) - P) * (1. - 1. / (1. + back * q)), hold = vec2(smoothstep(0., 210., P.x) * (1. - smoothstep(1270., 1512., P.x)), 1. - smoothstep(860., 1115., P.y));
   vec3 e = max(vec3(300. - P.x, P.x - 1212., P.y - 815.) / 300., 0.); e *= e * edge;
-  vec2 w = (P + D * hold + vec2(e.y - e.x, e.z)) * map.x + map.yz + lean * q * hold;
+  vec2 w = (P + D * hold + vec2(e.y - e.x, e.z)) * map.x + map.yz;
   uv = at.xy + p * at.zw; gl_Position = vec4((w / win * 2. - 1.) * vec2(1, -1), 0, 1);
 }`;
 // On the print the photograph is seen in the light over the lake (gain.js); as the window opens it takes its own.
@@ -112,7 +113,7 @@ export default function start({ gl, link, settle, texture, bind, section, load, 
   }
 
   /* ── drawing ───────────────────────────────────────────────────── */
-  function draw(t, mx, my) {
+  function draw(t) {
     const c = at(t), { u, p } = prog, map = (s, x, y) => gl.uniform3f(u.map, s, W / 2 - x * s, H / 2 - y * s), cv = gl.canvas;
     const x0 = Math.max(0, c.open[0]), y0 = Math.max(0, c.open[1]), x1 = Math.min(W, c.open[2]), y1 = Math.min(H, c.open[3]);
     if (x1 <= x0 || y1 <= y0) return;
@@ -123,10 +124,10 @@ export default function start({ gl, link, settle, texture, bind, section, load, 
     // lies where the page's own does (the picture under the title), which is seen from then on.
     if (t < open0) {
       const k = ss(span(t, .25, open0 - .02)), s = Math.exp(mix(Math.log(c.s), Math.log(R.s), k));
-      map(s, mix(c.x, R.x, k), mix(c.y, R.y, k)); gl.uniform2f(u.lean, 0, 0); gl.uniform1f(u.back, 0); gl.uniform3f(u.edge, 0, 0, 0); gl.uniform1f(u.q0, 0);
+      map(s, mix(c.x, R.x, k), mix(c.y, R.y, k)); gl.uniform1f(u.back, 0); gl.uniform3f(u.edge, 0, 0, 0); gl.uniform1f(u.q0, 0);
       gl.uniform4f(u.box, -W0, -UP - SKY, W0 * 3, SKY * 3); gl.uniform4f(u.at, -1, -1, 3, 3); bind(0, tx.sky); gl.bindVertexArray(few.vao); gl.drawElements(gl.TRIANGLES, few.n, gl.UNSIGNED_SHORT, 0);
     }
-    const q = ss(span(t, .30, 1.4)); map(c.s, c.x, c.y); gl.uniform2f(u.lean, mx * -3.2 * q, my * -1.6 * q);
+    map(c.s, c.x, c.y);
     gl.uniform1f(u.back, BACK * ss(span(t, .20, .58)) * (1 - ss(span(t, .52, END))));
     // (how far past the photograph's edges the window looks just now, and 3 more)
     gl.uniform3f(u.edge, Math.max(0, 3 - Math.max(c.x + (x0 - W / 2) / c.s, -400)), Math.max(0, Math.min(c.x + (x1 - W / 2) / c.s, 1900) - W0 + 3), Math.max(0, Math.min(c.y + (y1 - H / 2) / c.s, 1500) - H0 + 3));

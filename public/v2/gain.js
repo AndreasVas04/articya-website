@@ -998,6 +998,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
     if (!on) { on = true; section.classList.add('is-on'); }
     const past = IN && IN.ready ? x - END : 0, t = past < 1e-3 ? 0 : past > IN.end - 1e-3 ? IN.end : past, cam = t > 0 ? IN.at(t) : null; x = t > 0 ? END + t : Math.min(x, END);
     const st = cam && cam.all ? null : lineAt(x, clock), still = cam && cam.all ? t >= IN.end : !!st && LS.still === st && !t;
+    if (still && t) mx = my = 0;                          // (in the photograph the pointer moves nothing)
     if (still && shown && shown.x === x && Math.abs(shown.mx - mx) + Math.abs(shown.my - my) < 1e-3) return;
     shown = still ? { x, mx, my } : null;
     if (IN) IN.words(t);
@@ -1056,7 +1057,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     over();
     sky.style.visibility = title.style.visibility = cam.all ? 'hidden' : 'visible';
-    if (cam.all) { VIEW = null; IN.draw(t, mx, my); } else {
+    if (cam.all) { VIEW = null; IN.draw(t); } else {
       // The print's middle was at c and is at d, Z times as large, and so is the line it hangs on: seen by an eye straight in
       // front of where that is, that much nearer. What is on our side of it grows faster (z more than Z); what is far hardly
       // does, and goes over a little with the camera, never past its own edge.
@@ -1071,7 +1072,7 @@ export default function gain({ stage, section, course, evening, load, end }) {
         gl.useProgram(p); gl.uniform1i(n.t, 0); gl.uniform3fv(n.dark, DARK); gl.uniform1f(n.dusk, 1); gl.uniform1f(n.lit, 1); gl.uniform1f(n.zone, 0); gl.uniform1f(n.foot, foot0); bind(0, tx.near);
         gl.enable(gl.SCISSOR_TEST); gl.scissor(a, 0, b - a, canvas.height); rect(pr.near, nX(x0 + mx * 10), nY(yN + LAND.near * k), nX(x0 + wS + mx * 10), foot0); gl.disable(gl.SCISSOR_TEST);
       };
-      const line = () => hang(st, ss(span(t, 0, FLAT)), t < FLAT ? null : () => IN.draw(t, mx, my));
+      const line = () => hang(st, ss(span(t, 0, FLAT)), t < FLAT ? null : () => IN.draw(t));
       if (desk) { pines(0, nX(NEAR0)); line(); pines(nX(NEAR0), W); } else { line(); pines(0, W); }
       if (foot0 < H) fill(0, foot0 - .6, W, H);
       const zt = Z ** .92, [tX, tY] = near(zt), zs = Z ** .07, [sX, sY] = afar(zs);
