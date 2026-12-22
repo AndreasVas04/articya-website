@@ -2,9 +2,9 @@
  * canvas, so nothing between them is ever an empty screen and the compositor sees a single surface the whole way.
  *
  * One scroll is one stop: short of the last the page does not scroll, and a scroll of any kind plays the film on to
- * the next stop by itself (the take-off, the descent, the slide). At the last, Training Courses, the page scrolls on as
- * usual, and a scroll up at its top plays the film back a stop. Everything in it moves one way: nothing rises to fall
- * again.
+ * the next stop by itself (the take-off, the descent, the turn, the paper plane). At the last, "What you gain", the
+ * page scrolls on as usual, and a scroll up at its top plays the film back a stop. Everything in it moves one way:
+ * nothing rises to fall again.
  *
  *  1. The hero. One photograph (IMG_4585) cut into five planes whose pixels are the photograph's own; at rest the
  *     composite is the photograph.
@@ -30,6 +30,11 @@
  *  6. The turn (a third scroll): the plane leaves its stamp and comes back in from the right, near, to cross the
  *     window right to left, and as it passes the postcard's middle the postcard turns over to the next, Training
  *     Courses (AboutImage2, in the three planes of tools/rooms.py), already written, its stamp gone with the plane.
+ *  7. The paper plane (a fourth scroll): that postcard folds itself into a plane and flies out of the page's green, which
+ *     is a wood, into the day over a lake; it comes back towing a twine with four photographs pegged to it, "What you
+ *     gain". A canvas and a script of its own (gain.js), fetched on the way to the evening and made ready while the
+ *     postcards are being read; until it is, the film waits at Training Courses. It needs WebGL 2: without it the film
+ *     ends at Training Courses and the photographs stand under it as a still.
  *
  * The maps are NASA's (tools/earth.py, the sea smoothed by tools/seas.py), the land Natural Earth's
  * (tools/countries.py). The routes carry no names and stand for no list: they say "across Europe", which is what the
@@ -37,8 +42,9 @@
  *
  * ?film=2.4 holds the take-off that many seconds in; &t=12 holds the clouds' clock and &after=3 how long the words
  * have been there (20 by default: the night over); __film.seek(s, after) moves a held film without a reload. The
- * descent is S = 3.02 + x; the evening rests at 6.52, the turn is S = 6.52 + x and Training Courses rests at 8.14. ?svh=694 lays the evening as under a phone's bars that leave
- * the window 694 px; ?dpr=3 draws at a phone's full density.
+ * descent is S = 3.02 + x; the evening rests at 6.52, the turn is S = 6.52 + x, Training Courses rests at 7.72, the
+ * paper plane is S = 7.72 + x and "What you gain" rests at 10.52. ?svh=694 lays the evening and what follows it as under
+ * a phone's bars that leave the window 694 px; ?dpr=3 draws at a phone's full density.
  */
 (() => {
   'use strict';
@@ -51,6 +57,7 @@
   const orbit = film.querySelector('[data-orbit]');
   const evening = film.querySelector('[data-evening]');
   const course = evening && film.querySelector('[data-course]');
+  const gained = course && film.querySelector('[data-gain]');   // "What you gain"
   // the programmes' two postcards: the evening's (Youth Exchanges) and Training Courses'
   const eveCard = evening && evening.querySelector('.card');
   const crsCard = course && course.querySelector('.card');
@@ -192,6 +199,12 @@
     round: .50,               // Training Courses from edge-on to rest, slowing, from the speed the other left it at
     end: 1.20,                // where it stops: Training Courses at rest
   };
+  // ── the paper plane, in seconds from the moment it starts (S - STOPS[3]): the rest of its times are gain.js's ──
+  const GN = {
+    under: .05,               // the postcard itself goes once the sheet that folds has been over it for a few frames
+    day: 1.05,                // the sky is up as far as the window's top (Safari's own bar goes to its blue)
+    end: 2.80,                // where it stops: the photographs at rest
+  };
   // the island on the Earth and on the flag (tools/island.py): the map of its coast, and how the ground (km east and
   // south of `origin`) lies on the photograph (its pixels): scale, the north-south squash, the turn, where `origin` is
   const ISLE = {
@@ -330,6 +343,7 @@
     settle();
     place();
     layEvening();
+    layGain();
   }
 
   // ── the postcards' place on the window ────────────────────────────
@@ -344,6 +358,8 @@
   const svhProbe = document.createElement('div');
   svhProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
   stage.appendChild(svhProbe);
+  // how much of the stage a phone's bars leave at their largest
+  const svhFoot = () => { const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight; return sv > 0 ? Math.min(Hh, sv) : Hh; };
   const px = (el, x, y, w, h) => { el.style.left = x + 'px'; el.style.top = y + 'px'; if (w != null) el.style.width = w + 'px'; if (h != null) el.style.height = h + 'px'; };
   const eveStamp = eveCard && eveCard.querySelector('.card__stamp');
   const eveStampPlane = eveStamp && eveStamp.querySelector('.card__plane');
@@ -363,8 +379,7 @@
   function layEvening() {
     if (LAST < 2 || !eveCard) return;
     clearTurn();                                            // laid out and measured as at rest
-    const sv = query.has('svh') ? +query.get('svh') : svhProbe.offsetHeight;
-    const foot = sv > 0 ? Math.min(Hh, sv) : Hh;
+    const foot = svhFoot();
     const nav = navBottom || (desk ? 104 : 76), gut = clamp(.039 * W, 20, 56);
     let C, Fr, at, stamp, sizes, k = 1;
     if (desk) {
@@ -719,6 +734,43 @@
     if (eveOn && was != null && was >= f1) restDrawn = false;   // the canvas is seen again: drawn again
   }
 
+  // ── "What you gain" ───────────────────────────────────────────────
+  // gain.js makes it: its canvas over the title, its pictures, the plane, the line and their motion. Here: when it is
+  // fetched (once the descent to the evening is under way), what it is told of the window, and its clock.
+  let G = null, gainAsked = false, gainT = 0, gainFoot = 0, moving = false;
+  const gainWin = () => ({ W, H: Hh, foot: svhFoot(), desk: cardDesk, dpr, card: cardBox, frame: [crsFrame[0] - cardBox[0], crsFrame[1] - cardBox[1], crsFrame[2], crsFrame[3]] });
+  // each piece of its work waits for a frame in which the film is not moving
+  const calm = () => new Promise((res) => { const look = () => (moving ? requestAnimationFrame(look) : res()); requestAnimationFrame(look); });
+  function loadGain() {
+    if (LAST < 4 || gainAsked || !cardBox) return;
+    gainAsked = true;
+    import('./gain.js').then((m) => {
+      G = m.default({ stage, section: gained, course, evening, load, end: GN.end });
+      return G.load(gainWin(), calm);
+    }).then(() => {
+      // arriving straight at it (a reload lower down the page) it comes in softly
+      if (S > STOPS[3] + .05) gained.classList.add('is-late');
+      tail = 3;
+      wake();
+    }, (err) => { console.error('film:', err); if (G) G.undo(); G = null; if (LAST > 3) endAt(3); wake(); });
+  }
+  // a window being dragged is laid out once it has stopped
+  let gainLay = 0;
+  function layGain() {
+    if (LAST < 4 || !G || !cardBox) return;
+    clearTimeout(gainLay);
+    if (!G.ready) { G.lay(gainWin()); return; }
+    gainLay = setTimeout(() => { if (LAST > 3 && G) { layCourseFlat(() => G.lay(gainWin())); tail = 3; wake(); } }, 120);
+  }
+  // measured as at rest: a postcard half way through its turn is laid flat for it
+  function layCourseFlat(f) { const x = turnX; clearTurn(); f(); if (x != null) turn(x); }
+  function drawGain(now) {
+    const x = S - STOPS[3];
+    if (x <= 1e-4 || !G || !G.ready) { if (G) G.hide(); return false; }
+    G.draw(Math.min(x, GN.end), gainT, mx, my);
+    return true;
+  }
+
   const titleEl = hero.querySelector('.hero__title');
 
   // Where the flight's frames lie on the screen. At the end: covering the window about its centre, so on the window the
@@ -763,14 +815,13 @@
   }
 
   // ── one scroll, one stop ──────────────────────────────────────────
-  // The film has four stops: the hero, "What we do", the evening, Training Courses. Short of the last the page does
-  // not scroll: a
-  // scroll of any kind (a flick, a turn of the wheel, a key) only sets the goal to the next stop, and the film (S, in
+  // The film has five stops: the hero, "What we do", the evening, Training Courses, "What you gain". Short of the last
+  // the page does not scroll: a scroll of any kind (a flick, a turn of the wheel, a key) only sets the goal to the next stop, and the film (S, in
   // seconds) plays toward it on its own clock, a critically damped spring whose top speed is one second a second, so
   // however hard the scroll the film neither hurries nor skips. One scroll is one stop: more of it while the film is
   // on its way is not counted. At the last stop the page scrolls on as usual; a scroll up from its very top sets the
   // goal back a stop, played at BACK times the speed. A scroll the other way while it plays turns it round where it is.
-  const STOPS = evening ? (course ? [0, T.end, T.end + DV.end, T.end + DV.end + SL.end] : [0, T.end, T.end + DV.end]) : [0, T.end];
+  const STOPS = [0, T.end].concat(evening ? [T.end + DV.end] : [], course ? [T.end + DV.end + SL.end] : [], gained ? [T.end + DV.end + SL.end + GN.end] : []);
   let LAST = STOPS.length - 1, END = STOPS[LAST];
   let St = 0, S = 0, Sv = 0, goal = 0;
   const StRaw = () => St;
@@ -823,6 +874,8 @@
     if (!diveReady && S < T.end + .05) x = Math.min(x, T.end);
     // and the evening does not change for Training Courses until its pictures are in
     if (LAST > 2 && !courseReady && S < STOPS[2] + .05) x = Math.min(x, STOPS[2]);
+    // nor does Training Courses fold until what it folds into is
+    if (LAST > 3 && !(G && G.ready) && S < STOPS[3] + .05) x = Math.min(x, STOPS[3]);
     return x;
   }
   // a critically damped spring with a top speed (after Unity's SmoothDamp)
@@ -1469,6 +1522,14 @@ void main() {
     return { pr, u };
   }
 
+  // the film ends at stop n: the stops after it stand under it as stills, in their order
+  function endAt(n) {
+    const rest = [hero, orbit, evening, course, gained].slice(n + 1, LAST + 1);
+    STOPS.length = n + 1; LAST = n; END = STOPS[n];
+    if (goal > n) { goal = n; St = END; if (S > END) { S = END; Sv = 0; } }
+    film.after(...rest);
+  }
+
   function initGL() {
     const opts = { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' };
     gl = canvas.getContext('webgl2', opts);
@@ -1493,11 +1554,10 @@ void main() {
       prog.scene = program(VS_RECT, FS_SCENE, ['a']);
       if (!prog.dive || !prog.scene) {
         delete prog.dive; delete prog.scene;
-        STOPS.length = 2; LAST = 1; END = STOPS[LAST];
-        film.after(evening);
-        if (course) evening.after(course);
+        endAt(1);
       }
     }
+    if (!isGL2 && LAST > 3) endAt(3);
 
     buf.rect = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf.rect);
@@ -1921,6 +1981,14 @@ ${coastField.toString()}`;
       if (S > T.end) loadCourse();
       turn(S - STOPS[2]);
     }
+    if (LAST > 3) {
+      const gx = S - STOPS[3];
+      if (courseReady && dx > .5) loadGain();
+      gainT = frozen != null ? (frozenT != null ? frozenT : gx + (gx > GN.end - 1e-3 ? frozenAfter : 0)) : gx > 0 ? gainT + dt : 0;
+      // the postcard goes from under the sheet that folds; arriving straight here, there is none until that is ready
+      cflag('is-under', gx > GN.under);
+      flag(html, 'is-day', gx > GN.day && !!G && G.ready);
+    }
 
     // the night's clock: from the words' arrival, once, easing in and out; if the view leaves, it runs back in about half a second
     if (goal && S >= T.words && arrivedAt == null) arrivedAt = now;
@@ -1936,6 +2004,7 @@ ${coastField.toString()}`;
     // follows it stands on that dark
     const y = frozen != null ? 0 : window.scrollY;
     footP = !held() ? ss(clamp(y / (FOOT * Hh), 0, 1)) : 0;
+    if (LAST > 3 && footP !== gainFoot) { gainFoot = footP; gained.style.setProperty('--foot', footP.toFixed(3)); }
 
     // The bar: away all through the take-off; back, light on dark, with the words; away through the descent and back
     // with the evening's; away again while the page scrolls on, so the words leaving under it never meet its links.
@@ -2224,6 +2293,7 @@ ${coastField.toString()}`;
   }
 
   function draw(now) {
+    if (LAST > 3 && drawGain(now)) return;                // its canvas covers all of this one
     // Through the turn the canvas keeps the evening at rest as it was last drawn (the turn carries the canvas, not
     // what is on it), and at Training Courses it is not seen: nothing to draw.
     if (LAST > 2 && S > STOPS[2] + 1e-4 && (restDrawn || turnX >= SL.end - 1e-4)) return;
@@ -2257,9 +2327,9 @@ ${coastField.toString()}`;
     el.setAttribute('aria-hidden', 'true');
     el.style.cssText = 'position:fixed;left:6px;top:6px;z-index:99;margin:0;padding:6px 8px;font:11px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:rgba(0,0,0,.66);pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 12px);border-radius:4px';
     const iv = [], jobs = [], longs = [], sends = [], decs = [], events = [];
-    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [] };
+    const acts = { land: [], cloud: [], climb: [], words: [], fall: [], evening: [], turn: [], course: [], plane: [], wind: [] };
     let info = '', n34 = 0, n50 = 0, worst = 0, moving = 0, px = false;
-    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < END - 1e-3 ? 'fall' : 'evening';
+    const act = () => S < T.take[1] ? 'land' : S < T.flight[1] ? 'cloud' : S < T.end - 1e-3 ? 'climb' : S < T.end + .02 ? 'words' : S < (STOPS[2] || END) - 1e-3 ? 'fall' : LAST < 3 || S < STOPS[2] + 1e-3 ? 'evening' : S < STOPS[3] - 1e-3 ? 'turn' : LAST < 4 || S < STOPS[3] + 1e-3 ? 'course' : S < END - 1e-3 ? 'plane' : 'wind';
     const stat = (a) => a.length ? `${a.length} · p50 ${pct(a, .5).toFixed(0)} · p95 ${pct(a, .95).toFixed(0)} · ${a.filter((x) => x > 34).length} long` : '–';
     const pct = (a, q) => { if (!a.length) return 0; const b = a.slice().sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.floor(q * b.length))]; };
     const paint = () => {
@@ -2273,8 +2343,9 @@ ${coastField.toString()}`;
         `up ${UP}${UP === 'pixels' && !px && decs.length ? ' (worker could not: bitmaps)' : ''} · film pictures sent ${sends.length}: p50 ${pct(sends, .5).toFixed(1)} · max ${(sends.length ? Math.max(...sends) : 0).toFixed(0)} ms · decoded in the worker: p50 ${pct(decs, .5).toFixed(0)} · max ${(decs.length ? Math.max(...decs) : 0).toFixed(0)} ms`,
         `frames (ms) · land ${stat(acts.land)} | cloud ${stat(acts.cloud)} | climb ${stat(acts.climb)} | words ${stat(acts.words)}`,
         LAST > 1 ? `frames (ms) · fall ${stat(acts.fall)} | evening ${stat(acts.evening)} · its pictures ${diveReady ? 'in' : 'not in'} (${eveSet})` : '',
+        LAST > 2 ? `frames (ms) · turn ${stat(acts.turn)}${LAST > 3 ? ` | plane ${stat(acts.plane)} | wind ${stat(acts.wind)} · gain ${G && G.ready ? 'in' : 'not in'}` : ''}` : '',
         events.length ? 'events: ' + events.join(' · ') : '',
-        `S ${S.toFixed(3)} s · goal ${['hero', 'words', 'evening'][goal]} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
+        `S ${S.toFixed(3)} s · goal ${['hero', 'words', 'evening', 'course', 'gain'][goal]} · speed ${Sv.toFixed(2)} · night ${nightP.toFixed(2)} · gold ${goldP.toFixed(2)}`,
         `moving ${moving} frames · p50 ${pct(iv, .5).toFixed(1)} · p95 ${pct(iv, .95).toFixed(1)} · worst ${worst.toFixed(0)} ms`,
         `long frames: ${n34} over 34 ms · ${n50} over 50 ms`,
         longs.length ? 'last long: ' + longs.join(' | ') : '',
@@ -2289,6 +2360,7 @@ ${coastField.toString()}`;
       dec(ms, isPx) { decs.push(ms); px = px || isPx; },
       event(s) { events.push(s); if (events.length > 4) events.shift(); },
       frame(dt, isMoving, job) {
+        if (act() === 'wind' && !isMoving) { acts.wind.push(dt); if (acts.wind.length > 600) acts.wind.shift(); return; }   // it never stands still
         if (!isMoving) return;
         moving++;
         iv.push(dt); if (iv.length > 240) iv.shift();
@@ -2309,6 +2381,7 @@ ${coastField.toString()}`;
     step(now);
     const job = pump(now);
     const moved = was !== S || S !== St;
+    moving = was !== S;
     // the governor: under ~42 frames a second while the film moves, fewer pixels. A frame that sent a picture to the
     // card, a map's strip or one of the flight's frames, says nothing about the drawing, so it is not counted (the
     // flight's were, and on a tablet whose browser is slow to send a picture they took a fifth of the pixels away).
@@ -2328,7 +2401,7 @@ ${coastField.toString()}`;
     filmSent = '';
     if (heroReady) draw(now);
     lastFilm = filmSent;
-    if (frozen != null && (queue.length || !earthReady || !nightReady || (LAST > 1 && !diveReady) || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
+    if (frozen != null && (queue.length || !earthReady || !nightReady || (LAST > 1 && !diveReady) || (LAST > 3 && S > STOPS[3] && !(G && G.ready)) || FL.pending.size || (!flightReady && !flightFailed))) tail = 3;   // a held frame runs on a few frames past its last upload
     if (visible && (frozen == null || tail-- > 0)) raf = requestAnimationFrame(tick);
   }
   const wake = () => { if (!raf && visible) raf = requestAnimationFrame(tick); };
@@ -2344,6 +2417,7 @@ ${coastField.toString()}`;
   film.classList.add('is-act');
   requestAnimationFrame(() => requestAnimationFrame(() => film.classList.add('is-set')));
   if (LAST < 2) stillHand();                              // the card would not build the descent: the postcards stand as stills
+  if (LAST > 3) { const b = document.createElement('div'); b.className = 'bar-sky'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
   buildCourse();
   if (frozen != null) html.classList.add('is-film-frozen');
   layout();
@@ -2366,7 +2440,7 @@ ${coastField.toString()}`;
     warm();
     heroReady = true;
     if (S > .02) enter = 1; else enterAt = performance.now();   // arriving at the words: no entrance to sit through
-    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length, course: LAST > 2 ? { ready: courseReady, words: TG && +TG.FL[1].toFixed(3), frame: crsFrame, slide: turnX, card: cardBox } : null }) };
+    window.__film = { state: () => ({ T, scale, horizonY, Hh, W, quadStart, quadEnd, takeC, zEnd, S, St, goal, held: held(), arrived: arrivedAt != null, nightP, goldP, footP, dpr, thrift, w: canvas.width, h: canvas.height, gl2: isGL2, heroReady, flightReady, flightFailed, frames: FL.got, sent: FL.sent || 0, earthReady, nightReady, diveReady, settled, quad, seamLens, pending: FL.pending.size, busy: !!raf, DV, STOPS, END, eveRect, eveRoom, eveK0, eveMatch, eveReach, eveSet, queue: queue.length, course: LAST > 2 ? { ready: courseReady, words: TG && +TG.FL[1].toFixed(3), frame: crsFrame, slide: turnX, card: cardBox } : null, gain: LAST > 3 ? { ready: !!(G && G.ready), x: S - STOPS[3], clock: gainT } : null }), gain: () => G };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); tail = 3; wake(); };
     if (diag) diag.info(`maps ${big ? 'full' : 'half'} · Cyprus ${inset ? 'inset' : 'none'} · decoded ${bitmaps ? 'off the page\'s thread' : 'as images'}`);

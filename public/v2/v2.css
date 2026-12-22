@@ -336,7 +336,7 @@ html.is-forest, html.is-forest body { background: var(--forest); }
 .film.is-act .film__stage,
 .js .film:not(.is-act):not(.is-still) .hero { background: linear-gradient(var(--sky) 50%, #CAD5DF 90%); }
 /* as the film takes the page over, the words that wait their turn are gone at once: their way out is for later */
-.film.is-act:not(.is-set) :is(.orbit, .evening, .course) * { transition: none !important; }
+.film.is-act:not(.is-set) :is(.orbit, .evening, .course, .gain) * { transition: none !important; }
 .film.is-act .hero__sky {
   display: block;
   position: absolute;
@@ -493,11 +493,16 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 }
 
 /* Where there is a script, a still's pictures are fetched once it is known that it is to stand (film.js: is-still). The film
-   has no use for them, and as the page opened they came ahead of its own: on a phone .9 MB, the hero's among them, which
+   has no use for them, and as the page opened they came ahead of its own: on a phone 1.4 MB, the hero's among them, which
    was seen for a moment, half of it in, and taken away again. */
 .js .film:not(.is-still) .hero,
 .js .film:not(.is-still) .orbit,
-.js .film:not(.is-still) .card__frame { background-image: none; }
+.js .film:not(.is-still) .card__frame,
+.js .film:not(.is-still) .gain,
+.js .film:not(.is-still) .print__photo,
+.js .film:not(.is-still) .print__photo::before,
+.js .film:not(.is-still) .print::before,
+.js .film:not(.is-still) .print::after { background-image: none; }
 
 /* With WebGL they are the film's third and fourth stops, in the same stage (film.js lays them: layEvening). The descent
    lands the evening's photograph in its place on the postcard, drawn by the canvas; the paper, cut round it, comes out
@@ -537,6 +542,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .film.is-act .course.is-in .card__print { pointer-events: auto; }
 .film.is-act .course { z-index: 4; visibility: hidden; }
 .film.is-act .course.is-on { visibility: visible; }
+.film.is-act .course.is-under { visibility: hidden; }     /* the sheet that folds lies over it: gain.js */
 .film.is-act .course__frame { overflow: hidden; }
 .film.is-act .course__frame > * { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
 .film__canvas, .hero__sky, .nav__logo { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
@@ -551,6 +557,97 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act.is-slide .film__canvas,
 .film.is-act.is-slide .evening,
 .film.is-act.is-slide .course { will-change: transform; }
+
+/* ── what you gain: four photographs on a line ───────────────────── */
+/* The four things gained as four of the organisation's own photographs, pegged to a jute twine over a lake in the north of
+   Portugal, each with its words written on its border. The twine (211 mm of it to a tile) and the pegs are the film's
+   own pictures (gain.js); --mm is a millimetre of them on the page. Laid out first as a still. */
+.gain {
+  --mm: 1.4px;
+  position: relative;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 1.4svh) var(--gutter) 22svh;
+  background: #2D5DAA url(gain/still-m.webp) 50% 100% / cover no-repeat;
+  color: #fff;
+  overflow: hidden;
+}
+.gain__title {
+  width: fit-content;
+  margin: 0 0 0 -.04em;
+  font-family: var(--display);
+  font-weight: 720;
+  font-stretch: 113%;
+  letter-spacing: -.042em;
+  line-height: .92;
+  font-size: min(12.2vw, 8.6svh);
+  white-space: nowrap;
+}
+.gain__line {
+  list-style: none;
+  margin: 6svh 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: .87fr 1.27fr;
+  gap: calc(34 * var(--mm)) 14px;
+}
+.print { position: relative; padding: 8px 8px 0; border-radius: 2px; background: #F3EFE5; box-shadow: 0 10px 24px -6px rgba(6, 18, 34, .45); }
+.print:nth-child(odd) { transform: rotate(-.5deg); }
+.print:nth-child(even) { transform: rotate(.6deg); }
+.print__photo { display: block; aspect-ratio: .87; background: url(gain/shot-skills-m.webp) 50% 34% / cover no-repeat; }
+.print[data-shot="friends"] .print__photo { aspect-ratio: 1.27; background-image: url(gain/shot-friends-m.webp); background-position: 46% 50%; }
+.print[data-shot="learning"] .print__photo { background-image: url(gain/shot-learning-m.webp); background-position: 50% 16%; }
+.print[data-shot="travel"] .print__photo { aspect-ratio: 1.27; background-image: url(gain/shot-travel-m.webp); background-position: 42% 78%; }
+.print p { margin: 0; padding: .42em 0 .5em; font-family: var(--hand); font-weight: 500; font-size: clamp(17px, 5.4vw, 30px); line-height: 1; text-align: center; white-space: nowrap; color: var(--sepia-deep); }
+/* the twine over the sheets' top edges, the pegs over the twine */
+.print__photo::before { content: ""; position: absolute; left: -100vw; right: -100vw; top: calc(-.9 * var(--mm)); height: calc(7.2 * var(--mm)); background: url(gain/twine.webp) 0 0 / auto 100% repeat-x; }
+.print::before, .print::after { content: ""; position: absolute; z-index: 1; top: calc(-16.6 * var(--mm)); width: calc(9.07 * var(--mm)); height: calc(28.05 * var(--mm)); background: url(gain/pegs.webp) 0 0 / 400% 100% no-repeat; }
+.print::before { left: 14%; transform: rotate(-1.8deg); }
+.print::after { right: 14%; transform: rotate(1.4deg); background-position: 66.7% 0; }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10) {
+  .gain { --mm: min(.158vw, .283svh); padding-top: calc(var(--nav-h) + 2.2svh); background-image: url(gain/still-d.webp); }
+  .gain__title { font-size: min(6.9vw, 11.6svh); }
+  .gain__line { grid-template-columns: .87fr 1.27fr .87fr 1.27fr; gap: 0 3vw; margin-top: 8svh; }
+  .print { padding: calc(4.75 * var(--mm)) calc(4.75 * var(--mm)) 0; }
+  .print p { font-size: calc(15.4 * var(--mm)); }
+  .print__photo { background-image: url(gain/shot-skills.webp); }
+  .print[data-shot="friends"] .print__photo { background-image: url(gain/shot-friends.webp); }
+  .print[data-shot="learning"] .print__photo { background-image: url(gain/shot-learning.webp); }
+  .print[data-shot="travel"] .print__photo { background-image: url(gain/shot-travel.webp); }
+}
+.print p::selection { background: var(--sun); color: var(--sepia-deep); }
+.gain__sky, .gain__canvas, .print__photo { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* With WebGL 2 it is the film's last stop, in the same stage (gain.js, which film.js loads while the postcards are read).
+   The sky is a picture behind the title; over the title a canvas with the land, the plane and the line on it, so the
+   mountains, the pines and the plane pass in front of the letters. The words of the photographs are drawn on their
+   paper there; the page's own lie over them, clear, to be selected, copied and read out. */
+.film.is-act .gain { position: absolute; inset: 0; z-index: 4; min-height: 0; padding-bottom: 0; background: none; visibility: hidden; pointer-events: none; }
+.film.is-act .gain.is-on { visibility: visible; }
+.film.is-act .gain.is-late { animation: gain-late .6s ease both; }
+@keyframes gain-late { from { opacity: 0; } }
+.film.is-act .gain__sky { position: absolute; left: 0; top: 0; z-index: 0; max-width: none; transform-origin: 0 0; }
+.film.is-act .gain__title { position: relative; z-index: 1; }
+/* each word of the title comes up from under its own line; the letters' tails have room under it */
+.gain__w { display: inline-block; overflow: hidden; padding: .06em .06em .24em; margin: -.06em -.06em -.24em; vertical-align: top; }
+.gain__w > span { display: inline-block; }
+.film.is-act .gain__canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; }
+.film.is-act .gain__line { position: absolute; inset: 0; z-index: 3; display: block; margin: 0; visibility: hidden; }
+.film.is-act .gain.is-in .gain__line { visibility: visible; }
+.film.is-act .print { position: relative; padding: 0; background: none; box-shadow: none; transform: none; }
+.film.is-act .print::before, .film.is-act .print::after, .film.is-act .print__photo::before { content: none; }
+.film.is-act .print__photo { position: absolute; inset: 0; aspect-ratio: auto; background: none; }
+.film.is-act .print p { position: absolute; left: 0; right: 0; bottom: 0; display: grid; place-items: center; padding: 0; color: transparent; }
+.film.is-act .gain.is-in .gain__title, .film.is-act .gain.is-in .print p { pointer-events: auto; }
+.film.is-act .gain.is-in .print p { will-change: transform; }
+/* as the page scrolls on, the heath's foot goes to the green the footer stands on */
+.film.is-act .gain::after { content: ""; position: absolute; inset: auto 0 0; z-index: 3; height: 34%; background: linear-gradient(to top, #0F211B, rgba(15, 33, 27, 0)); opacity: var(--foot, 0); }
+/* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge, if there is one, else with the
+   page's ground: here the sky's blue over the sky, while under the page the ground stays the forest's green. For it
+   alone: over a canvas as large as the window Chrome leaves as many px undrawn at the foot as this covers at the top. */
+.bar-sky { display: none; }
+@supports (-webkit-touch-callout: none) {
+  html.is-day .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #2C5DA9 linear-gradient(90deg, #3874BA, #2E66B0 25%, #2C5DA9 50%, #23599F 76%, #225396); pointer-events: none; }
+}
 
 .foot {
   background: var(--forest);
