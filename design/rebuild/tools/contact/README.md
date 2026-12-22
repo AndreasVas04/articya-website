@@ -6,7 +6,9 @@
 |---|---|---|
 | `lane-d-<width>.webp` | the lane, rows 1180 to 6980 of the photograph, for windows wider than 8 : 5 | `lane.py` |
 | `lane-m-<width>.webp` | the lane, the whole frame, for the rest | `lane.py` |
-| `dark-{d,m}-{a,b}.webp` | what each is multiplied by to be the lane a moment earlier, its lamps not on yet: `a` the street's two, `b` the house's | `lane.py` |
+| `dark-{d,m}-{a,b}.webp` | the dark laid over each that makes it the lane a moment earlier, its lamps not on yet: `a` the street's two, `b` the house's. Plain layers with alpha: as `mix-blend-mode: multiply` one of them showed as a light rectangle in WebKitGTK while it faded | `lane.py` |
+| `near-{d,m}-<width>.webp` | the lane at that moment cut from its sky along the roofs: what rises in front of home's last stop on the way here from there | `lane.py` |
+| `sky-{d,m}.webp` | its sky then, 480 px wide, without the wires, going on down behind the houses; only seen on that way | `lane.py` |
 | `paper.webp` | the letter's sheet, lying open: it has been a paper plane and keeps its folds | `paper.py` |
 | `stamp.svg` | the postcards' stamp and the gold plane in it, from `v2.css`, in one file | by hand |
 

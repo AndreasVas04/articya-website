@@ -759,3 +759,9 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
   .start__title .ln, .start__title .ln > span { display: inline-block; }
   .start__cta { margin-top: 8px; }
 }
+/* on to Contact (film.js, onward): the footer and the shade under it go with the day */
+.is-whole.is-gone body > .foot { opacity: 0; visibility: hidden; transition: opacity .12s ease-in, visibility 0s .12s; }
+.is-whole.is-gone .start::after { opacity: 0; transition: opacity .2s ease-in; }
+/* (pressed before it is ready: its sun beats until it is) */
+.cta.is-asked::before { animation: asked .5s ease-in-out infinite alternate; }
+@keyframes asked { to { transform: scale(1.9); } }

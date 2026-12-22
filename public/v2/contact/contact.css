@@ -1,17 +1,22 @@
 /* ArtiCYa v2, Contact: a letter in a village lane at dusk. The lane is one photograph (IMG_4739, as it is; design/rebuild/
    tools/contact/lane.py gives it less day and more of its own lamps), the words are in its sky, and the addresses are written on a
    letter that has come as a paper plane and keeps its folds. All of it is laid here, as it stands without script; contact.js
-   brings the letter in, lights the lamps, and posts it. The bar, the type, the hand and the footer are v2.css's. */
+   brings the letter in, lights the lamps, and posts it. The bar, the type, the hand and the footer are v2.css's.
+   .contact is the page: the body, or a box that lies under home's last stop until he goes on (contact.js, beside). What is not in it, the
+   bar and the ground under the page, goes by is-contact on the root. */
 
-html, .contact { background: #292E44; }                    /* the road's own colour: what is under the page, and Safari's lower bar */
+html.is-contact, html.is-contact body, .contact { background: #292E44; }   /* the road's own colour: what is under the page, and Safari's lower bar */
 .contact { color: var(--cloud); }
-.contact :focus-visible { outline-color: var(--cloud); }
-.contact .nav { position: absolute; color: var(--cloud); padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
-.contact .nav ul a::after { background: var(--cloud); }
+.contact :focus-visible, .is-contact .nav :focus-visible { outline-color: var(--cloud); }
+.is-contact .nav { color: var(--cloud); }
+.is-contact .nav ul a::after { background: var(--cloud); }
+.contact .nav { position: absolute; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
 /* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge: the sky's own blue there */
 @supports (-webkit-touch-callout: none) {
-  .contact .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #4B65A7 linear-gradient(90deg, #526BAE, #4E67A9 25%, #4A63A6 50%, #4962A4 75%, #4A63A6); pointer-events: none; }
+  html.is-contact .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #4B65A7 linear-gradient(90deg, #526BAE, #4E67A9 25%, #4A63A6 50%, #4962A4 75%, #4A63A6) !important; pointer-events: none; }
 }
+div.contact { position: absolute; inset: 0 0 auto; z-index: 4; background: none; }
+div.contact.is-under { z-index: -1; }
 
 /* The scene is as high as the window with the browser's bars put away; what is read is laid in what they leave of it. */
 .scene {
@@ -39,10 +44,13 @@ html, .contact { background: #292E44; }                    /* the road's own col
   width: var(--pw);
   height: var(--ph);
 }
-.view__photo, .view__dark { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.view__photo, .view__dark, .view__air { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* on the way here from home (contact.js, beside): the evening's sky alone, and the village in front of it, cut along its roofs */
+.view--near { background: none; pointer-events: none; }
+.view__air { background: url(sky-m.webp) 0 0 / 100% 100% no-repeat; }
 .view__photo { max-width: none; }
 /* what the lane is without its lamps: the street's two light the left .52 of the frame, the house's the right .63 */
-.view__dark { display: none; width: 52%; mix-blend-mode: multiply; background: url(dark-m-a.webp) 0 0 / 192.31% 100% no-repeat; }
+.view__dark { display: none; width: 52%; background: url(dark-m-a.webp) 0 0 / 192.31% 100% no-repeat; }
 .view__dark[data-lamps="b"] { left: 37%; width: 63%; background: url(dark-m-b.webp) 100% 0 / 158.73% 100% no-repeat; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .scene { --ts: min(11.5vw, 20svh); --we: calc(var(--nav-h) + 3.9svh + .94 * var(--ts) + 3 * var(--body)); }
@@ -52,7 +60,8 @@ html, .contact { background: #292E44; }                    /* the road's own col
   .view__frame { top: max(min(calc(85svh - 100.87vw), calc(72px - 53.52vw)), calc(8svh - 57.55vw)); }
 }
 @media (min-aspect-ratio: 8/5) {                          /* the file of the photograph's rows 1180 to 6980: enough of it there */
-  .view__photo, .view__dark { top: 14.633%; height: 71.925%; }
+  .view__photo, .view__dark, .view__air { top: 14.633%; height: 71.925%; }
+  .view__air { background-image: url(sky-d.webp); }
   .view__dark { background-image: url(dark-d-a.webp); }
   .view__dark[data-lamps="b"] { background-image: url(dark-d-b.webp); }
 }
@@ -77,6 +86,7 @@ html, .contact { background: #292E44; }                    /* the road's own col
   font-size: var(--ts);
   white-space: nowrap;
 }
+.words__title:focus { outline: none; }
 .words__lead { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
 @media (max-width: 374px) { .contact { --body: 16px; } }
 @media (max-width: 340px) { .scene { --we: calc(var(--nav-h) + .6svh + .94 * var(--ts) + 10px + 6 * var(--body)); } .view__frame { left: calc(100vw - var(--pw)); } .contact .foot { column-gap: 6px; font-size: 12px; } }
@@ -116,7 +126,7 @@ html, .contact { background: #292E44; }                    /* the road's own col
 .letter__stamp { position: absolute; right: calc(var(--u) * 5.4); top: calc(var(--u) * 4.4); width: calc(var(--u) * 9.6); height: auto; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 .letter ::selection { background: var(--sun); color: var(--sepia-deep); }
 
-.contact .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 56px); z-index: 1; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
+.contact .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 56px); z-index: 1; opacity: 1; visibility: visible; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
 
 /* ── on its way (contact.js) ─────────────────────────────────────── */
 .plane { display: none; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }

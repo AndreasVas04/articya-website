@@ -17,7 +17,7 @@
  *   N.lay(win, spot)                the window has changed
  *   N.at(t)                         the camera t seconds in: { Z, from, to } the print's (how much nearer, and its middle from
  *                                   where to where), open [x0, y0, x1, y1] its picture's place in the window, all: it is all of it
- *   N.draw(t)                       the photograph, inside `open`
+ *   N.draw(t, on, eve)              the photograph, inside `open`; eve: how much of the evening has come over it, 0 to 1
  *   N.words(t)                      the page's words and sky
  * Lengths of the photograph are in halves of its px: it is 1512 x 1115 of them.
  */
@@ -36,10 +36,11 @@ const W0 = 1512, H0 = 1115, UP = 300, SKY = 940;          // the photograph; how
 const VS = `layout(location = 0) in vec2 p; uniform vec3 map; uniform vec2 win, rows; out vec2 uv;
 void main() { uv = p; gl_Position = vec4(((vec2(p.x * ${W0}., rows.x + p.y * rows.y) * map.x + map.yz) / win * 2. - 1.) * vec2(1, -1), 0, 1); }`;
 // On the print the photograph is seen in the light over the lake (gain.js); as the window opens it takes its own.
-const FS = `in vec2 uv; uniform sampler2D t; uniform float own; out vec4 o;
+const FS = `in vec2 uv; uniform sampler2D t; uniform float own, eve; out vec4 o;
 void main() {
   o = texture(t, uv, -.5);
   if (own < 1.) { vec3 c = pow(o.rgb / max(o.a, 1e-3), vec3(2.2)) * .87; c = mix(c, .78 + .22 * tanh((c - .78) / .22), step(.78, c)); o.rgb = mix(pow(c, vec3(1. / 2.2)) * o.a, o.rgb, own); }
+  o.rgb *= mix(vec3(1), vec3(.23, .28, .47), eve);
 }`;
 
 // the land's highest px in each of 378 columns, in those halves (design/rebuild/tools/film/pack.py)
@@ -50,7 +51,7 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
   const sky = document.createElement('img');
   Object.assign(sky, { className: 'start__sky', alt: '', decoding: 'async', draggable: false });
   let ready = false, prog = null, quad = null, tx = {}, tops = null;
-  let W = 0, H = 0, desk = false, spot = null, R = null, out = null, open0 = 0, rise = 0, shown = null;
+  let W = 0, H = 0, desk = false, spot = null, R = null, out = null, open0 = 0, rise = 0, shown = null, nearer = 1;
 
   /* ── where the photograph comes to rest ────────────────────────── */
   // R: s css px to a unit, x y the photograph's point at the window's middle. The words stand in its sky: on a desktop at
@@ -107,12 +108,14 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
   }
 
   /* ── drawing ───────────────────────────────────────────────────── */
-  function draw(t, cv) {                                    // cv: { w, h }, what is drawn on
+  function draw(t, cv, eve = 0) {                           // cv: { w, h }, what is drawn on
     const c = at(t), { u, p } = prog, x0 = Math.max(0, c.open[0]), y0 = Math.max(0, c.open[1]), x1 = Math.min(W, c.open[2]), y1 = Math.min(H, c.open[3]);
     if (x1 <= x0 || y1 <= y0) return;
     if (!c.all) { const a = Math.round(x0 * cv.w / W), b = Math.round(x1 * cv.w / W), e = Math.round((H - y1) * cv.h / H), f = Math.round((H - y0) * cv.h / H); gl.enable(gl.SCISSOR_TEST); gl.scissor(a, e, b - a, f - e); }
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(p); gl.uniform1i(u.t, 0); gl.uniform2f(u.win, W, H); gl.uniform1f(u.own, ss(span(t, .10, .32))); gl.uniform3f(u.map, c.s, W / 2 - c.x * c.s, H / 2 - c.y * c.s);
+    gl.useProgram(p); gl.uniform1i(u.t, 0); gl.uniform2f(u.win, W, H); gl.uniform1f(u.own, ss(span(t, .10, .32))); gl.uniform1f(u.eve, eve);
+    const z = 1 + .11 * eve, X = (v, m) => m + (v - m) * z; gl.uniform3f(u.map, c.s * z, X(W / 2 - c.x * c.s, W / 2), X(H / 2 - c.y * c.s, H * .44) - Math.min(3.5, 60 * eve));   // (and a step or two nearer to it, its sky with it; the land over the ridge's own edge, which is in the sky's picture and stays light)
+    if (z !== nearer) { nearer = z; sky.style.transform = `translate(${X(W / 2 - c.x * c.s, W / 2).toFixed(2)}px, ${X(H / 2 - (c.y + UP) * c.s, H * .44).toFixed(2)}px) scale(${(c.s / R.s * z).toFixed(5)})`; }
     gl.bindVertexArray(quad);
     const lay = (tex, y, h) => { bind(0, tex); gl.uniform2f(u.rows, y, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     if (t < open0) lay(tx.sky, -UP, SKY);                 // once the paper is out of the window the sky is the page's own, under the title

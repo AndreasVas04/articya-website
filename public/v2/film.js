@@ -540,6 +540,7 @@
   let LAST = 5, END = STOPS[5];
   let S = 0, Sv = 0, goal = 0, brisk = false, debt = 0;                     // debt: seconds the film is behind, for frames that took too long
   const goalAt = (s) => { let g = 0; for (let i = 1; i <= LAST; i++) if (s >= STOPS[i] - .02) g = i; return g; };   // the stop a held film stands at, or last passed
+  let gone = false;                                         // he has gone on to Contact, which stands where this did
   const held = () => frozen == null && (goal < LAST || S < END);              // (with nothing to play, it holds nothing)
   const resting = () => S === STOPS[goal];
   let mxT = 0, myT = 0, mx = 0, my = 0;
@@ -1391,7 +1392,7 @@ ${coastField.toString()}`;
     // The footer is the last thing the last stop says. Until it is there its links are not to be reached, nor what lies
     // under a film that holds the page.
     flag(html, 'is-foot', landing || (LAST > 4 && startReady && S > END - .30));
-    if (S === END && LAST > 4 && !ahead) near();
+    if (LAST > 4 && !under && !thrift && startReady && S >= STOPS[4]) ready();
     const shut = LAST > 4 ? !flags['is-foot'] : held(); if (footEl && footEl.inert !== shut) footEl.inert = shut;
     flag(html, 'is-held', held());
   }
@@ -1520,9 +1521,9 @@ ${coastField.toString()}`;
   // Arriving lower down the page (a reload, the back button), or back from where its last button leads, the film is already
   // at its end.
   const came = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
-  window.addEventListener('pagehide', () => { if (frozen == null) try { history.replaceState({ ...history.state, atEnd: !held(), road: G && G.still }, ''); } catch (e) {} });
+  window.addEventListener('pagehide', () => { if (frozen == null && !gone) try { history.replaceState({ ...history.state, atEnd: !held(), road: G && G.still }, ''); } catch (e) {} });
   if (frozen != null) { S = frozen; goal = goalAt(frozen); }
-  else if (window.scrollY > 4 || (came && came.type === 'back_forward' && history.state && history.state.atEnd)) { goal = LAST; S = END; goldC = GOLD[1] + .01; duskC = DUSK; land(); }
+  else if (window.scrollY > 4 || (came && history.state && (came.type === 'back_forward' ? history.state.atEnd : history.state.back))) { goal = LAST; S = END; goldC = GOLD[1] + .01; duskC = DUSK; land(); }
 
   // ── what is fetched, in the order it is needed ────────────────────
   tex.none = lay2(gl, Object.assign(document.createElement('canvas'), { width: 1, height: 1 }));
@@ -1572,30 +1573,80 @@ ${coastField.toString()}`;
     }).catch((err) => console.error('film:', err));
   }
   if (landing) rest();
-  // Contact is where the last stop sends him. Its page, what that is made with and its photograph, as its own HTML asks for it in
-  // this window, are asked for beforehand: once that stop stands, or by whoever comes near a link to it sooner.
-  let ahead = null;
-  async function near() {
-    if (ahead || (navigator.connection && navigator.connection.saveData)) return;
-    ahead = new Image();
-    const at = document.querySelector('.start__cta').href, url = (u) => new URL(u, at).href, get = (u) => fetch(u, { priority: 'low' });
-    try {
-      const doc = new DOMParser().parseFromString(await (await get(at)).text(), 'text/html');
-      for (const e of doc.querySelectorAll('link[rel="stylesheet"], link[rel="preload"], script[src], .letter img')) { const u = url(e.getAttribute('href') || e.getAttribute('src')); if (!performance.getEntriesByName(u).length) get(u).catch(() => {}); }
-      ahead = document.importNode(doc.querySelector('picture'), true);
-      for (const e of ahead.querySelectorAll('[srcset]')) e.srcset = e.getAttribute('srcset').replace(/[^\s,]+(?=\s+\d+w)/g, url);
-    } catch (e) { /* it is asked for when it is wanted */ }
+  // ── on to Contact ─────────────────────────────────────────────────
+  // Contact is where the last stop sends him, and from there it is no other page but the same one going on: while he reads there, or at
+  // the stop before, Contact is laid under the film and made ready (contact/contact.js), and when he presses its button nothing is waited for. Until then, and
+  // from any other place, its link is a link; whoever comes near one has its page asked for beforehand.
+  const last = started.querySelector('.start__cta'), toContact = [...document.querySelectorAll('a[href$="/contact/"]')], there = () => /\/contact\/$/.test(location.pathname);
+  const abs = (u) => new URL(u, last.href).href, thrift = !!(navigator.connection && navigator.connection.saveData);
+  let asked2 = null, under = null, lane = null;             // its page as it came; its being made ready; and ready
+  const contactPage = () => (asked2 = asked2 || fetch(last.href, { priority: 'low' }).then((r) => (r.ok ? r.text() : Promise.reject(new Error('contact: ' + r.status)))).then((t) => {
+    const doc = new DOMParser().parseFromString(t, 'text/html');
+    for (const e of doc.querySelectorAll('[srcset]')) e.setAttribute('srcset', e.getAttribute('srcset').replace(/[^\s,]+(?=\s+\d+w)/g, abs));
+    for (const e of doc.querySelectorAll('.scene [src]')) e.setAttribute('src', abs(e.getAttribute('src')));
+    return doc;
+  }));
+  function near() {
+    if (thrift || asked2) return;
+    contactPage().then((doc) => {
+      for (const e of doc.querySelectorAll('link[rel="stylesheet"], link[rel="preload"], script[src], .letter img')) { const u = abs(e.getAttribute('href') || e.getAttribute('src')); if (!performance.getEntriesByName(u).length) fetch(u, { priority: 'low' }).catch(() => {}); }
+      near.pic = document.importNode(doc.querySelector('picture'), true);
+    }).catch(() => { asked2 = null; });
   }
-  document.querySelectorAll('a[href$="/contact/"]').forEach((a) => ['pointerenter', 'touchstart', 'focus'].forEach((n) => a.addEventListener(n, near, { once: true, passive: true })));
-  // Pressed there, its button sends the plane on ahead: it sets off as the page is asked for, and on that page it comes in over the
-  // roofs with the letter.
-  const last = started.querySelector('.start__cta');
-  last.addEventListener('click', (e) => {
-    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !(LAST > 4 && startReady && S === END && G && G.ready)) return;
-    e.preventDefault(); near(); G.leave(); wake();
-    setTimeout(() => { location.href = last.href; }, 300);
+  toContact.forEach((a) => ['pointerenter', 'touchstart', 'focus'].forEach((n) => a.addEventListener(n, near, { once: true, passive: true })));
+  function ready() {
+    return (under = under || (async () => {
+      const doc = await contactPage(), css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: abs('contact.css') }), box = document.createElement('div');
+      await Promise.all([new Promise((res, rej) => { css.onload = res; css.onerror = rej; document.head.appendChild(css); }), document.fonts.load('500 30px Caveat')]);
+      await calm();
+      box.className = 'contact is-under'; box.inert = true; box.append(document.importNode(doc.querySelector('.scene'), true)); document.body.append(box);
+      const m = await import(abs('contact.js')); await calm();
+      const l = await m.beside(box, calm); await calm(); if (G && G.ready) l.prime(homeward); lane = Object.assign(l, { title: doc.title, box });
+      return lane;
+    })().catch((e) => { console.info('contact:', e && e.message); return null; }));
+  }
+  const homeward = { get perch() { return G.perch; }, draw: (t, way, flies) => { G.away(t, way, flies); startWords(t); } };
+  const startTitle = [...started.querySelectorAll('.start__title .ln > span')], startRest = [...started.querySelectorAll('.start__lead, .start__cta')];
+  // its own words: the title sets behind the mountains it came up from, the rest is gone at once
+  function startWords(t) {
+    const fall = G.rise * clamp(t / .36) ** 2.2, dim = 1 - clamp(t / .13);
+    startTitle.forEach((el) => { el.style.transform = t > 0 ? `translateY(${fall.toFixed(1)}px)` : ''; });
+    startRest.forEach((el) => { el.style.opacity = t > 0 ? dim.toFixed(3) : ''; });
+  }
+  const mark = (on) => {
+    html.classList.toggle('is-contact', on);
+    for (const a of document.querySelectorAll('.nav ul a')) if (/\/contact\/$/.test(a.pathname) === on && (on || a.pathname === '/v2/')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  };
+  let homeTitle = document.title;
+  async function onward(push) {
+    gone = true; arm(); html.classList.add('is-gone'); if (footEl) footEl.inert = true; film.inert = true;
+    if (push) { history.replaceState({ ...history.state, atEnd: true, road: G.still }, ''); history.pushState({ contact: true }, '', last.href); }
+    document.title = lane.title; setTimeout(() => { if (gone) mark(true); }, 190);
+    await lane.come(homeward);
+    if (!gone) return;
+    film.style.visibility = 'hidden';
+    const h = lane.box.querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true });
+  }
+  async function homewards(quick) {
+    film.style.visibility = ''; document.title = homeTitle; gone = false; const mine = ++trip;
+    setTimeout(() => { if (mine === trip) mark(false); }, quick ? 0 : 420);
+    if (quick) lane.stand(false); else await lane.leave(homeward);
+    if (mine !== trip) return;
+    startWords(0); G.stay(); html.classList.remove('is-gone'); film.inert = false; if (footEl) footEl.inert = !flags['is-foot']; arm(); wake();
+  }
+  let trip = 0;
+  toContact.forEach((a) => a.addEventListener('click', async (e) => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || gone || !(LAST > 4 && startReady && S === END && G && G.ready)) return;
+    e.preventDefault();
+    // (not ready yet, it is waited for with everything still at rest: nothing sets off that cannot go on)
+    if (!lane) { const t = performance.now(); last.classList.add('is-asked'); await Promise.race([ready(), new Promise((res) => setTimeout(res, 2600))]); last.classList.remove('is-asked'); if (!lane) { location.href = a.href; return; } if (diag) diag.job('contact', performance.now() - t); }
+    if (S === END && !gone) { trip++; onward(true); }
+  }));
+  window.addEventListener('popstate', (e) => {
+    if (there() === gone) return;
+    if (gone) homewards(e.hasUAVisualTransition); else if (lane && S === END) { trip++; onward(false); } else location.reload();
   });
-  window.addEventListener('pageshow', (e) => { if (e.persisted && G) { G.stay(); wake(); } });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && G && !gone) { G.stay(); wake(); } });
   // Without the hero's own pictures there is no film: all it has done to the page is undone, and the sections stand as stills.
   function giveUp() {
     LAST = goal = 0; END = S = 0; heroReady = false; arm();
@@ -1619,7 +1670,7 @@ ${coastField.toString()}`;
   let wAt = -1e9, wLast = -1e9, wPeak = 0, wLow = 0, wRise = 0, wDir = 0, wSum = 0, wDone = false, wTop = false, touchY = null, touchTop = false, touchDir = 0, armed = false;
   function push(dir) { if (diag) diag.asked(); nudge(dir); }
   function onWheel(ev) {
-    if (ev.ctrlKey || zoomed()) return;                     // ctrl and a wheel is the browser's zoom
+    if (ev.ctrlKey || zoomed() || gone) return;                     // ctrl and a wheel is the browser's zoom
     // (by when each step was made, not when the page got to it: a busy page must not take one scroll for two)
     const now = ev.timeStamp, dy = ev.deltaMode === 1 ? ev.deltaY * 16 : ev.deltaMode === 2 ? ev.deltaY * Hh : ev.deltaY, a = Math.abs(dy), dir = Math.sign(dy);
     if (!a || Math.abs(ev.deltaX) > a) return;
@@ -1654,7 +1705,7 @@ ${coastField.toString()}`;
     touchDir = 0;
   }
   function onTouchMove(ev) {
-    if (touchY == null || ev.touches.length !== 1 || zoomed()) return;
+    if (touchY == null || ev.touches.length !== 1 || zoomed() || gone) return;
     const y = ev.touches[0].clientY, dy = touchY - y, holds = held();   // up the screen: the page would scroll down
     if (!holds && !(touchTop && window.scrollY <= 0 && dy < 0)) return;
     if (ev.cancelable) ev.preventDefault();                 // (no rubber band and no pull to refresh)
@@ -1664,7 +1715,7 @@ ${coastField.toString()}`;
     else if (dir && dir === touchDir) touchY = y;
   }
   function onKey(ev) {
-    if (ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.altKey || ev.ctrlKey || ev.metaKey || gone) return;
     const el = ev.target;
     if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
     if (ev.shiftKey && ev.key.startsWith('Arrow')) return;   // a selection being stretched, not a scroll
@@ -1674,7 +1725,7 @@ ${coastField.toString()}`;
     else if (up && window.scrollY <= 0) { ev.preventDefault(); push(-1); }
   }
   function arm() {
-    const want = frozen == null && (held() || window.scrollY <= 0);
+    const want = frozen == null && !gone && (held() || window.scrollY <= 0);
     if (want === armed) return;
     armed = want;
     // a gesture already under way when the listeners arm (momentum arriving at the top) is not one of theirs

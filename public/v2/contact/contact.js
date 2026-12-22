@@ -25,15 +25,20 @@ const unit = (a) => { const m = Math.hypot(...a) || 1; return a.map((x) => x / m
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAnimationFrame(f) : r()); f(); });
 
-const html = document.documentElement, $ = (s, el = document) => el.querySelector(s);
-const scene = $('.scene'), view = $('.view'), frameEl = $('.view__frame'), photo = $('.view__photo'), letter = $('.letter');
+const html = document.documentElement, $ = (s, el = host) => el.querySelector(s);
+let host = null, scene, view, frameEl, photo, letter, darks;
+// the page it is: the document's own, or one laid under home's last stop
+function take(el) { host = el; scene = $('.scene'); view = $('.view'); frameEl = $('.view__frame'); photo = $('.view__photo'); letter = $('.letter'); darks = [...el.querySelectorAll('.view__dark')]; }
 const query = new URLSearchParams(location.search), num = (k) => (query.has(k) ? +query.get(k) : null);
 const SLOW = num('slow') || 1, SOFT = query.has('gl') || query.has('t') || query.has('post') || query.has('dpr');   // (tests run on machines with no card, as slow as they are)
 
 /* ── when, in seconds ─────────────────────────────────────────────── */
-// a: the corners. b: the edges. g: the body and the wings. In COME they open, in GO they shut.
+// a: the corners. b: the edges. g: the body and the wings. In COME and in FLY they open, in GO they shut.
 const COME = { g: [.50, .82], b: [.68, .96], a: [.80, 1.07], shade: .97, lamps: [.02, .20], end: 1.16 };
 const GO = { a: [0, .13], b: [.09, .23], g: [.16, .33], fly: .16, slot: .96, end: 1.10, mail: 840 };
+// The way here from home's last stop. hand: the plane is drawn here over the one there, and then only here. The rest is the page's: its evening over
+// that day, the village up to its place (near), and the photograph itself there for its two parts (whole), the words, the footer.
+const FLY = { hand: [.03, .17], g: [.81, 1.13], b: [.99, 1.27], a: [1.11, 1.38], shade: 1.28, lamps: [1.00, 1.14], end: 1.47, dusk: [0, .50], near: [.06, .98], whole: [.98, 1.18], title: [.42, .86], lead: [.52, .96], foot: [1.10, 1.45] };
 
 /* ── the photograph's own places, as shares of its frame ──────────── */
 const PLACE = { house: [4730 / 6048, 4210 / 8064], street: [1841 / 6048, 3237 / 8064], slot: [4360 / 6048, 6157 / 8064], slotW: 52 / 6048 };
@@ -225,7 +230,7 @@ function engine() {
 
   /* ── where everything is, in this window ───────────────────────── */
   let W = 0, H = 0, foot = 0, dpr = 1, sx = 1, sy = 1, V = null, CL = 0, SH = 0, BODY = 0, turn = 0, C = [0, 0], lamp = [0, 0], street = [0, 0], slot = [0, 0], slotW = 0, wide = false, key = '';
-  let K1 = [], K2 = [], pieces = [], sheet = null, hull = null, count = 0, hulls = 0, made = '', sent = false, box = [0, 0, 0, 0];
+  let perch = null, pieces = [], sheet = null, hull = null, count = 0, hulls = 0, made = '', sent = false, box = [0, 0, 0, 0];
 
   function measure() {
     const s = scene.getBoundingClientRect(), m = new DOMMatrix(getComputedStyle(letter).transform), keep = letter.style.transform;
@@ -244,7 +249,7 @@ function engine() {
     V = [2 * PERSP / W, 0, 0, 0, 0, -2 * PERSP / H, 0, 0, 0, 0, -k, -1, 0, 0, PERSP * k - 2 * far * near / (far - near), PERSP];
     cut(); ways();
     let bw = 0, bh = 0;
-    for (const [post, end] of [[false, COME.end], [true, GO.end]]) for (let t = 0; t <= end + .001; t += .03) { pose(t, post, true); bw = Math.max(bw, Math.min(box[2], W) - Math.max(box[0], 0)); bh = Math.max(bh, Math.min(box[3], H) - Math.max(box[1], 0)); }
+    for (const way of [COME, GO, ...(FLY.K ? [FLY] : [])]) for (let t = 0; t <= way.end + .001; t += .03) { pose(t, way, true); bw = Math.max(bw, Math.min(box[2], W) - Math.max(box[0], 0)); bh = Math.max(bh, Math.min(box[3], H) - Math.max(box[1], 0)); }
     layer(Math.min(canvas.width + 64, Math.ceil((bw * 1.04 + 2 * reach() + 10) * sx)), Math.min(canvas.height + 64, Math.ceil((bh * 1.04 + 2 * reach() + 10) * sy)));
     tx.A = texture(paint(Math.min(3, Math.max(1.5, dpr))), tx.A);
     return true;
@@ -391,7 +396,7 @@ function engine() {
   // Keys of place (px of the window where it shows, and how large), heading and top, joined by one smooth curve.
   function ways() {
     const [cx, cy] = C, Y = foot, th = turn, home = { x: cx, y: cy, s: 1, f: [-Math.cos(th), -Math.sin(th), 0], n: [0, 0, 1] }, [lx, ly] = lamp, [bx, by] = slot;
-    K1 = wide ? [
+    COME.K = wide ? [
       { t: 0, x: W * 1.03, y: ly - Y * .20, s: .085, f: [-.78, .20, .60], n: [-.10, -.84, .54] },
       { t: .24, x: mix(lx, W * 1.03, .06), y: ly - Y * .055, s: .150, f: [-.86, .24, .46], n: [-.02, -.80, .60] },
       { t: .46, x: mix(cx, lx, .56), y: mix(cy, ly, .52), s: .30, f: [-.92, .28, .28], n: [.10, -.66, .74] },
@@ -413,7 +418,7 @@ function engine() {
       { t: GO.slot, x: bx - into[0] * CL * sIn * .47, y: by - into[1] * CL * sIn * .47, s: sIn, f: [.95, -.02, -.32], n: [-.02, -.86, .50] },
       { t: GO.end, x: bx + CL * sIn * .60, y: by - CL * sIn * .07, s: sIn * .86, f: [.95, -.08, -.30], n: [.02, -.88, .48] },
     ];
-    K2 = wide ? [
+    GO.K = wide ? [
       { ...home, t: GO.fly },
       { t: .27, x: cx - CL * .10, y: cy - SH * .16, s: .84, f: [-.93, -.24, -.28], n: [.04, -.22, .97] },
       { t: .385, x: cx - CL * .19, y: cy - SH * .62, s: .52, f: [-.42, -.30, -.86], n: [.46, -.58, .67] },
@@ -429,7 +434,26 @@ function engine() {
       { t: .70, x: mix(W * .25, bx, .36), y: by - Y * .062, s: .175, f: [.86, .24, -.44], n: [.02, -.80, .60] },
       ...slotted,
     ];
-    for (const K of [K1, K2]) K.forEach((k, i) => { k.l = Math.log(k.s); k.q = quat(frame(k.f, k.n)); if (i && k.q.reduce((d, x, j) => d + x * K[i - 1].q[j], 0) < 0) k.q = k.q.map((x) => -x); });
+    // From home's last stop, where the plane hangs over the valley: on ahead the way it points, round at the right as the evening falls, so
+    // that it comes back towards us over the roofs, and down as it always does.
+    if (perch) {
+      const { x, y, len, f, n } = perch, at = (t, x, y, l, yaw, dip, bank) => { const c = Math.cos(yaw * RAD), d = Math.sin(yaw * RAD); return { t, x: x * W, y: y * Y, s: l * W / CL, f: [c, dip, d], n: [-d * bank, -.80, .55 + c * bank * .5] }; };
+      FLY.K = [{ t: 0, x, y, s: len / CL, f, n }, ...(wide ? [
+        at(.14, mix(x / W, .74, .12), y / Y - .036, .092, -40, -.30, .10),
+        at(.27, mix(x / W, .74, .40), y / Y - .112, .068, -4, -.20, .30),
+        at(.39, mix(x / W, .74, .71), y / Y - .160, .053, 44, -.02, .45),
+        at(.50, mix(x / W, .74, .93), y / Y - .160, .052, 94, .12, .45),
+        at(.62, .725, mix(y / Y - .15, ly / Y, .45), .066, 136, .24, .30),
+      ] : [
+        at(.14, .668, .356, .205, 238, -.22, .10),
+        at(.27, .548, .346, .140, 284, -.12, .30),
+        at(.39, .528, .342, .104, 336, -.06, .45),
+        at(.50, .630, .353, .098, 384, .06, .45),
+        at(.61, .765, .374, .124, 438, .16, .45),
+        at(.73, .790, mix(.42, ly / Y, .3), .190, 484, .26, .30),
+      ]), ...COME.K.slice(wide ? 2 : 3).map((k) => ({ ...k, t: k.t + FLY.end - COME.end }))];
+    }
+    for (const K of [COME.K, GO.K, ...(perch ? [FLY.K] : [])]) K.forEach((k, i) => { k.l = Math.log(k.s); k.q = quat(frame(k.f, k.n)); if (i && k.q.reduce((d, x, j) => d + x * K[i - 1].q[j], 0) < 0) k.q = k.q.map((x) => -x); });
   }
   function along(K, t, get) {
     let i = 0; while (i < K.length - 2 && t > K[i + 1].t) i++;
@@ -441,13 +465,13 @@ function engine() {
 
   // where it is t seconds in, and how far folded
   let M = null, folds = null, X = 0, Y = 0;
-  function pose(t, post, ends) {
-    const K = post ? K2 : K1, S = Math.exp(along(K, t, (k) => k.l)), Z = PERSP - PERSP / S;   // it shows S large where it is Z away
+  function pose(t, way, ends) {
+    const K = way.K, post = way === GO, S = Math.exp(along(K, t, (k) => k.l)), Z = PERSP - PERSP / S;   // it shows S large where it is Z away
     X = along(K, t, (k) => k.x); Y = along(K, t, (k) => k.y);
     let q = kq.map((g) => along(K, t, g)); const m = Math.hypot(...q); q = q.map((v) => v / m);
     M = mat(q, [(X - W / 2) / S, (Y - H / 2) / S, Z]);
-    const T = post ? GO : COME, f = (k) => { const x = ss(span(t, ...T[k])); return post ? x : 1 - x; }, al = f('a'), be = f('b'), ga = f('g');
-    const flex = post ? -.10 * Math.sin(Math.PI * span(t, GO.fly, GO.fly + .42)) + .05 * ga : .05 * ga + .16 * Math.sin(Math.PI * span(t, .60, 1.10)) * (1 - ga);
+    const f = (k) => { const x = ss(span(t, ...way[k])); return post ? x : 1 - x; }, al = f('a'), be = f('b'), ga = f('g');
+    const flex = post ? -.10 * Math.sin(Math.PI * span(t, GO.fly, GO.fly + .42)) + .05 * ga : .05 * ga + .16 * Math.sin(Math.PI * span(way.end - t, .06, .56)) * (1 - ga);
     folds = { al, be, ga, S };
     shape(al, be, ga, flex, ga * .25, M, ends);
   }
@@ -455,19 +479,21 @@ function engine() {
   const reach = () => (wide ? 26 * W / 1695 : 10);        // the most it is smeared along its way, px
   const bind = (i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); };
   let last = null;
-  function draw(t, post) {
-    pose(t, post, false);
-    const { al, be, ga, S } = folds, m = reach() + 3;
+  function draw(t, way) {
+    pose(t, way, false);
+    const { al, be, ga, S } = folds, m = reach() + 3, post = way === GO;
     // The lamps' light, each by how far it is, warm against the blue of what is left of the day; nearer to us and open, the light that
     // is painted on the letter.
     const lit = (at, k, r) => { const d = [at[0] - X, at[1] - Y], a = Math.hypot(...d); return { d: unit([d[0], d[1], .34 * a + 40]), k: k / (1 + (a / r) ** 2) }; };
-    const come = post ? 1 : ss(span(t, COME.lamps[1], COME.lamps[1] + .10)), h = lit(lamp, 1.35 * come, W * .15 + 40), s2 = lit(street, .8, W * .08 + 20), rest = [.70, -.50, .52];
+    const come = post ? 1 : ss(span(t, way.lamps[1], way.lamps[1] + .10)), h = lit(lamp, 1.35 * come, W * .15 + 40), s2 = lit(street, .8, W * .08 + 20), rest = [.70, -.50, .52];
     const near = ss(span(S, .22, .92)), open = 1 - ss(span(Math.max(al, be, ga), 0, .9)), own = Math.max(open, .55 * near), at_ = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
-    const l = unit([0, 1, 2].map((i) => mix(h.d[i] * h.k + s2.d[i] * s2.k + rest[i] * .30, rest[i], Math.max(near, open)))), kl = mix(mix(h.k + s2.k + .20, .84, .85 * near), 1, open), air = ss(span(Math.max(al, be, ga), .02, .5));
-    const lampC = at_([.98, .645, .28], [.714, .612, .449], own), dayC = at_([.20, .275, .47], [.300, .345, .430], own);
+    let l = unit([0, 1, 2].map((i) => mix(h.d[i] * h.k + s2.d[i] * s2.k + rest[i] * .30, rest[i], Math.max(near, open)))), kl = mix(mix(h.k + s2.k + .20, .84, .85 * near), 1, open), air = ss(span(Math.max(al, be, ga), .02, .5));
+    let lampC = at_([.98, .645, .28], [.714, .612, .449], own), dayC = at_([.20, .275, .47], [.300, .345, .430], own);
+    // from home: out of that day's sun, high on the right, and through the evening with no lamp on yet
+    if (way === FLY) { const day = 1 - ss(span(t, .03, .45)), dim = 1 - .52 * ss(span(t, .12, .45)) * (1 - ss(span(t, .72, 1.06))); lampC = at_(lampC.map((v) => v * dim), [.94, .86, .74], day); dayC = at_(dayC, [.36, .42, .51], day); l = unit(at_(l, [.34, -.92, -.20], day)); kl = mix(kl, 1, day); }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     const x0 = Math.max(box[0] - m, -m), y0 = Math.max(box[1] - m, -m), x1 = Math.min(box[2] + m, W + m), y1 = Math.min(box[3] + m, H + m), was = last;
-    last = { t, X, Y, post };
+    last = { t, X, Y, way };
     if (x1 <= x0 || y1 <= y0) return;
     if (!sent) { sent = true; gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, buf.sheet); gl.bufferSubData(gl.ARRAY_BUFFER, 0, sheet, 0, count * 10); }
     const X0 = Math.floor(x0 * sx), Y0 = Math.floor(y0 * sy), pw = Math.min(on.w, Math.ceil(x1 * sx) - X0), ph = Math.min(on.h, Math.ceil(y1 * sy) - Y0);
@@ -493,7 +519,7 @@ function engine() {
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, on.f); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, on.r); gl.blitFramebuffer(0, 0, pw, ph, 0, 0, pw, ph, gl.COLOR_BUFFER_BIT, gl.NEAREST);
     gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
     // laid on the window, smeared along its way by a third of a frame's, no more than `reach`
-    const dt = was && was.post === post ? t - was.t : 0, k = dt > .001 && !into && S < .98 ? Math.min(1, 1 / 60 / dt) * .34 : 0; let dx = k ? (X - was.X) * k : 0, dy = k ? (Y - was.Y) * k : 0; const far = Math.hypot(dx, dy), cap = far < 1.2 ? 0 : Math.min(1, reach() / far); dx *= cap; dy *= cap;
+    const dt = was && was.way === way ? t - was.t : 0, k = dt > .001 && !into && S < .98 ? Math.min(1, 1 / 60 / dt) * .34 : 0; let dx = k ? (X - was.X) * k : 0, dy = k ? (Y - was.Y) * k : 0; const far = Math.hypot(dx, dy), cap = far < 1.2 ? 0 : Math.min(1, reach() / far); dx *= cap; dy *= cap;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
     const q = pr.layer; gl.useProgram(q.p); bind(0, on.t); gl.uniform1i(q.u.t, 0);
     gl.uniform2f(q.u.f, pw / on.w, ph / on.h); gl.uniform2f(q.u.d, dx * sx / on.w, -dy * sy / on.h); gl.uniform1f(q.u.n, cap ? clamp(Math.ceil(far * cap * sx), 5, 28) : 1);
@@ -502,19 +528,22 @@ function engine() {
 
   return {
     draw, lay, get lost() { return lost; },
+    // where home's plane hangs (its place in the window, its length, how it points), and its way here from there
+    from(p) { if (JSON.stringify(p) !== JSON.stringify(perch)) { perch = p; key = ''; } lay(); return FLY.K.map((k) => ({ ...k, len: k.s * CL })); },
     // (clear: what was drawn on it last is not to be seen again)
     show(yes) { canvas.style.display = yes ? 'block' : 'none'; last = null; if (yes) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
     // its programs, its paper, the letter's face: made while the photograph is on its way, and each thing drawn once
-    async load() {
+    async load(calm = async () => {}) {
       const built = gl.getExtension('KHR_parallel_shader_compile'), im = new Image(); im.src = new URL('paper.webp', import.meta.url).href;
       const st = $('.letter__stamp', letter);
       await Promise.all([im.decode(), st.complete || new Promise((r) => { st.onload = st.onerror = r; })]); tx.paper = im;
       if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await frames(1);
-      Object.values(pr).forEach(settle);
+      await calm(); Object.values(pr).forEach(settle);
       tx.B = texture(im);
-      lay(); draw(.6, false); gl.flush();
+      await calm(); lay();
+      await calm(); draw(.6, COME); gl.flush();
     },
-    face: paint, state: () => ({ W, H, CL, SH, C, lamp, slot, slotW, K1, K2, box, dpr, layer: on && [on.w, on.h], count, gl }),
+    face: paint, state: () => ({ W, H, CL, SH, C, lamp, slot, slotW, COME, GO, FLY, box, dpr, layer: on && [on.w, on.h], count, gl }),
   };
 }
 
@@ -530,7 +559,7 @@ function rest() {
 }
 // The clock of one way: from 0 to its end, no frame longer than a twentieth of a second. Where the machine cannot keep up it is left:
 // a letter that is there at once is better than one that comes in jerks.
-function play(end, post, each) {
+function play(way, each) {
   const mine = ++token;
   return new Promise((done, not) => {
     let t = 0, was = 0, behind = 0;
@@ -542,8 +571,8 @@ function play(end, post, each) {
       if (behind > 350 && !SOFT) { plane.show(false); plane = null; return not(new Error('slow')); }
       was = now;
       if (each) each(t);
-      if (t >= end) { plane.draw(end, post); return done(); }
-      plane.draw(t, post); raf = requestAnimationFrame(tick);
+      if (t >= way.end) { plane.draw(way.end, way); return done(); }
+      plane.draw(t, way); raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
   });
@@ -555,12 +584,13 @@ async function come() {
   plane.lay(); plane.show(true);
   try {
     let near = false;
-    await play(COME.end, false, (t) => { lamps(t); if (!near && t > COME.shade) { near = true; letter.classList.add('is-near'); } });
-    letter.classList.remove('is-away');                   // the page's own under the last picture of it, and then the picture goes
-    await frames(2);
+    await play(COME, (t) => { lamps(t, COME); if (!near && t > COME.shade) { near = true; letter.classList.add('is-near'); } });
+    await landed();
   } catch (e) { if (e.message === 'left') return; }
   rest();
 }
+// the page's own letter under the last picture of it, and then the picture goes
+const landed = () => { letter.classList.remove('is-away'); return frames(2); };
 // it goes: folded, round and into the letterbox, while the mail opens
 async function post(e) {
   if (busy || !plane || plane.lost || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -570,10 +600,10 @@ async function post(e) {
   const to = Object.assign(document.createElement('a'), { href: e.currentTarget.href, hidden: true });
   setTimeout(() => { document.body.appendChild(to); to.click(); to.remove(); }, GO.mail);
   try {
-    plane.lay(); plane.show(true); plane.draw(0, true);
+    plane.lay(); plane.show(true); plane.draw(0, GO);
     await frames(2);
     letter.classList.add('is-away');
-    await play(GO.end, true);
+    await play(GO);
     plane.show(false);
   } catch (err) { if (err.message !== 'left') rest(); return; }
   // Another one comes once he is back from the mail, or, where nothing came over the page, in a while.
@@ -585,47 +615,148 @@ async function post(e) {
 }
 
 // the lane's lamps: the street's, then the house's
-let dusk = false; const on = [false, false], darks = [...document.querySelectorAll('.view__dark')];
-function lamps(t) {
+let dusk = false, on = [false, false];
+function lamps(t, way) {
   if (!dusk) return;
-  COME.lamps.forEach((at, i) => { if (!on[i] && t >= at) { on[i] = true; darks[i].addEventListener('animationend', () => darks[i].classList.add('is-out')); darks[i].classList.add('is-lit'); } });
+  way.lamps.forEach((at, i) => { if (!on[i] && t >= at) { on[i] = true; darks[i].addEventListener('animationend', () => darks[i].classList.add('is-out'), { once: true }); darks[i].classList.add('is-lit'); } });
 }
+// what the lane is without them
+const unlit = () => Promise.all(darks.map((d) => { const m = /url\("?(.+?)"?\)/.exec(getComputedStyle(d).backgroundImage), im = new Image(); im.src = m[1]; return im.decode(); }));
+const shown = () => (photo.complete ? Promise.resolve() : new Promise((r) => { photo.addEventListener('load', r); photo.addEventListener('error', r); })).then(() => photo.decode());
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, frozen = num('t') ?? num('post');
-const fonts = document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 30px Caveat'), wait(1500)]) : Promise.resolve();
-const written = () => { whole(); hand(); }, inked = fonts.then(written, written);
-const due = () => html.classList.remove('is-due');
-
-// (come after the page has stopped waiting for this, it leaves the letter where it stands, and only makes ready to post it)
-const tardy = !html.classList.contains('is-due');
-if (reduce || query.has('still')) { due(); } else if (tardy) {
-  inked.then(async () => { const p = engine(); await p.load(); plane = p; }).catch((e) => console.info(e.message));
-} else {
-  const guard = setTimeout(() => { due(); view.classList.remove('is-dark'); rest(); }, 5000);
-  letter.classList.add('is-away'); view.classList.add('is-dark'); due();
-  // the lane, before its lamps are on
-  const maps = darks.map((d) => { const m = /url\("?(.+?)"?\)/.exec(getComputedStyle(d).backgroundImage), im = new Image(); im.src = m[1]; return im.decode(); });
-  const lane = Promise.all([photo.complete ? 0 : new Promise((r) => { photo.addEventListener('load', r); photo.addEventListener('error', r); }), ...maps]).then(() => photo.decode()).catch(() => {}).then(() => { dusk = true; view.classList.remove('is-dark'); view.classList.add('is-dusk'); });
-  const seen = document.hidden ? new Promise((r) => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
-  const can = (async () => { await inked; const p = engine(); await p.load(); plane = p; return true; })().catch((e) => { console.info(e.message); return false; });
-  (async () => {
-    await seen;
-    // The letter waits for the lane, not for long; and for the plane, not for long either.
-    const ok = await Promise.race([Promise.all([can, Promise.race([lane, wait(900)])]).then(([c]) => c), wait(1500).then(() => false)]);
-    if (frozen != null && ok) { clearTimeout(guard); plane.show(true); plane.draw(frozen, query.has('post')); darks.forEach((d) => d.classList.add('is-out')); if (query.has('t') && frozen > COME.shade) letter.classList.add('is-near'); html.classList.add('is-set'); return; }
-    if (ok) await come(); else { letter.classList.add('is-plain'); letter.classList.remove('is-away'); }
-    clearTimeout(guard); lamps(9); lane.then(() => lamps(9));
-    setTimeout(() => letter.classList.remove('is-plain'), 900);
-    html.classList.add('is-set');
-  })();
-}
-if (!reduce && !query.has('still')) {
+const written = () => { whole(); hand(); };
+const inked = () => (document.fonts && document.fonts.load ? Promise.race([document.fonts.load('500 30px Caveat'), wait(1500)]) : Promise.resolve()).then(written, written);
+// what is the same wherever it is: the press, and the window that changes. What is on its way then is there at once, and the letter is laid
+// again, and the plane for the next time.
+function wire() {
   $('[data-post]').addEventListener('click', post);
-  window.addEventListener('pageshow', (e) => { if (e.persisted) rest(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted && !letter.closest('[inert]')) rest(); });
 }
-// the window changes: what is on its way is there at once, and the letter is laid again, and the plane for the next time
-if (typeof ResizeObserver === 'function') {
+function watch(settle) {
+  if (typeof ResizeObserver !== 'function') return;
   let first = true, later = 0;
-  new ResizeObserver(() => { if (first) { first = false; return; } if (busy) rest(); clearTimeout(later); later = setTimeout(() => { written(); if (plane && !busy && !plane.lost) plane.lay(); }, 250); }).observe(scene);
+  new ResizeObserver(() => { if (first) { first = false; return; } if (busy) settle(); clearTimeout(later); later = setTimeout(() => { written(); if (plane && !busy && !plane.lost) plane.lay(); }, 250); }).observe(scene);
 }
-window.__contact = { get plane() { return plane; }, come, COME, GO };
+
+/* ── the page by itself ───────────────────────────────────────────── */
+function page() {
+  take(document.body);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, still = reduce || query.has('still'), frozen = num('t') ?? num('post');
+  const ready = inked(), due = () => html.classList.remove('is-due');
+  // (come after the page has stopped waiting for this, it leaves the letter where it stands, and only makes ready to post it)
+  const tardy = !html.classList.contains('is-due');
+  if (still) { due(); } else if (tardy) {
+    ready.then(async () => { const p = engine(); await p.load(); plane = p; }).catch((e) => console.info(e.message));
+  } else {
+    const guard = setTimeout(() => { due(); view.classList.remove('is-dark'); rest(); }, 5000);
+    letter.classList.add('is-away'); view.classList.add('is-dark'); due();
+    // the lane, before its lamps are on
+    const lane = Promise.all([shown(), unlit()]).catch(() => {}).then(() => { dusk = true; view.classList.remove('is-dark'); view.classList.add('is-dusk'); });
+    const seen = document.hidden ? new Promise((r) => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve();
+    const can = (async () => { await ready; const p = engine(); await p.load(); plane = p; return true; })().catch((e) => { console.info(e.message); return false; });
+    (async () => {
+      await seen;
+      // The letter waits for the lane, not for long; and for the plane, not for long either.
+      const ok = await Promise.race([Promise.all([can, Promise.race([lane, wait(900)])]).then(([c]) => c), wait(1500).then(() => false)]);
+      if (frozen != null && ok) { clearTimeout(guard); plane.show(true); plane.draw(frozen, query.has('post') ? GO : COME); darks.forEach((d) => d.classList.add('is-out')); if (query.has('t') && frozen > COME.shade) letter.classList.add('is-near'); html.classList.add('is-set'); return; }
+      if (ok) await come(); else { letter.classList.add('is-plain'); letter.classList.remove('is-away'); }
+      clearTimeout(guard); lamps(9, COME); lane.then(() => lamps(9, COME));
+      setTimeout(() => letter.classList.remove('is-plain'), 900);
+      html.classList.add('is-set');
+    })();
+  }
+  if (!still) wire();
+  watch(rest);
+  // (the address of a page that led here in the same document, come back to after this one was loaded anew: that page is loaded)
+  window.addEventListener('popstate', () => { if (!/\/contact\/$/.test(location.pathname)) { history.replaceState({ ...history.state, back: true }, ''); location.reload(); } });
+}
+
+/* ── the page under home's last stop ──────────────────────────────── */
+// There is no going from one page to the other there, with the wait there is in it: this one is laid under that one, made ready while he
+// reads, and when he asks for it what he sees becomes it. The day over the lake goes down into the evening, the village rises in
+// front of it, and the one plane flies on from there and is the letter here.
+//   const C = await beside(el, calm)  el: this page's .scene in a box of its own, laid out, under all that is on the window; calm():
+//                                    when nothing moves there, for each thing that takes a moment
+//   C.prime(home)                    all of the way worked out and drawn once beforehand
+//   await C.come(home)               home: { perch, draw(t, way) }  where its plane hangs, and what it draws t seconds after it is left
+//   await C.leave(home)              and back again, with him who goes back
+//   C.stand(yes)                     it is there, or under, at once
+export async function beside(el, calm) {
+  take(el);
+  const slot = $('.view__frame'), near = document.createElement('div'), air = document.createElement('i'), file = (n, w) => `${new URL(n, import.meta.url).href} ${w}w`;
+  const files = (tag, ws) => ws.map((w) => file(`near-${tag}-${w}.webp`, w)).join(', ');
+  near.className = 'view view--near'; air.className = 'view__air';
+  near.innerHTML = `<div class="view__frame"><picture><source media="(min-aspect-ratio: 8/5)" srcset="${files('d', [1440, 2048, 2880])}" sizes="100vw"><source media="(min-aspect-ratio: 9/10)" srcset="${files('m', [900, 1350, 1850])}" sizes="100vw"><img class="view__photo" src="${new URL('near-m-1350.webp', import.meta.url).href}" srcset="${files('m', [900, 1350, 1850])}" sizes="81vh" alt="" decoding="async" draggable="false"></picture></div>`;
+  slot.append(air); view.after(near);
+  await Promise.all([shown(), unlit(), $('img', near).decode()]);
+  dusk = true; view.classList.add('is-dusk');
+  await calm(); await inked();
+  await calm(); const p = engine(); await p.load(calm); plane = p;
+  letter.classList.add('is-away');                         // (it is not there until the plane is)
+  wire();
+  const title = $('.words__title'), lead = $('.words__lead'), foot = $('.foot'), pics = $('.view__frame', near);
+  let list = [], clock = null;
+  // The page's own pieces move by the browser's animations and the pictures by the same clock, so none of them is ever ahead of another.
+  function start(from, back) {
+    list.forEach((a) => a.cancel());
+    // (all of the village from under the window: its highest is a gable .38 of the frame down)
+    const rise = view.offsetHeight - pics.offsetTop - .378 * pics.offsetHeight, move = (el, [a, b], frames, easing) => el.animate(frames, { delay: a * 1000 * SLOW, duration: (b - a) * 1000 * SLOW, easing, fill: 'both' });
+    clock = scene.animate([], { duration: FLY.end * 1000 * SLOW, fill: 'both' });
+    list = [clock,
+      move(view, FLY.dusk, [{ opacity: 0 }, { opacity: 1 }], 'cubic-bezier(.45, .05, .55, .95)'),
+      move(pics, FLY.near, [{ transform: `translate3d(0, ${rise.toFixed(1)}px, 0)` }, { transform: 'none' }], 'cubic-bezier(.33, .02, .16, 1)'),
+      move(near, FLY.whole, [{ opacity: 1 }, { opacity: 0 }], 'linear'), move(air, FLY.whole, [{ opacity: 1 }, { opacity: 0 }], 'linear'),
+      move(title, FLY.title, [{ opacity: 0, transform: 'translateY(34px)' }, { opacity: 1, transform: 'none' }], 'cubic-bezier(.2, .7, .3, 1)'),
+      move(lead, FLY.lead, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 'cubic-bezier(.2, .7, .3, 1)'),
+      move(foot, FLY.foot, [{ opacity: 0 }, { opacity: 1 }], 'ease'), move($('.plane'), FLY.hand, [{ opacity: 0 }, { opacity: 1 }], 'linear')];
+    for (const a of list) { a.playbackRate = back || 1; a.currentTime = from * 1000 * SLOW; }
+  }
+  const finish = () => { list.forEach((a) => a.cancel()); list = []; near.hidden = air.hidden = true; lamps(9, FLY); };
+  const now = () => (clock.currentTime || 0) / 1000 / SLOW;
+  let done = null;
+  watch(() => { if (done) done(); else rest(); });
+  const run = (each, over) => new Promise((ok) => {
+    const mine = ++token; let was = 0, behind = 0;
+    done = () => { if (!done) return; done = null; token++; cancelAnimationFrame(raf); ok(); };
+    const tick = (at) => {
+      if (mine !== token) return;
+      const t = now();
+      if (was) behind += Math.max(0, at - was - 90); was = at;
+      if (plane.lost || document.hidden || (behind > 450 && !SOFT) || over(t)) return done();
+      each(t); raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  });
+  return {
+    FLY,
+    prime(home) { plane.from(home.perch); plane.draw(.6, FLY); },
+    stand(yes) { finish(); rest(); letter.classList.toggle('is-away', !yes); host.classList.toggle('is-under', !yes); host.inert = !yes; },
+    async come(home) {
+      busy = true; on = [false, false]; near.hidden = air.hidden = false;
+      for (const d of darks) d.classList.remove('is-lit', 'is-out');
+      letter.classList.add('is-away'); letter.classList.remove('is-near');
+      const way = plane.from(home.perch);
+      start(0); host.classList.remove('is-under');
+      let close = false; plane.show(true);
+      await run((t) => {
+        lamps(t, FLY); plane.draw(t, FLY);
+        if (t < FLY.dusk[1] + .03) home.draw(t, way, t < FLY.hand[1] + .02);
+        if (!close && t > FLY.shade) { close = true; letter.classList.add('is-near'); }
+      }, (t) => t >= FLY.end);
+      if (!plane.lost) plane.draw(FLY.end, FLY);
+      await landed();
+      finish(); rest(); host.inert = false;
+    },
+    async leave(home) {
+      const dark = $('.letter__shadow'); dark.style.transition = 'none'; setTimeout(() => { dark.style.transition = ''; }, 300);
+      rest(); busy = true; host.inert = true; near.hidden = air.hidden = false;
+      letter.classList.add('is-away'); const way = plane.from(home.perch);
+      start(.86, -1.15); on = [true, true]; plane.show(true);
+      await run((t) => { t = Math.max(0, t); plane.draw(t, FLY); if (t < FLY.dusk[1] + .06) home.draw(t, way, t < FLY.hand[1] + .02); }, (t) => t <= 0);
+      home.draw(0, way, true); host.classList.add('is-under'); finish(); rest(); letter.classList.add('is-away');
+    },
+  };
+}
+
+if (html.classList.contains('is-contact')) page();
+window.__contact = { get plane() { return plane; }, come, COME, GO, FLY };
