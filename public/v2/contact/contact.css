@@ -1,0 +1,165 @@
+/* ArtiCYa v2, Contact: a letter in a village lane at dusk. The lane is one photograph (IMG_4739, as it is; design/rebuild/
+   tools/contact/lane.py gives it less day and more of its own lamps), the words are in its sky, and the addresses are written on a
+   letter that has come as a paper plane and keeps its folds. All of it is laid here, as it stands without script; contact.js
+   brings the letter in, lights the lamps, and posts it. The bar, the type, the hand and the footer are v2.css's. */
+
+html, .contact { background: #292E44; }                    /* the road's own colour: what is under the page, and Safari's lower bar */
+.contact { color: var(--cloud); }
+.contact :focus-visible { outline-color: var(--cloud); }
+.contact .nav { position: absolute; color: var(--cloud); padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
+.contact .nav ul a::after { background: var(--cloud); }
+/* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge: the sky's own blue there */
+@supports (-webkit-touch-callout: none) {
+  .contact .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #4B65A7 linear-gradient(90deg, #526BAE, #4E67A9 25%, #4A63A6 50%, #4962A4 75%, #4A63A6); pointer-events: none; }
+}
+
+/* The scene is as high as the window with the browser's bars put away; what is read is laid in what they leave of it. */
+.scene {
+  --ts: min(20.5vw, 11.4svh);                              /* the title's size, and where the words under it end */
+  --we: calc(var(--nav-h) + .6svh + .94 * var(--ts) + 10px + 4.5 * var(--body));
+  position: relative;
+  isolation: isolate;
+  min-height: 100lvh;
+  overflow: hidden;
+}
+
+/* ── the photograph ──────────────────────────────────────────────── */
+/* .view__frame is the whole frame of the photograph, 3 : 4, whichever part of it the file holds: contact.js finds the letterbox in it.
+   In a window higher than wide it is 1.08 of it high, or 1.33 of it wide, its foot on the window's, or lower where the window is short:
+   the street's lamp, at .4014 of it, stands .043 of it under the words. A quarter of it is out of the window at the left, the cables with it. In a
+   wide window it is as wide as the window, the letterbox at 85% of the height, the street's lamp over the title (in a window nearer to
+   a square under the words), and in a low one the mountains' line still in it. */
+.view { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(#4862A3, #4C66A2 24%, #4C5A82 38%, #2E3652 47%, #35333C 60%, #2D2E3C 76%, #292E44); }
+.view__frame {
+  --ph: max(108lvh, 177.8vw);
+  --pw: calc(var(--ph) * .75);
+  position: absolute;
+  top: min(0px, max(calc(100lvh - var(--ph)), calc(var(--we) - .3584 * var(--ph))));
+  left: calc(-1 * min(var(--pw) * .25, var(--pw) - 100vw));
+  width: var(--pw);
+  height: var(--ph);
+}
+.view__photo, .view__dark { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.view__photo { max-width: none; }
+/* what the lane is without its lamps: the street's two light the left .52 of the frame, the house's the right .63 */
+.view__dark { display: none; width: 52%; mix-blend-mode: multiply; background: url(dark-m-a.webp) 0 0 / 192.31% 100% no-repeat; }
+.view__dark[data-lamps="b"] { left: 37%; width: 63%; background: url(dark-m-b.webp) 100% 0 / 158.73% 100% no-repeat; }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
+  .scene { --ts: min(11.5vw, 20svh); --we: calc(var(--nav-h) + 3.9svh + .94 * var(--ts) + 3 * var(--body)); }
+  .view__frame { --ph: 133.34vw; --pw: 100vw; top: min(0px, max(calc(85svh - 100.87vw), calc(var(--we) + 34px - 53.52vw))); left: 0; }
+}
+@media (min-width: 560px) and (min-aspect-ratio: 6/5) {
+  .view__frame { top: max(min(calc(85svh - 100.87vw), calc(72px - 53.52vw)), calc(8svh - 57.55vw)); }
+}
+@media (min-aspect-ratio: 8/5) {                          /* the file of the photograph's rows 1180 to 6980: enough of it there */
+  .view__photo, .view__dark { top: 14.633%; height: 71.925%; }
+  .view__dark { background-image: url(dark-d-a.webp); }
+  .view__dark[data-lamps="b"] { background-image: url(dark-d-b.webp); }
+}
+.view__photo, .view__dark { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+
+/* ── the words ───────────────────────────────────────────────────── */
+.scene__in {
+  display: grid;
+  grid-template: "words" auto "." minmax(22px, 1fr) "letter" auto / minmax(0, 1fr);
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + .6svh) max(var(--gutter), env(safe-area-inset-right)) 62px max(var(--gutter), env(safe-area-inset-left));
+}
+.words { grid-area: words; }
+.words__title {
+  width: fit-content;
+  margin: 0 0 10px -.045em;
+  font-family: var(--display);
+  font-weight: 740;
+  font-stretch: 114%;
+  letter-spacing: -.045em;
+  line-height: .94;
+  font-size: var(--ts);
+  white-space: nowrap;
+}
+.words__lead { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
+@media (max-width: 374px) { .contact { --body: 16px; } }
+@media (max-width: 340px) { .scene { --we: calc(var(--nav-h) + .6svh + .94 * var(--ts) + 10px + 6 * var(--body)); } .view__frame { left: calc(100vw - var(--pw)); } .contact .foot { column-gap: 6px; font-size: 12px; } }
+
+/* ── the letter ──────────────────────────────────────────────────── */
+/* --u is a hundredth of its width: all that is on it is in that measure, so it is one thing whatever its size */
+.letter {
+  --lw: min(100vw - 32px, 57svh);
+  --u: calc(var(--lw) / 100);
+  grid-area: letter;
+  position: relative;
+  justify-self: center;
+  width: var(--lw);
+  height: calc(var(--lw) / 1.74);
+  margin: 0 -4px;
+  transform: rotate(-1.6deg);
+  color: #5E420F;                                          /* the postcards' ink, a shade deeper: this paper is in the evening's shade */
+  font-family: var(--hand);
+  font-weight: 500;
+}
+.letter__shadow, .letter__sheet { position: absolute; inset: 0; border-radius: 2px; }
+.letter__shadow { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .60), 0 6px 18px rgba(0, 0, 0, .35); }
+.letter__sheet { padding: calc(var(--u) * 3.7) calc(var(--u) * 5.8) 0; background: #EAE2D0 url(paper.webp) 0 0 / 100% 100% no-repeat; }
+.letter__title, .letter__line { position: relative; }
+.letter__title { margin: 0; font-weight: 500; font-size: calc(var(--u) * 11.8); line-height: 1; white-space: nowrap; color: var(--sepia-deep); transform: rotate(-.9deg); transform-origin: 0 60%; }
+.letter__lines { margin: calc(var(--u) * .9) 0 0; padding: 0; list-style: none; }
+.letter__line { font-size: calc(var(--u) * 7.8); line-height: calc(var(--u) * 12.3); white-space: nowrap; transform-origin: 0 50%; }
+.letter__line:nth-child(1) { transform: rotate(-.5deg); }
+.letter__line:nth-child(2) { transform: rotate(.35deg); }
+.letter__line:nth-child(3) { transform: rotate(-.3deg); }
+/* the address is as high as its line, for the finger. Its label is painted after it: selected, the address's highlight would cut the
+   label's last letters off. */
+.letter__line span { position: relative; z-index: 1; }
+.letter__line a { position: relative; display: inline-block; padding: 0 .18em; margin: 0 -.18em; color: var(--sepia-deep); text-decoration: underline 1.5px rgba(53, 37, 9, .75); text-underline-offset: .18em; }
+.letter__line a.is-hand { text-decoration: none; }
+.letter__line a:focus-visible { outline-color: var(--sepia-deep); outline-offset: -1px; }
+.letter__stamp { position: absolute; right: calc(var(--u) * 5.4); top: calc(var(--u) * 4.4); width: calc(var(--u) * 9.6); height: auto; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.letter ::selection { background: var(--sun); color: var(--sepia-deep); }
+
+.contact .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 56px); z-index: 1; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
+
+/* ── on its way (contact.js) ─────────────────────────────────────── */
+.plane { display: none; position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
+.view__photo { transition: opacity .28s ease; }
+:is(.is-due, .is-dark) .view__photo { opacity: 0; }
+/* the lamps: they take a few tries, as such lamps do */
+.is-dusk .view__dark { display: block; }
+.is-dusk .view__dark.is-out { display: none; }
+.view__dark.is-lit { animation: lamp .46s linear both; }
+@keyframes lamp { 0% { opacity: 1; } 9% { opacity: .30; } 18% { opacity: .88; } 33% { opacity: .16; } 43% { opacity: .46; } 60% { opacity: .12; } 100% { opacity: 0; } }
+.letter__shadow { transition: opacity .2s ease; }
+.is-due :is(.letter__sheet, .letter__shadow), .letter.is-away .letter__sheet, .letter.is-away:not(.is-near) .letter__shadow { opacity: 0; }
+/* (while it is away, nothing of it is there to be pressed) */
+.letter.is-away { pointer-events: none; }
+/* it could not be folded here: it comes in as it is */
+.letter.is-plain { animation: plain .62s var(--ease-out) both; }
+@keyframes plain { from { opacity: 0; transform: translate(7vw, -5svh) rotate(5deg); } to { opacity: 1; transform: rotate(-1.6deg); } }
+/* the hand's two strokes under an address, and once more under the pointer */
+.letter__ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) { .letter__line a:hover .letter__ink path { animation: ink .4s cubic-bezier(.45, 0, .3, 1); } }
+@keyframes ink { from { stroke-dasharray: 0 1.05; } to { stroke-dasharray: 1.05 0; } }
+
+/* ── wider than high ─────────────────────────────────────────────── */
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
+  .scene__in { padding-top: calc(var(--nav-h) + 1.5svh); padding-bottom: calc(68px + 5.4svh); }
+  .words__title { margin-bottom: 2.4svh; }
+  .letter { --lw: min(35.4vw, 60.5svh, 104svh - 294px); justify-self: start; margin: 0 0 0 1.2vw; }
+  .letter__sheet { padding: calc(var(--u) * 5.6) calc(var(--u) * 8.4) 0; }
+  .letter__title { font-size: calc(var(--u) * 12.8); }
+  .letter__line { font-size: calc(var(--u) * 7.55); line-height: calc(var(--u) * 10.6); }
+  .letter__stamp { right: calc(var(--u) * 6.2); top: calc(var(--u) * 5.2); width: calc(var(--u) * 8.4); }
+  .contact .foot { top: calc(100svh - 70px); min-height: 68px; }
+}
+/* a tablet held upright: room beside the letter for the letterbox */
+@media (min-width: 600px) and (max-aspect-ratio: 9/10) {
+  .letter { --lw: min(52vw, 57svh); justify-self: start; margin: 0; }
+}
+/* a phone on its side: the words at the left, the letter at the right */
+@media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) {
+  .scene { --ts: min(9.4vw, 22svh); }
+  .scene__in { grid-template: "words letter" 1fr / minmax(0, 1fr) auto; column-gap: 3vw; padding-top: calc(var(--nav-h) + .5svh); padding-bottom: 52px; }
+  .words__title { margin-bottom: 8px; }
+  .words__lead { font-size: 16px; line-height: 1.4; }
+  .letter { --lw: min(45vw, 104svh); align-self: center; margin: 0; }
+  .contact .foot { top: calc(100svh - 48px); min-height: 46px; }
+}
