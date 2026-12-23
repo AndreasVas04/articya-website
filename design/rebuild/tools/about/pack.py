@@ -1,65 +1,36 @@
-# The renders of scene.py as the page has them: python pack.py <folder of the renders> <folder for the files> [small]
-#   rig-<width>, rows-<d|m>, machine-d     the layer as the last sun has it, with its alpha  (d: a desktop, m: a phone)
-#   …-lights                  greys one under another, each the root of one light on it
-#   …-dye                     rows and machine: what colour everything is, for the lights to fall on
-#   rig-ray.webp              how far from its place on a flat screen each place of the film falls on this one (red across, green down)
-# and prints the numbers about.js has.
-import os, sys, cv2, numpy as np, OpenEXR
+# The files of the set for the page.  python pack.py <folder> <folder for them>  (after compose.py; reads set.png, machine.png and
+# {left,right,bulbs,sky,lamp}.png)
+import cv2, numpy as np, os, sys
 from PIL import Image
-SRC, OUT = sys.argv[1:3]; SMALL = len(sys.argv) > 3
-LUM = np.array([.2126, .7152, .0722], np.float32)
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from crop import CROP, PHONE
-FILM = dict(x=0., z=-.085, w=2.74, a=1.224, key=.016)         # where on the sheet the picture is thrown, m; its shape; how much shorter it is on the projector's side
-lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4).astype(np.float32); scr = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055).astype(np.float32)
-def read(n):
-    a = cv2.imread(f'{SRC}/{n}.png', -1); return cv2.cvtColor(a, cv2.COLOR_BGRA2RGBA).astype(np.float32) / (65535 if a.dtype == np.uint16 else 255)
-def exr(n):
-    f = OpenEXR.File(f'{SRC}/{n}.exr'); c = f.channels(); k = next(iter(c)); p = c[k].pixels
-    return p[..., :3].astype(np.float32) if p.ndim == 3 else np.dstack([c[x].pixels for x in 'RGB']).astype(np.float32)
-def save(a, name, q=80, **k): f = os.path.join(OUT, name); Image.fromarray(a).save(f, 'WEBP', quality=q, method=6, **k); print('  ', name, a.shape[1::-1], os.path.getsize(f) // 1024, 'KB')
-def fit(a, w): h = round(a.shape[0] * w / a.shape[1]); return a if a.shape[1] <= w else cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
-u8 = lambda a: (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
-def bleed(c, a, n=7):
-    """the colours at an outline go on a little under the alpha, or the void's would show at the edges"""
-    c = c * (a > .04)[..., None]; w = (a > .04).astype(np.float32)
-    for _ in range(n): k = cv2.GaussianBlur(c, (0, 0), 1.6), cv2.GaussianBlur(w, (0, 0), 1.6); new = (w < .5) & (k[1] > .02); c[new] = (k[0] / np.maximum(k[1], 1e-4)[..., None])[new]; w[new] = 1
-    return c
-knee = lambda L: np.where(L > .78, .78 + .22 * np.tanh((L - .78) / .22), L)
-
-# ── the sheet, its poles, ropes and bulbs ──
-x0, x1, y0, y1 = CROP['rig']; sun, sky, beam, bulbs, mask = (read('rig-' + n) for n in ('sun', 'sky', 'beam', 'bulbs', 'mask')); H, W = sun.shape[:2]
-sheet = np.clip(mask[..., 0] * mask[..., 3], 0, 1); solid = cv2.erode((sheet > .98).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
-L = lin(sun[..., :3]); gain = .66 / np.median((L @ LUM)[solid]); rgb = bleed(scr(knee(L * gain)), sun[..., 3])
-for w, q in ((1400, 82), (2100, 78)): save(np.dstack([u8(fit(rgb, w)), u8(fit(sun[..., 3], w))]), f'rig-{w}.webp', q, alpha_quality=92)
-def lum(p): return bleed((lin(p[..., :3]) @ LUM)[..., None].repeat(3, 2), p[..., 3])[..., 0]
-def flat(l):
-    """without how the light falls off from one side to the other: what is left is the cloth's own"""
-    s = W * .16; m = solid.astype(np.float32); return l / np.maximum(cv2.GaussianBlur(l * m, (0, 0), s) / np.maximum(cv2.GaussianBlur(m, (0, 0), s), 1e-3), 1e-4)
-ls, lb, lg = lum(sky), lum(beam), lum(bulbs); away = np.clip(lb / np.median(lb[solid]) / .45, 0, 1); lb = away * np.where(solid, flat(lb), np.minimum(lb / np.median(lb[solid]), 1.2)) / 1.25; print('beam on the cloth: p2 %.2f p50 %.2f p98 %.2f' % tuple(np.percentile(lb[solid] * 1.25, (2, 50, 98))))
-greys = [np.sqrt(np.clip(ls / np.percentile(ls[solid], 97), 0, 1)), np.sqrt(np.clip(lb, 0, 1)), np.sqrt(np.clip(lg / np.percentile(lg[solid], 99.6), 0, 1)), sheet]
-save(u8(np.vstack([fit(g.astype(np.float32), 1300) for g in greys])), 'rig-lights.webp', 82)
-r = exr('rig-ray') * 4 - 2; H, W = r.shape[:2]; cloth = cv2.erode(cv2.resize(sheet.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA), np.ones((3, 3), np.uint8)); fx, fz = r[..., 0], r[..., 2]; f = FILM; h = f['w'] / f['a']; X = x0 + (np.arange(W) + .5) / W * (x1 - x0); Z = y1 - (np.arange(H) + .5) / H * (y1 - y0); X, Z = np.meshgrid(X, Z)
-qx = (fx - f['x']) / f['w'] + .5; k = 1 - f['key'] * (fx - f['x']) / (f['w'] / 2); qy = .5 + (f['z'] - fz) / h * k
-dx, dy = qx - ((X - f['x']) / f['w'] + .5), qy - (.5 + (f['z'] - Z) / h); ok = (cloth > .99).astype(np.float32)
-def fill(d):
-    v = np.where(ok > 0, d, 0).astype(np.float32); w = ok.copy(); out = v.copy()
-    for s in (2, 6, 18, 60, 200): b = cv2.GaussianBlur(w, (0, 0), s); m = (w == 0) & (out == 0) & (b > 1e-3); out[m] = (cv2.GaussianBlur(v, (0, 0), s) / np.maximum(b, 1e-6))[m]
-    return cv2.GaussianBlur(out, (0, 0), 1.2)
-dx, dy = fill(dx), fill(dy); print('ray: across %.4f to %.4f, down %.4f to %.4f of the film' % (dx[ok > 0].min(), dx[ok > 0].max(), dy[ok > 0].min(), dy[ok > 0].max())); RAY = .04
-save(np.dstack([u8(fit(dx.astype(np.float32), 640) / RAY / 2 + .5), u8(fit(dy.astype(np.float32), 640) / RAY / 2 + .5), np.zeros_like(u8(fit(dx.astype(np.float32), 640)))]), 'rig-ray.webp', 100, lossless=True)
-
-# ── what stands on the ground ──
-def part(a, name, to):                                       # the part of a layer a phone has
-    if to != 'm' or name not in PHONE: return a
-    (x0, x1, y0, y1), (l, r, f, t) = CROP[name], PHONE[name]; H, W = a.shape[:2]; return a[round((y1 - t) / (y1 - y0) * H):round((y1 - f) / (y1 - y0) * H), round((l - x0) / (x1 - x0) * W):round((r - x0) / (x1 - x0) * W)]
-for name, out, sizes, lights in (('rows', 'rows', (('d', 2400), ('m', 1300)), ('sky', 'screen', 'bulbs')), ('projector', 'machine', (('d', 1000),), ('sky', 'screen', 'lamp'))):
-    if not all(os.path.exists(f'{SRC}/{name}-{n}.png') for n in ('sun', 'dye', *lights)): print('   (no', name, 'yet)'); continue
-    sun, dye = read(f'{name}-sun'), read(f'{name}-dye'); al = sun[..., 3]; d = dye[..., :3].copy(); passes = {n: read(f'{name}-{n}') for n in lights}
-    if 'lamp' in lights: hot = (lin(passes['lamp'][..., :3]) @ LUM > .9) & (d @ LUM < .01); d[hot] = (.95, .62, .34)
-    rgb = bleed(scr(knee(lin(sun[..., :3]) * gain)), al); dc = bleed(d, al); g = []
-    for n in lights:
-        l = (lin(passes[n][..., :3]) @ LUM) / np.maximum(d @ LUM, .012); l = bleed(l[..., None].repeat(3, 2).astype(np.float32), al)[..., 0]; top = np.percentile(l[al > .98], 99.6 if n != 'lamp' else 99.0); print(f'   {name} {n}: 1 is {top:.3f}'); g.append(np.sqrt(np.clip(l / top, 0, 1)))
-    for to, w in sizes:
-        P = lambda a: part(a, name, to); save(np.dstack([u8(fit(P(rgb), w)), u8(fit(P(al), w))]), f'{out}-{to}.webp', 80, alpha_quality=92); save(u8(scr(fit(P(dc), round(w * .5)))), f'{out}-{to}-dye.webp', 72)
-        save(u8(np.vstack([fit(P(x).astype(np.float32), round(w * .72)) for x in g])), f'{out}-{to}-lights.webp', 80)
-print('CROP', CROP, 'FILM', FILM, 'RAY', RAY, 'gain', round(float(gain), 3))
+D, OUT = sys.argv[1] + '/', sys.argv[2]; K = 3840 / 7.9
+CROP = {'d': (-6.0, 1.9, -1.04, 3.394), 'm': (-2.2, 2.2, -1.04, 3.394), 'machine': (-4.06, -2.62, -.95, .96)}
+def wider(a, b=None):
+    # the meadow goes on past the picture's right edge as it does past the left pole (b: the light that is there what this one is here)
+    f = a.shape[1] / 7.9; b = a if b is None else b; W = int(round(8.4 * f)); o = np.zeros((a.shape[0], W) + a.shape[2:], np.float32); o[:, :a.shape[1]] = a; x = np.arange(W) / f - 6; j = np.clip(np.round((-x + 6) * f).astype(int), 0, a.shape[1] - 1); t = np.clip((x - 1.80) / .09, 0, 1); t = (t * t * (3 - 2 * t)).reshape((1, W) + (1,) * (a.ndim - 2)); return o * (1 - t) + b[:, j] * t
+def cut(a, c): f = a.shape[0] / 4.444; x0, x1, z0, z1 = c; return a[int(round((3.394 - z1) * f)):int(round((3.394 - z0) * f)), int(round((x0 + 6) * f)):int(round((x1 + 6) * f))]
+def save(a, n, q, **k): i = Image.fromarray(a); p = os.path.join(OUT, n); i.save(p, 'WEBP', quality=q, method=6, **k); print(n, i.size, os.path.getsize(p) // 1024, 'KB')
+def colour(f, c, w, q, n):
+    a = cut(wider(cv2.cvtColor(cv2.imread(f, cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)), c).astype(np.float32); al = a[..., 3:] / 255; h = round(a.shape[0] * w / a.shape[1]); p = cv2.resize(np.dstack([a[..., :3] * al, a[..., 3]]), (w, h), interpolation=cv2.INTER_AREA); A = p[..., 3:]; rgb = p[..., :3] / np.maximum(A / 255, 1e-3)
+    s = (A > 8).astype(np.float32); near = cv2.GaussianBlur(rgb * s, (0, 0), 6) / np.maximum(cv2.GaussianBlur(s, (0, 0), 6)[..., None], 1e-3); rgb = np.where(A > 8, rgb, near)
+    save(np.dstack([rgb, A]).clip(0, 255).round().astype(np.uint8), n, q, alpha_quality=90, exact=True)
+L = {}
+for k in ('left', 'right', 'bulbs', 'sky', 'lamp'):
+    a = cv2.imread(f'{D}{k}.png', cv2.IMREAD_UNCHANGED).astype(np.float32) / 65535; L[k] = cv2.resize(a[..., 1], (2880, 1620), interpolation=cv2.INTER_CUBIC).clip(0, 1) ** 2.2 / .55
+ao = np.clip(L['sky'], .10, 1) ** .6
+MAX = {'left': 1.0, 'right': 1.0, 'bulbs': 2.2, 'lamp': 1.0}                  # what white stands for in each
+for k in MAX: L[k] = L[k] / ao; print(k, 'at most %.2f, 99.5%% %.2f' % (L[k].max(), np.percentile(L[k], 99.5)))
+zz, xx = np.mgrid[0:1620, 0:2880].astype(np.float32) * (7.9 / 2880); zz, xx = 3.394 - zz, xx - 6
+# The hem of the canvas has the light of the picture beside it: strongest at its foot, and from the half it is next to.
+hem = (np.abs(xx) < 1.462) & (zz > .39) & (zz < 2.862); side = np.clip(xx / 1.46 * .5 + .5, 0, 1); up_ = .40 - .10 * np.clip((zz - .5) / 2.25, 0, 1)
+L['left'] = np.where(hem, up_ * (1 - .72 * side), L['left']); L['right'] = np.where(hem, up_ * (1 - .72 * (1 - side)), L['right'])
+# The reels go round, and the light on them does not: one light to a reel, as if it had no holes.
+for (x0, z0), (ax, az), up in (((-2.9838, .6716), (1.2939, .1455), 1.5846), ((-3.4366, .5872), (1.4487, .1689), 1.6775)):
+    u = (xx - x0) / ax; v = (zz - z0 - u * az) / up; r = np.hypot(u, v); face = (r > .045) & (r < .122); disc = np.clip((.1285 - r) / .003, 0, 1)
+    for k in MAX: t = 0 if k == 'lamp' else np.median(L[k][face]); L[k] = L[k] * (1 - disc) + t * disc
+P = {k: wider(L[k], L[{'left': 'right', 'right': 'left'}.get(k, k)]) for k in MAX}; L.update(P); enc = lambda k: np.sqrt(np.clip(L[k] / MAX[k], 0, 1))
+def lights(names, c, w, n, q=82):
+    r = [cut(enc(k) if isinstance(k, str) else np.sqrt(np.clip((L[k[0]] / MAX[k[0]] + L[k[1]] / MAX[k[1]]) / 1.6, 0, 1)), c) for k in names]; h = round(r[0].shape[0] * w / r[0].shape[1]); save((np.vstack([cv2.resize(v, (w, h), interpolation=cv2.INTER_AREA) for v in r]) * 255).round().astype(np.uint8), n, q)
+for w, q in ((2560, 74), (3840, 70)): colour(D + 'set.png', CROP['d'], w, q, f'set-d-{w}.webp')
+for w, q in ((1610, 78), (2140, 76)): colour(D + 'set.png', CROP['m'], w, q, f'set-m-{w}.webp')
+colour(D + 'machine.png', CROP['machine'], 700, 84, 'machine.webp')
+lights(['left', 'right', 'bulbs'], CROP['d'], 1920, 'set-d-lights.webp'); lights(['left', 'right', 'bulbs'], CROP['m'], 1100, 'set-m-lights.webp'); lights([('left', 'right'), 'bulbs', 'lamp'], CROP['machine'], 480, 'machine-lights.webp', 86)

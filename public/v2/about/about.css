@@ -1,19 +1,19 @@
-/* ArtiCYa v2, About: an open-air cinema over a valley. A sheet hangs between two poles before rows of canvas chairs, the sun goes down behind
-   us, the lamps of the villages come on, and the organisation's own pictures are shown on it, one with each part of what is said. The words are in the sky, and
-   rise from behind the mountains as the stars do.
+/* ArtiCYa v2, About: an open-air cinema on a meadow over a valley. The sun has just gone, a projector runs, and the organisation's own
+   photographs are shown on a canvas laced to a frame of poles, while it gets dark and the lamps of the villages come on. The words are in the sky,
+   and rise from behind the mountains as the stars do.
    Laid out first as stills one under the other: that is what stands without script, without WebGL 2 and under reduced motion. about.js
    turns it into the one evening (is-act). The bar, the type and the footer are v2.css's. */
 
 html.is-about, html.is-about body { background: #16203F; }     /* what is under the page, and Safari's lower bar */
 .about { color: var(--cloud); }
-.about .nav { position: absolute; color: var(--ink); }
-.about.is-dark .nav, .about.is-dark .nav ul a { color: var(--cloud); }
-.about.is-dark .nav ul a::after { background: var(--cloud); }
-.about.is-dark :focus-visible { outline-color: var(--cloud); }
+.about .nav { position: absolute; }
+.about .nav, .about .nav ul a { color: var(--cloud); }
+.about .nav ul a::after { background: var(--cloud); }
+.about :focus-visible { outline-color: var(--cloud); }
 /* On an iPhone the evening goes on under Safari's lower bar, and the strip over the page has the sky's colour (v2.css, --chin) */
 @supports (-webkit-touch-callout: none) {
-  html.is-about.is-act body { background: #A5C6E8; transition: background-color .7s linear; }
-  html.is-about.is-act body.is-dark { background: #121A39; }
+  html.is-about.is-act body { background: #35467D; transition: background-color .7s linear; }
+  html.is-about.is-act body.is-night { background: #121A39; }
 }
 
 /* ── the words ───────────────────────────────────────────────────── */
@@ -21,12 +21,14 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .cinema__view { display: none; }
 /* As stills: each as wide as the window, on its foot; its head and foot are clear, so that one goes over into the next (--a, --b: the
    night it stands in at its head, and the next one's). On a phone the words end over the bulbs, on a desktop over the projector, whatever their length. */
-.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 109vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-1-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
+.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 137vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-1-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
 .hour + .hour { padding-top: 11vw; }
-.hour--title { --a: #A5C6E9; --b: #131A3A; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); color: var(--ink); }
+.hour + .hour { isolation: isolate; }
+.hour + .hour::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 34vw; background: linear-gradient(var(--a), transparent); }     /* where a still is taller than its section its head is cut: no edge there */
+.hour--title { --a: #35467D; --b: #131A3A; padding-bottom: 123vw; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); }
 .hour:nth-of-type(3) { --a: #0E1430; --b: #0A1029; background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour:nth-of-type(4) { --a: #0A1029; --b: #0A1029; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
-.hour:nth-of-type(5) { --a: #0A1029; --b: #111315; padding-bottom: 123vw; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(5) { --a: #0A1029; --b: #0C0C09; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour p { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
 .nb { white-space: nowrap; }
 .hour__title { margin: 0 0 12px -.045em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .9; font-size: min(20.6vw, 12.6svh); }
@@ -38,11 +40,11 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
   .hour + .hour { padding-top: 10vw; }
   .hour p { max-width: min(44ch, 39.5vw); }
   .hour__title { font-size: min(8.6vw, 16.4svh); margin-bottom: 2.2svh; }
-  .hour--title { --a: #9BBBE5; background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
+  .hour--title { padding-bottom: 20.5vw; background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
   .hour--title p { max-width: min(34ch, 38vw); }
   .hour:nth-of-type(3) { background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour:nth-of-type(4) { background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
-  .hour:nth-of-type(5) { --b: #181A1A; padding-bottom: 20.5vw; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(5) { --b: #191812; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
 }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) {
@@ -54,25 +56,31 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* ── the evening (about.js) ──────────────────────────────────────── */
 /* until its script is there the title stands alone in the sky, and none of the stills is asked for */
 .is-due .hour { background: none; }
+:is(.is-due, .is-act) .hour { isolation: auto; }
+:is(.is-due, .is-act) .hour::before { content: none; }
 .is-due .hour:not(.hour--title), .is-due .foot { display: none; }
 .is-due .cinema { height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
-:is(.is-due, .is-act) .cinema { background: linear-gradient(#9BBBE5, #A9CAED 20%, #C8DEEF 34%, #C3CDD6 48%, #A0A2AB 58%, #8E867E 72%, #7A7868 90%); }
+:is(.is-due, .is-act) .cinema { background: linear-gradient(#35467D, #5F5C90 20%, #736596 30%, #997491 40%, #CB888A 50%, #6E5560 62%, #3A3236 82%, #241F22); }
 .is-act .cinema { position: relative; height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
 .is-act .cinema__view { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .28s ease; -webkit-user-select: none; user-select: none; }
 .is-act .cinema__view.is-drawn { opacity: 1; }
 /* the sky the words are in: down to the ridge, which is cut out of its foot (about.js) */
 .is-act .cinema__sky { position: absolute; inset: 0; }
 /* (what is not up is there all the same, for who listens to the page) */
-.is-act .hour { position: absolute; inset: 0 0 auto; min-height: 0; padding-top: calc(var(--nav-h) + .8svh); padding-bottom: 0; background: none; opacity: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.is-act .hour { position: absolute; inset: 0 0 auto; min-height: 0; padding-top: calc(var(--nav-h) + .8svh); padding-bottom: 0; background: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .is-act .hour:not(.hour--title) > p { margin-top: var(--drop, 0px); }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .is-act .hour { padding-top: calc(var(--nav-h) + 3.4svh); } }
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) { .is-act .hour { padding-top: calc(var(--nav-h) + .5svh); } }
-.is-act .hour.is-near { opacity: 1; }
+/* What comes and goes together (about.js): on a desktop a whole part, on a phone each of its sentences, all of them from the same line of the sky. */
+.is-said .hour:not(.hour--title) > p { position: relative; }
+.is-said .say { position: absolute; left: 0; right: 0; top: 0; text-wrap: pretty; }
+.is-act .beat { opacity: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.is-act .beat.is-near { opacity: 1; }
 /* What may move next lies on a layer of its own, painted before it is wanted (at .004 of itself, that nobody sees: at nothing it is not painted).
    Without, the sky they are all in was painted again for every frame of a turn. */
-.is-act .hour.is-next { will-change: transform, opacity; }
-.is-act .hour.is-next:not(.is-near) { opacity: .004; }
-.is-act .hour.is-here { pointer-events: auto; -webkit-user-select: text; user-select: text; }
+.is-act .beat.is-next { will-change: transform, opacity; }
+.is-act .beat.is-next:not(.is-near) { opacity: .004; }
+.is-act .beat.is-here { pointer-events: auto; -webkit-user-select: text; user-select: text; }
 .is-act .hour__shown { height: 40%; }
 .is-act .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 70px); margin: 0; opacity: 0; visibility: hidden; transition: opacity .16s ease-in, visibility 0s .16s; }
 .is-act .is-last ~ .foot, .is-act .foot.is-in { opacity: 1; visibility: visible; transition: opacity .6s ease .1s, visibility 0s; }
@@ -80,3 +88,4 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 @media (max-width: 719px) { .is-act .foot { top: calc(100svh - 60px); min-height: 52px; } }
 /* on a desktop the projector stands where the footer's line would begin: the line goes over to the links */
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .about .foot { justify-content: flex-end; column-gap: 30px; } }
+@media (max-height: 480px) and (min-width: 560px) { .about .foot { justify-content: flex-start; } }

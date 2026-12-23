@@ -33,6 +33,7 @@ before anything moves.
 | Contact, FAQ, About (23 Dec, 07:44, from the iPhone) | Contact: the title "has to go lower, it touches the logo" (Safari had left the fixed bar 40 px down; the bar lies on the page now, and the title is 12 px lower). FAQ: "I don't like it at all. The titles don't stand out from the questions, all the letters look flat … as a design concept it is nice": titles on cards of their own colour, in cut-out letters; questions printed; answers by pen. And 08:08: the ordinary "&". About: "doesn't excite me at all, as if you put no effort in. You need not have all the pictures I had before"; then, 08:31: **"I kinda liked the concept of the About section, it just needs polishing, more real materials, the photos shown, etc. details"**. So the open-air cinema stays and is made true: see "About, the polish" under Open. |
 | Smoothness (23 Dec, 08:08, from the MacBook) | White pixels with the clouds in the first transition (a light that gave more than it covered: mended). "From Training Courses to What you gain and back the plane sometimes lags, a small delay; the same to the last page and when I press Contact"; "in general the site must be smooth on every kind of device, on all pages." Measured in his own Brave: see "Open". |
 | After seeing them (23 Dec, 10:11 and 11:09, from the MacBook) | "To mend the pixels you put some clouds there, as if stuck on, of another colour?" They had been there all along, under the glare that was taken away: two pictures of cloud, each in its own light. One is left. "In Contact, when I press the email, sometimes the letter just disappears instead of first becoming a paper plane": broken the same morning, mended. "When I select a sentence with the & it looks like another size of letter": it is a letter of the titles' own type now. Of About's new sheet, as it was being made: **"the stretch marks in the cloth don't look nice or natural, so don't put them in"**: no pleats and no creases, only how it hangs between its pegs. |
+| About again (23 Dec, 12:26 to 13:11, from the iPhone) | "It still needs work in the details and the quality, I don't know, something puts me off." What it was, looked at in the iPhone's own px: the first photograph pale, as if in the sun; the sheet a grey board, its picture not quite straight; 20 px of chairs, coloured strips; ten lines of words over half the window; blurred scraps of the village at the sides. He chose: real materials from pictures made in Figma Weave (100 credits at most; 38 were used), **one sentence at a time on a phone**, and **dusk from the start**. Then: "the background I want to stay the one it was, it was nice"; an idea to stand the screen in the forest's road (hero-2), hiding the people; and, with both before him: "**in the end this background looks better, just take the chairs away completely**" |
 | The iPhone's bars (23 Dec, 11:22, from the iPhone) | "When I scroll, the menu is hidden at the top; it should not move", and "in FAQ a horizontal green line stays when I scroll": one cause, a strip of 4 px that was fixed to the window's head to colour Safari's upper bar. Nothing on these pages is fixed any more, and a page that is one screen does not scroll. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -320,34 +321,27 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 `public/v2/about/` (what its pictures are: `design/rebuild/tools/about/README.md`). The words are the live page's: a title
 with its sentence, and four paragraphs.
 
-- **The idea.** One evening at an open-air cinema. Over a valley in the last sun (IMG_4619, 30 July 2026, 20:13) a sheet is pegged
-  to a rope between two poles, a wire of bulbs over it, two rows of canvas chairs before it in FAQ's colours, a blanket left on
-  one of them and home's paper plane come down on another, and an old projector runs on a fruit crate. What the organisation says of itself is
-  said in the sky, and what it did is shown on the sheet: four of its photographs, one with each paragraph (the team, the circle, the
-  hands on the rope, the walk by the lake).
-- **The film is on from the first screen**, pale, as it is in a real one that begins while there is sun, and the night brings it out. So
-  the sheet is never an empty panel, and the first thing seen of About is the team.
-- **One scroll, one moment of the evening** (`steps.js`: home's one scroll, one step, for any page). The first, 1.36 s:
-  the sun goes up the hills and off them, the title sets with it behind the ridge, the dusk goes through its colours, the
-  bulbs come on one after another and the lamps of the villages after them, the first paragraph rises from behind the mountains as the stars
-  do, and the picture on the sheet grows strong. The next three, 1.09 s each: the words go up with the stars and others rise, it is
-  darker, there are more lamps, the projector's reels go round and the film is pulled on to its next photograph. With the last the bulbs
-  come up again. A scroll up plays it back, to the sun.
-- **It is one canvas under the words**: the sky, the land (the photograph cut along its ridge; its evening and its night
-  are worked out from its day, in light), 294 lamps where the photograph has houses, the sheet with its picture, the ferns of home's first
-  photograph, the projector, the chairs. The words are the page's own text, and a line of the ridge cuts them where they pass
-  behind it.
-- **What stands there is modelled, and rendered in one light at a time** (the last sun; the sky from all round; what the sheet gives back while
-  there is a picture on it, which also comes through the canvas of the chairs; the bulbs; the projector's lamp), with its own colours
-  apart. The page adds these up, so the stage has the evening's light at any moment and the colours of whatever picture is on. The picture falls
-  on the sheet from the projector's side, by a map of where its rays land.
+- **The idea.** One evening at an open-air cinema. On a meadow over a valley just after sunset (IMG_4619, 30 July 2026, 20:13) a white canvas with a
+  black edge is laced through brass eyes to a frame of lashed poles, a wire of bulbs over it; an old projector runs on a fruit crate, and home's paper
+  plane has come down in the grass. No chairs. What the organisation says of itself is said in the sky, and what it did is shown on the screen.
+- **The photograph is the brightest thing there, from the first screen**: as it is, on whole px, 1:1 with the screen's own; nothing over it, nothing
+  before it. `reel-*` are cut at 6 : 5, .625 of the frame or more.
+- **On a phone, a sentence at a time**, as a film's words come: eight stops, six photographs, never more than seven lines, so the picture has the whole
+  width of the window and there is grass under it. On a desktop, whole paragraphs beside the screen: five stops, four photographs. A phone that is turned
+  goes from the one to the other and stays at the same paragraph. (`WAYS` in `about.js`; in the page each sentence is a `.say` in its paragraph.)
+- **One scroll, one moment of the evening** (`steps.js`). The first, 1.2 s: the title sets behind the ridge, the dusk goes through its colours, the lamps of
+  the villages come on, the first words rise from behind the mountains as the stars do; on a phone all of it comes up a little as well, and the grass
+  with it. The next, 1.1 s (1.0 on a phone): the words go up with the stars and others rise, it is darker, the reels go round and the film is pulled on.
+- **It is one canvas under the words**: the sky, the land (the photograph cut along its ridge; its evening and its night are worked out from its
+  day), 294 lamps where the photograph has houses, the set, the bulbs' and the picture's glow, the projector, the photograph. A line of the ridge cuts the
+  words where they pass behind it.
+- **The set is lit by the page**: a picture of it in the sky's light alone, and what each lamp gives by itself. The grass and the poles take the colours
+  of whatever photograph is on, its left half on the left and its right half on the right.
 - **At rest nothing is drawn.** A card that is slow draws what moves with fewer px, never what stands.
 - **The words that may move next are painted before they are wanted** (`.is-next`), each on a layer of its own; when they move the browser
   only carries them. They wait and rest on whole pixels, or a screen of one pixel to a point shows them soft.
-- **On a desktop** the words are at the left, level with the picture, the projector under them; on a phone the words are over the
-  picture, the first row's backs under it, and at the last stop the view goes down a little for the footer.
-- **Without it** (no script, no WebGL 2, motion reduced, a file missing) five stills one under another, each going over
-  into the next.
+- **The sky behind the words is as bright as they allow** (4.5 : 1) and no brighter; the orange begins under them (`calm`).
+- **Without it** (no script, no WebGL 2, motion reduced, a file missing) five stills one under another, each going over into the next, the paragraphs whole.
 
 ## How FAQ is made
 
@@ -462,16 +456,16 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **Home to Contact (23 Dec), headless Chromium and WebKitGTK.** Frame by frame in seven windows from 375 x 553 to 1695 x
   992: one movement, on and back. The press takes 9 ms of the page's thread, a frame 0.4 (3.8 at worst; on a processor
   four times slower 27, 1.7 and 14). With Contact's files half a second late it leaves after 1.4 s.
-- **About (23 Dec, as it is since noon).** The words against what is behind them, at rest: 7.0:1 or more, the footer 7.8. Fourteen windows
-  laid out, from 320 x 568 to 2560 x 1300, no word under the ridge in any. A flick, a hard flick, two in half a second, a wheel's
-  notches and keys: one scroll is one step. 1.4 MB on a MacBook before it stands, 0.65 on an iPhone. In a turn the browser paints 6 pieces of
-  the page (390 before the words had layers of their own), on a phone 2. FAQ paints as an answer sets off and as it comes to rest, not
-  between; Contact's letter 80 pieces in all from the press to its return. WebKit plays it whole, GL error 0.
+- **About (23 Dec, as it is since the afternoon).** The words against what is behind them, at rest: 4.5:1 or more on the first screen (six
+  windows), 9.7 or more after it, the bar 4.6, the footer 9.0. Nineteen windows laid out, from 320 x 568 to 2560 x 1300. A flick, wheel and keys: one
+  scroll is one step; a phone turned and turned back keeps its paragraph. Before it stands 1.0 MB on an iPhone, 1.8 on a MacBook (0.65 and 1.4 with the
+  old set: the price of real materials at the screen's own px); all of it 1.8 and 2.7. In a turn the browser paints 3 to 6 pieces of the page. WebKit plays
+  it, GL error 0. What the drawing costs an iPhone's or a MacBook's card is not known.
 - **FAQ (23 Dec).** On ten windows from 375 x 553 to 2560 x 1080: the title 4.8:1 or more, its sentence 4.6 (3.7 on the
   widest, where it is 26 px), the bar 6.0, a question 10.4, an answer 5.4, the footer 7.3. By mouse, keys and finger,
   pressed twice on the way, pressed while it falls, at the page's foot, in a phone that is turned: no jump, nothing left
   over. A press costs 5 to 15 ms once, then nothing. 0.75 MB on an iPhone, 1.3 on a MacBook. The same in WebKit.
-- **None of the three has been seen on a device.** The card's part of a frame is not known: a software one is all there is
+- **None of the three has been seen on a device as it is now.** The card's part of a frame is not known: a software one is all there is
   here.
 
 ## Open
@@ -498,7 +492,7 @@ small beat of drawing for some seconds after the last sign of him keeps it awake
   desktop the lamp's own are at the left. Taking them out would be a retouch, so it is his to say.
 - **Contact on the devices**: the letter coming in, and posting it, on the iPhone and in Brave: whether the mail opens as it should
   after 0.84 s, in Safari and inside other apps.
-- **About and FAQ, for his eye**: both ideas were chosen while he slept. And on the devices: About's evening on the iPhone
+- **About and FAQ, for his eye**: FAQ's idea was chosen while he slept. And on the devices: About's evening on the iPhone
   (its drawing's cost), the strip under a finger, the page that falls between two pages in Safari.
 - **All four pages exist** and say all that the live ones say. What is left before they can take the live site's place:
   moving them from `public/v2/` to its addresses, the 404, the head's titles, canonicals and pictures for sharing, and his

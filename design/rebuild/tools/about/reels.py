@@ -1,12 +1,13 @@
-# What the cinema of About shows, 1.224 : 1: four of the organisation's own photographs, one to each part of what is said, each as much of
-# it as that shape holds (never less than .61 of it). python reels.py <repository> <folder for the files>
+# What the cinema of About shows, 6 : 5: the organisation's own photographs, each as much of it as that shape holds (never less than .625 of
+# it). python reels.py <repository> <folder for the files>. Prints the light each throws to its left and to its right.
 import os, sys, cv2, numpy as np
 from PIL import Image, ImageOps
-REPO, OUT = sys.argv[1:3]; A = 1.224; D = os.path.join(REPO, 'public/images/_originals')
-REELS = [('team', 'AboutImage1', .375), ('circle', 'AboutImage2', .25), ('rope', 'home-youth', .06), ('lake', 'hero-1', None)]
-for name, f, top in REELS:
+REPO, OUT = sys.argv[1:3]; A = 1.2; D = os.path.join(REPO, 'public/images/_originals')
+REELS = [('team', 'AboutImage1', .68), ('road', 'hero-2', .60), ('circle', 'AboutImage2', .60), ('training', 'home-training', .36), ('rope', 'home-youth', .46), ('lake', 'hero-1', None)]     # where the middle of the crop is, down the photograph
+for name, f, mid in REELS:
     a = np.array(ImageOps.exif_transpose(Image.open(f'{D}/{f}.jpg')).convert('RGB')); h, w = a.shape[:2]
-    if w / h > A: k = round(h * A); x = round((w - k) * .30); a = a[:, x:x + k]
-    else: k = round(w / A); y = round(h * top); y = min(y, h - k); a = a[y:y + k]
-    for px, q in ((960, 74), (1536, 72)):
-        i = Image.fromarray(cv2.resize(a, (px, round(px / A)), interpolation=cv2.INTER_AREA)); p = os.path.join(OUT, f'reel-{name}-{px}.webp'); i.save(p, 'WEBP', quality=q, method=6); print(os.path.basename(p), i.size, os.path.getsize(p) // 1024, 'KB')
+    if w / h > A: k = round(h * A); x = round((w - k) * .30); c = a[:, x:x + k]
+    else: k = round(w / A); y = int(np.clip(round(h * mid - k / 2), 0, h - k)); c = a[y:y + k]
+    for px, q in ((1080, 80), (1536, 78)):
+        i = Image.fromarray(cv2.resize(c, (px, round(px / A)), interpolation=cv2.INTER_AREA)); p = os.path.join(OUT, f'reel-{name}-{px}.webp'); i.save(p, 'WEBP', quality=q, method=6); print(os.path.basename(p), i.size, os.path.getsize(p) // 1024, 'KB')
+    l = (cv2.resize(c, (64, 54), interpolation=cv2.INTER_AREA).astype(np.float32) / 255) ** 2.2; print(' ', name, 'of the photograph %.3f' % (c.shape[0] * c.shape[1] / (w * h)), 'left', [round(float(v), 3) for v in l[:, :32].mean((0, 1))], 'right', [round(float(v), 3) for v in l[:, 32:].mean((0, 1))])

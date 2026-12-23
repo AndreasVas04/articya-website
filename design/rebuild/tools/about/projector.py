@@ -1,7 +1,7 @@
 # The projector: an old 16 mm one, hammered paint and steel, two reels on its arms, on a fruit crate with its film tins and its lead.
 # A module: build(s, wood) puts it into a scene and returns what it is made of, by part.
 import bpy, bmesh, numpy as np, math, mathutils, os
-from chairs import node_mat, bar, put, beech
+from parts import node_mat, bar, put, beech
 T = mathutils.Matrix; Vec = mathutils.Vector
 AT, TURN = (-1.88, -3.80, -1.20), math.atan2(1.88, 3.80)      # where it stands (the top of its crate), and that it looks at the sheet
 LENS = (0.0, .245, .150); REELS = []; SOLID = not os.environ.get('HOLES')

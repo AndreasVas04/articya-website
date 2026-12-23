@@ -1,5 +1,5 @@
 # The five stops of the evening as still pictures, for who has no script, no WebGL 2 or asks for less motion: python stills.py <raw> <out>.
-# <raw> holds what the page itself draws at each stop with its words, bar and footer hidden (about/?still=0..4): raw-<stop>-d.png, 1695 x 992 css px
+# <raw> holds what the page itself draws at each stop with its words, bar and footer hidden (stills.mjs): raw-<stop>-d.png, 1695 x 992 css px
 # at 1.3, and raw-<stop>-m.png, 393 x 800 at 3. Their heads and feet go clear, into the ground about.css gives each section: one goes over
 # into the next with no line between. Prints the colours of that ground.
 import os, sys, cv2, numpy as np
