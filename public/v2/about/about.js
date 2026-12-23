@@ -256,8 +256,8 @@ function engine() {
     air.style.clipPath = `polygon(0 -10px, ${W}px -10px, ${pts.reverse().join(', ')})`; foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => at_(i / 24 * W)));
     // On a desktop they begin level with the picture beside them, where there is sky enough for that.
     const p1 = $('p', hours[1]), room = Math.min(...Array.from({ length: 25 }, (_, i) => at_(p1.offsetLeft + i / 24 * p1.offsetWidth))) - Math.max(...ends.slice(1)), drop = desk ? clamp(S.box[1] - p1.offsetTop - .3 * parseFloat(getComputedStyle(p1).fontSize), 0, room * .5) : 0;
-    cinema.style.setProperty('--drop', drop.toFixed(1) + 'px');
-    hours.forEach((el, i) => { const p = $('p', el), x1 = Math.min(W, p.offsetLeft + p.offsetWidth); let lo = 0; for (let X = Math.max(0, p.offsetLeft - 8); X <= x1; X += 12) lo = Math.max(lo, at_(X)); el.under = lo - (i ? p.offsetTop : $('h1', el).offsetTop) + 8; });
+    cinema.style.setProperty('--drop', Math.round(drop) + 'px');
+    hours.forEach((el, i) => { const p = $('p', el), x1 = Math.min(W, p.offsetLeft + p.offsetWidth); let lo = 0; for (let X = Math.max(0, p.offsetLeft - 8); X <= x1; X += 12) lo = Math.max(lo, at_(X)); el.under = Math.round(lo - (i ? p.offsetTop : $('h1', el).offsetTop) + 8); });      // whole, that the words lie on whole pixels when they come up
     return true;
   }
 
@@ -344,7 +344,7 @@ function words() {
     const a = STOPS[i], here = Math.abs(T - a) < 1e-3; let y = 0, o = 1, on = true;
     if (T > a && i < 4) { const u = i ? span(T, a, a + .36) : span(T, .02, .62); if (i) { y = -.075 * E.state().H * u * u; o = 1 - u; } else y = el.under * u ** 2.1; on = u < 1; }      // up with the stars; the title down with the sun
     else if (T < a) { const u = span(T, i === 1 ? .62 : STOPS[i - 1] + .20, a - .02); y = el.under * (1 - eOut(u, 2.6)); on = u > 0; }
-    el.classList.toggle('is-near', on); el.classList.toggle('is-here', here); y += lift; el.style.transform = y ? `translateY(${y.toFixed(1)}px)` : ''; el.style.opacity = o < 1 ? o.toFixed(3) : '';
+    const next = Math.abs(i - goal) < 2 || on; el.classList.toggle('is-next', next); el.classList.toggle('is-near', on); el.classList.toggle('is-here', here); y += lift; el.style.transform = y ? `translateY(${y.toFixed(1)}px)` : ''; if (next) o = Math.max(.004, o); el.style.opacity = o < 1 ? o.toFixed(3) : '';
   });
   body.classList.toggle('is-dark', T > .42); foot.classList.toggle('is-in', T > END - .02); foot.inert = T < END - .02; cinema.classList.toggle('is-last', T > END - .02);
 }

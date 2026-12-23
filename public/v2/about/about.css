@@ -63,11 +63,15 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* the sky the words are in: down to the ridge, which is cut out of its foot (about.js) */
 .is-act .cinema__sky { position: absolute; inset: 0; }
 /* (what is not up is there all the same, for who listens to the page) */
-.is-act .hour { position: absolute; inset: 0; min-height: 0; padding-top: calc(var(--nav-h) + .8svh); padding-bottom: 0; background: none; opacity: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.is-act .hour { position: absolute; inset: 0 0 auto; min-height: 0; padding-top: calc(var(--nav-h) + .8svh); padding-bottom: 0; background: none; opacity: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .is-act .hour:not(.hour--title) > p { margin-top: var(--drop, 0px); }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .is-act .hour { padding-top: calc(var(--nav-h) + 3.4svh); } }
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) { .is-act .hour { padding-top: calc(var(--nav-h) + .5svh); } }
 .is-act .hour.is-near { opacity: 1; }
+/* What may move next lies on a layer of its own, painted before it is wanted (at .004 of itself, that nobody sees: at nothing it is not painted).
+   Without, the sky they are all in was painted again for every frame of a turn. */
+.is-act .hour.is-next { will-change: transform, opacity; }
+.is-act .hour.is-next:not(.is-near) { opacity: .004; }
 .is-act .hour.is-here { pointer-events: auto; -webkit-user-select: text; user-select: text; }
 .is-act .hour__shown { height: 40%; }
 .is-act .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 70px); margin: 0; opacity: 0; visibility: hidden; transition: opacity .16s ease-in, visibility 0s .16s; }
