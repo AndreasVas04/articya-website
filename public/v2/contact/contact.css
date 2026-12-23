@@ -20,8 +20,9 @@ div.contact.is-under { z-index: -1; }
 
 /* The scene is as high as the window with the browser's bars put away; what is read is laid in what they leave of it. */
 .scene {
-  --ts: min(20.5vw, 11.4svh);                              /* the title's size, and where the words under it end */
-  --we: calc(var(--nav-h) + .6svh + .94 * var(--ts) + 10px + 4.5 * var(--body));
+  --ts: min(20.5vw, 11.4svh);                              /* the title's size, where the words begin, and where they end */
+  --wb: calc(var(--nav-h) + .6svh + min(12px, 1.8svh));
+  --we: calc(var(--wb) + .94 * var(--ts) + 10px + 4.5 * var(--body));
   position: relative;
   isolation: isolate;
   min-height: 100lvh;
@@ -72,7 +73,7 @@ div.contact.is-under { z-index: -1; }
   display: grid;
   grid-template: "words" auto "." minmax(22px, 1fr) "letter" auto / minmax(0, 1fr);
   min-height: 100svh;
-  padding: calc(var(--nav-h) + .6svh) max(var(--gutter), env(safe-area-inset-right)) 62px max(var(--gutter), env(safe-area-inset-left));
+  padding: var(--wb) max(var(--gutter), env(safe-area-inset-right)) 62px max(var(--gutter), env(safe-area-inset-left));
 }
 .words { grid-area: words; }
 .words__title {
@@ -89,7 +90,7 @@ div.contact.is-under { z-index: -1; }
 .words__title:focus { outline: none; }
 .words__lead { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
 @media (max-width: 374px) { .contact { --body: 16px; } }
-@media (max-width: 340px) { .scene { --we: calc(var(--nav-h) + .6svh + .94 * var(--ts) + 10px + 6 * var(--body)); } .view__frame { left: calc(100vw - var(--pw)); } .contact .foot { column-gap: 6px; font-size: 12px; } }
+@media (max-width: 340px) { .scene { --we: calc(var(--wb) + .94 * var(--ts) + 10px + 6 * var(--body)); } .view__frame { left: calc(100vw - var(--pw)); } .contact .foot { column-gap: 6px; font-size: 12px; } }
 
 /* ── the letter ──────────────────────────────────────────────────── */
 /* --u is a hundredth of its width: all that is on it is in that measure, so it is one thing whatever its size */
