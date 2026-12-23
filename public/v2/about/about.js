@@ -192,7 +192,7 @@ function engine() {
     // The sheet: on a desktop at the right, its far pole at the window's edge; on a phone between the window's sides
     let w, cx, top; const [sx, sy, sw, sh] = RIG.sheet, tall = sh / RIG.ratio / sw;    // (how high it is to its width)
     if (desk) { const nav = $('.nav').offsetHeight; w = Math.min((F - nav * .72) * .86 / tall, W * .462); cx = W - w * .5 / sw * (1 - .125) + 16; top = Math.max(nav * (low ? .9 : .86), (F - w * tall) * .46); }
-    else { const room = Math.max(26, Math.min(86, (F - B) * .235)); w = Math.min(W - 40, (F - B - 14 - room - 10) / tall); cx = W / 2; top = F - 10 - w * tall; }
+    else { const room = clamp((F - B) * .11, 20, 86); w = Math.min(W - 28, (F - B - 14 - room - 10) / tall); cx = W / 2; top = F - 10 - w * tall; }      // (as large as the words leave it: the hills show over it all the same)
     const rw = w / sw, rh = rw / RIG.ratio, rx = cx - (sx + sw / 2) * rw, ry = top - sy * rh; S = { x: rx, y: ry, w: rw, h: rh, box: [rx + RIG.shown[0] * rw, ry + RIG.shown[1] * rh, rx + (RIG.shown[0] + RIG.shown[2]) * rw, ry + (RIG.shown[1] + RIG.shown[3]) * rh], foot: top + w * tall };
     // the ferns: a slope that comes up under it from the left; on a phone across its foot
     if (desk) { const x = S.x - .06 * W, a = -.105, c = Math.cos(a), n = Math.sin(a), y1 = S.foot + (low ? 6 : .012 * H), fw = Math.max((W - x) * 1.10, (H + 8 - y1) / (n * .38 + .1946 * (1.25 * c - .30))), fh = fw * .1946, y0 = y1 - n * fw * .62 - fh * .30; N = [[x, y0], [x + fw * c, y0 + fw * n], [x - fh * n * 1.25, y0 + fh * c * 1.25], [x + fw * c - fh * n * 1.25, y0 + fw * n + fh * c * 1.25]]; }
