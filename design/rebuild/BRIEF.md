@@ -124,7 +124,7 @@ The hero, "What we do" and the two postcards share one frame and one WebGL canva
 the road follow in the same frame on a canvas of their own (`gain.js`, `start.js`). Written anew on 22 Dec for the owner's
 request of 16:40 (no transition may hold the visitor up), and given its pace the same night, when he had seen it at 0.8 to 0.98 s a
 transition: "make them a little smoother, they look hurried". What it was before, with a generated flight over the clouds (122
-frames, 4 to 6 MB) and transitions of 2.5 to 3.6 s, is commit `941a625`; the hurried one is `af7140b`. **The pace is approved**
+frames, 4 to 6 MB) and transitions of 2.5 to 3.6 s, is commit `cd4038d`; the hurried one is `57b1d0e`. **The pace is approved**
 (22 Dec 22:53, on the iPhone, against 1.3 and 0.8 times it: "the normal speed is just fine").
 
 **The rules it is staged by**

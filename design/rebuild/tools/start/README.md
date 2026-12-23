@@ -19,4 +19,4 @@ the ground beside him goes on there instead.
 **What was tried and taken out (22 Dec), so that it is not tried again.** The walkers cut out in five groups over a road
 laid in behind them, for depth as the camera comes up and under the pointer: what stands behind a person is not in the
 photograph, and the owner saw the cuts at once. Then the photograph in one piece as a relief, the near growing more than
-the far: he felt it stretch. It moves as one flat picture. (Both are in the history: `2e85c03`, `9c96bd4`.)
+the far: he felt it stretch. It moves as one flat picture. (Both are in the history: `4582240`, `c8f293b`.)
