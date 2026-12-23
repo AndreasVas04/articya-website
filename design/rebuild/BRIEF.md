@@ -40,6 +40,8 @@ before anything moves.
 | About's background and canvas (23 Dec, 16:18, from the iPhone) | With the strip of hills behind the title ringed in red: "Here it looks as if something went wrong, the user doesn't know there is a mountain behind. Make the whole background one uniform colour. Also the canvas looks fake now with the black frame you put, make it more realistic." On a phone the sky is one colour from top to grass (blue at dusk, dark blue after), with no hills and no village; a laptop, where the valley is seen whole, keeps the one he chose at 13:11. The black frame is gone and the canvas is cotton |
 | About's last photograph (23 Dec, 16:39) | Shown the four photographs that no page used, with numbers: "replace the last photo of the About page with 1." So the lake (hero-1, which home has twice) gives its place to the forest road (hero-2), cut high so that the sky and the people whole are in it. Left unused: IMG_4582, IMG_4735, IMG_4599 |
 | Selecting About's text (23 Dec, 16:44) | "I cannot select the text properly." From the second sheet on nothing could be selected: the place of the sheet that had fallen lay over it. And a selected line cut the tails of the one above: the hand's font says it is 1.26 of its size high and is set at 1.05, so it has a version that says 1.045 (`tools/type/lines.py`), here and on the postcards. A finger that has selected a word and moves stretches the selection and is no scroll (`isPicking`, `pages.js`) |
+| About's photographs late (23 Dec, 18:13) | "Sometimes the photos are late after I scroll." They were asked for 1.5 s after the page stood, one by one, and went to the card only when nothing moved: a scroll before that waited for them. Now they are asked for as soon as what is seen first has come, decoded in a worker and sent in strips, also while something moves; and all but the first are there small from the start (`reels-small.webp`, 56 KB), so that none is ever missing. At 10 Mbit/s a scroll .15 s after the page stands: the photograph is there 1.1 s before it, whole as it is asked for (it was not before all had come to rest) |
+| The iPhone's upper and lower edge (23 Dec, 18:13) | "At the top and the foot of the phone it looks as if you just put a colour." The page goes on under Safari's lower bar with its picture (`--chin`, `--full`), and at the top, where Safari draws nothing but the body's colour, the picture comes out of that colour under the menu (`--bar`): no line. Phones only |
 | The iPhone's bars (23 Dec, 11:22, from the iPhone) | "When I scroll, the menu is hidden at the top; it should not move", and "in FAQ a horizontal green line stays when I scroll": one cause, a strip of 4 px that was fixed to the window's head to colour Safari's upper bar. Nothing on these pages is fixed any more, and a page that is one screen does not scroll. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -174,7 +176,8 @@ laid closer up (`is-close`: the title on one line, the words' column all that th
 any other window where their words would not all stand: 144 windows from 560 x 320 to 1700 x 740, none over the foot (they ran
 over it in every one under 540 to 600 px tall).
 
-**The stage** is 100lvh, the window with the browser's bars put away, so no pale ground shows under it. The bar stays where it is
+**The stage** is `--full`: 100lvh, the window with the browser's bars put away, so no pale ground shows under it, and on an iPhone 64 px more
+(`--chin`), what is seen under Safari's lower bar (on an iPhone 14 Pro the glass is 852 px: 59 over the page, 734 = 100lvh, 59 under it). The bar stays where it is
 all through home: ink on the hero's sky and the road's, light between. It turns 0.135 s into the take-off, the moment both read
 equally well on the darkening sky (3.7:1).
 
@@ -489,8 +492,9 @@ small beat of drawing for some seconds after the last sign of him keeps it awake
   `earth/pt-night`, the evening's cut people and rooms, `rooms/evening-*`, `morning`, the dawn's planes, `rooms.js`, the first cloud
   plates, `noise.png`, and `design/rebuild/flight/`. Then one commit takes them away.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
-- **Safari's bars on the iPhone**: whether the upper one takes the sky's colour from the body, and the page's ground shows under the
-  lower one (`--chin`, `--under`; after what is written of iOS 26, and seen only in Chrome made to believe it is one).
+- **Safari's bars on the iPhone**, on the phone itself: that no line is seen at the top or the foot of any page. (What stands over a page's
+  beginning Safari never draws, so behind the clock there is one colour as long as the page is not scrolled: read in WebKit's own code,
+  `WKContentView.mm`, `_fixedClippingView`.)
 - The writing inside the logo is hardly seen on the blue (1.1–1.4:1). The file is used as it is, as he asked; a white one
   for this stop alone is his to decide.
 - **The cables in the lane's sky.** The old site's rules kept this photograph off for them. In a window higher than wide the words are

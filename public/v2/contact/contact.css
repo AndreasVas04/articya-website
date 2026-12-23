@@ -11,11 +11,14 @@ html.is-contact, html.is-contact body, .contact { background: #292E44; }   /* th
 .is-contact .nav { color: var(--cloud); }
 .is-contact .nav ul a::after { background: var(--cloud); }
 .contact .nav { position: absolute; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
-/* (on an iPhone the page goes on a little under Safari's lower bar, in the road's colour: the photograph goes over into it) */
+/* (on an iPhone the strip where the clock is has the sky's colour, and the sky comes out of it: v2.css) */
 @supports (-webkit-touch-callout: none) {
-  html.is-contact body, html.is-whole.is-contact body { --under: #292E44; background: #4B65A7; }
-  .contact .view:not(.view--near)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(to top, #292E44, rgba(41, 46, 68, .6) 30%, rgba(41, 46, 68, 0)); }
+  html.is-contact, html.is-whole.is-contact { --bar: #4B65A7; }
+  html.is-contact body { background: var(--bar); }
 }
+@supports (-webkit-touch-callout: none) { @media (max-width: 599px), (max-height: 480px) {
+  .contact .view:not(.view--near)::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 104px; background: linear-gradient(#4B65A7, rgba(75, 101, 167, .97) 8%, rgba(75, 101, 167, .84) 24%, rgba(75, 101, 167, .5) 50%, rgba(75, 101, 167, .16) 76%, rgba(75, 101, 167, .03) 92%, rgba(75, 101, 167, 0)); }
+} }
 div.contact { position: absolute; inset: 0 0 auto; z-index: 4; background: none; }
 div.contact.is-under { z-index: -1; }
 /* there each piece is on the layer it is to move on already, painted: painted when they set off, they set off late */
@@ -30,7 +33,7 @@ div.contact :is(.words__title, .words__lead) { will-change: transform, opacity; 
   --we: calc(var(--wb) + .94 * var(--ts) + 10px + 4.5 * var(--body));
   position: relative;
   isolation: isolate;
-  min-height: 100lvh;
+  min-height: var(--full);
   overflow: hidden;
 }
 
@@ -42,10 +45,10 @@ div.contact :is(.words__title, .words__lead) { will-change: transform, opacity; 
    a square under the words), and in a low one the mountains' line still in it. */
 .view { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(#4862A3, #4C66A2 24%, #4C5A82 38%, #2E3652 47%, #35333C 60%, #2D2E3C 76%, #292E44); }
 .view__frame {
-  --ph: max(108lvh, 177.8vw);
+  --ph: max(108lvh, 1.02 * var(--full), 177.8vw);
   --pw: calc(var(--ph) * .75);
   position: absolute;
-  top: min(0px, max(calc(100lvh - var(--ph)), calc(var(--we) - .3584 * var(--ph))));
+  top: min(0px, max(calc(var(--full) - var(--ph)), calc(var(--we) - .3584 * var(--ph))));
   left: calc(-1 * min(var(--pw) * .25, var(--pw) - 100vw));
   width: var(--pw);
   height: var(--ph);
