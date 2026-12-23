@@ -32,6 +32,8 @@ before anything moves.
 | Contact, and the other pages (23 Dec, 00:46) | "At the last page of home, when I press Contact Us, the plane sticks in the middle of the screen, as if the page has hung, and then it goes to Contact. It does not leave smoothly from there to the Contact page." And: "I'm going to sleep, so go on with the other pages too, and I'll see them in the morning." So the plane flies on in one go (below), and About and FAQ were made the same night, their ideas chosen for him: **not seen by him yet.** |
 | Contact, FAQ, About (23 Dec, 07:44, from the iPhone) | Contact: the title "has to go lower, it touches the logo" (Safari had left the fixed bar 40 px down; the bar lies on the page now, and the title is 12 px lower). FAQ: "I don't like it at all. The titles don't stand out from the questions, all the letters look flat … as a design concept it is nice": titles on cards of their own colour, in cut-out letters; questions printed; answers by pen. And 08:08: the ordinary "&". About: "doesn't excite me at all, as if you put no effort in. You need not have all the pictures I had before"; then, 08:31: **"I kinda liked the concept of the About section, it just needs polishing, more real materials, the photos shown, etc. details"**. So the open-air cinema stays and is made true: see "About, the polish" under Open. |
 | Smoothness (23 Dec, 08:08, from the MacBook) | White pixels with the clouds in the first transition (a light that gave more than it covered: mended). "From Training Courses to What you gain and back the plane sometimes lags, a small delay; the same to the last page and when I press Contact"; "in general the site must be smooth on every kind of device, on all pages." Measured in his own Brave: see "Open". |
+| After seeing them (23 Dec, 10:11 and 11:09, from the MacBook) | "To mend the pixels you put some clouds there, as if stuck on, of another colour?" They had been there all along, under the glare that was taken away: two pictures of cloud, each in its own light. One is left. "In Contact, when I press the email, sometimes the letter just disappears instead of first becoming a paper plane": broken the same morning, mended. "When I select a sentence with the & it looks like another size of letter": it is a letter of the titles' own type now. Of About's new sheet, as it was being made: **"the stretch marks in the cloth don't look nice or natural, so don't put them in"**: no pleats and no creases, only how it hangs between its pegs. |
+| The iPhone's bars (23 Dec, 11:22, from the iPhone) | "When I scroll, the menu is hidden at the top; it should not move", and "in FAQ a horizontal green line stays when I scroll": one cause, a strip of 4 px that was fixed to the window's head to colour Safari's upper bar. Nothing on these pages is fixed any more, and a page that is one screen does not scroll. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -178,8 +180,9 @@ equally well on the darkening sky (3.7:1).
 - **The land swells and falls away** 0–0.51 as one piece about a point in the sky, darkening as the light goes. Planes moving
   apart would open gaps the photograph has nothing for.
 - **Night comes from the top of the sky down** 0.03–0.48 over the photograph's own sky, with the air's glow at the horizon.
-- **The sea of cloud** (`clouds/sea`, `clouds/bank`) is up from behind the land, its horizon the one we stood at, bending into
-  the Earth's as we climb; it parts 0.18–0.58, its thinnest first, over the lights. **No cloud is on the Earth once it is there**:
+- **The sea of cloud** (`clouds/sea`; one picture, one light: a second bank before it looked stuck on) is up from behind the land,
+  its horizon the one we stood at, bending into the Earth's as we climb; what lies under us sinks from that horizon, and far off
+  the cloud takes the air's colour. It parts 0.18–0.58, its thinnest first, over the lights. **No cloud is on the Earth once it is there**:
   the weather that drifted over it, and in the owner's screenshot covered it, is gone.
 - **The words** 0.42. The view is solved from them: the horizon a margin under the words whatever the window, Cyprus at 86–88%
   of its height, Europe between. The Earth is cast ray by ray: NASA's lights, its land hardly lit, the air at its edge. It needs
@@ -317,25 +320,30 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 `public/v2/about/` (what its pictures are: `design/rebuild/tools/about/README.md`). The words are the live page's: a title
 with its sentence, and four paragraphs.
 
-- **The idea.** One evening at an open-air cinema. A bed sheet hangs from a rope between two poles over a valley in the
-  last sun (IMG_4619, 30 July 2026, 20:13); what the organisation says of itself is said in the sky, and what it did is
-  shown on the sheet.
+- **The idea.** One evening at an open-air cinema. Over a valley in the last sun (IMG_4619, 30 July 2026, 20:13) a sheet is pegged
+  to a rope between two poles, a wire of bulbs over it, two rows of canvas chairs before it in FAQ's colours, a blanket left on
+  one of them and home's paper plane come down on another, and an old projector runs on a fruit crate. What the organisation says of itself is
+  said in the sky, and what it did is shown on the sheet: four of its photographs, one with each paragraph (the team, the circle, the
+  hands on the rope, the walk by the lake).
+- **The film is on from the first screen**, pale, as it is in a real one that begins while there is sun, and the night brings it out. So
+  the sheet is never an empty panel, and the first thing seen of About is the team.
 - **One scroll, one moment of the evening** (`steps.js`: home's one scroll, one step, for any page). The first, 1.36 s:
   the sun goes up the hills and off them, the title sets with it behind the ridge, the dusk goes through its colours, the
-  lamps of the villages come on one by one, the first paragraph rises from behind the mountains as the stars do, and the
-  projector strikes. The next three, 1.09 s each: the words go up with the stars and others rise, it is darker, there are
-  more lamps, and the film is pulled on to its next photograph. With the last words all the photographs go by once, by
-  themselves, and it stands at the one those words had. A scroll up plays it back, to the sun.
+  bulbs come on one after another and the lamps of the villages after them, the first paragraph rises from behind the mountains as the stars
+  do, and the picture on the sheet grows strong. The next three, 1.09 s each: the words go up with the stars and others rise, it is
+  darker, there are more lamps, the projector's reels go round and the film is pulled on to its next photograph. With the last the bulbs
+  come up again. A scroll up plays it back, to the sun.
 - **It is one canvas under the words**: the sky, the land (the photograph cut along its ridge; its evening and its night
-  are worked out from its day, in light), 294 lamps where the photograph has houses, the sheet, the picture on it, the
-  ferns of home's first photograph. The words are the page's own text, and a line of the ridge cuts them where they pass
+  are worked out from its day, in light), 294 lamps where the photograph has houses, the sheet with its picture, the ferns of home's first
+  photograph, the projector, the chairs. The words are the page's own text, and a line of the ridge cuts them where they pass
   behind it.
-- **The sheet is modelled and rendered in light of four kinds**, so that it can be lit by the sun, by what is left of the
-  sky, and by the film: the picture on it has the cloth's folds in it, falls off to its edges, and lights the poles and
-  the ferns with its own colours.
+- **What stands there is modelled, and rendered in one light at a time** (the last sun; the sky from all round; what the sheet gives back while
+  there is a picture on it, which also comes through the canvas of the chairs; the bulbs; the projector's lamp), with its own colours
+  apart. The page adds these up, so the stage has the evening's light at any moment and the colours of whatever picture is on. The picture falls
+  on the sheet from the projector's side, by a map of where its rays land.
 - **At rest nothing is drawn.** A card that is slow draws what moves with fewer px, never what stands.
-- **On a desktop** the words are at the left, level with the picture; on a phone over it, and at the last stop the view
-  goes down a little for the footer.
+- **On a desktop** the words are at the left, level with the picture, the projector under them; on a phone the words are over the
+  picture, the first row's backs under it, and at the last stop the view goes down a little for the footer.
 - **Without it** (no script, no WebGL 2, motion reduced, a file missing) five stills one under another, each going over
   into the next.
 
@@ -466,17 +474,6 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 
 ## Open
 
-**About, the polish (asked 23 Dec 08:31, not begun but for this plan).** The cinema stays; what it lacks is matter and detail.
-- The sheet: cloth with more to spare (4 to 5 % wider than its pegs, last night 1.5 %), less smoothing after the simulation, folds from the
-  lower corners, a hem seen against the light. Its picture has to bend with the folds (a map of where the projector's rays fall) and be shaded
-  by them, a little brighter in the middle, soft at its edge.
-- What makes it a cinema: a string of bulbs from pole to pole over the sheet (on at sunset, dimmed when the film begins, up again at the
-  end); one or two rows of canvas folding chairs seen from behind, their canvas in FAQ's four colours, on dry grass; a projector on a crate among them
-  with its light on the way to the sheet; the paper plane left on a chair.
-- How: `tools/about/sheet.py` grown into the whole scene, two pictures (the screen; the floor with the chairs) each in separate lights
-  (sun, sky, bulbs, the screen's own light) and colours, mixed in `about.js` as the sheet is now.
-- Photographs: four, one with each paragraph (team, circle, rocks or game, the hands on the rope for "solidarity"); no reel of seven at the end.
-
 **The small delay as a transition sets off, on the MacBook.** Measured there (Brave, 1710 x 992, M-series): after some seconds of rest the first
 frames of a transition come 80 to 170 ms late, hot they do not. Two causes are gone (the whole window painted for every frame of the last two
 transitions; Contact being prepared under the film while he scrolled). Left to test on his machine, with the window in front for two
@@ -490,8 +487,8 @@ small beat of drawing for some seconds after the last sign of him keeps it awake
   `earth/pt-night`, the evening's cut people and rooms, `rooms/evening-*`, `morning`, the dawn's planes, `rooms.js`, the first cloud
   plates, `noise.png`, and `design/rebuild/flight/`. Then one commit takes them away.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
-- **Safari's bar on the phone**: whether it takes the sky's blue over the last two sections (`.bar-sky`; it follows what is written
-  about iOS 26, untested).
+- **Safari's bars on the iPhone**: whether the upper one takes the sky's colour from the body, and the page's ground shows under the
+  lower one (`--chin`, `--under`; after what is written of iOS 26, and seen only in Chrome made to believe it is one).
 - The writing inside the logo is hardly seen on the blue (1.1–1.4:1). The file is used as it is, as he asked; a white one
   for this stop alone is his to decide.
 - **The cables in the lane's sky.** The old site's rules kept this photograph off for them. In a window higher than wide the words are
