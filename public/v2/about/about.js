@@ -322,7 +322,7 @@ function twine(sx, sy, sw, [px, py], thick) {
 function ink(sheet) {
   const keep = sheet.style.transform, old = $('.sheet__ink', sheet); if (old) old.remove(); sheet.style.transform = 'none';
   const o = sheet.getBoundingClientRect(), q = parseFloat(getComputedStyle(sheet).fontSize) / 28, n = (v) => v.toFixed(1); let d = '';
-  for (const em of sheet.querySelectorAll('em')) for (const r of em.getClientRects()) { const x0 = r.left - o.left, x1 = r.right - o.left, y = r.bottom - o.top - .12 * r.height, m = (x0 + x1) / 2;
+  for (const em of sheet.querySelectorAll('em')) for (const r of em.getClientRects()) { const x0 = r.left - o.left, x1 = r.right - o.left, y = r.bottom - o.top - .092 * r.height, m = (x0 + x1) / 2;
     d += `M${n(x0 - 2 * q)} ${n(y + q)}Q${n(m)} ${n(y + 3.8 * q)} ${n(x1 + 3 * q)} ${n(y - .4 * q)}M${n(x0 + 9 * q)} ${n(y + 5.2 * q)}Q${n(m + 6 * q)} ${n(y + 6.8 * q)} ${n(x1 - 8 * q)} ${n(y + 3.9 * q)}`; }
   sheet.insertAdjacentHTML('beforeend', `<svg class="sheet__ink" aria-hidden="true" focusable="false" width="${Math.ceil(o.width)}" height="${Math.ceil(o.height)}"><path d="${d}" fill="none" stroke="#352509" stroke-opacity=".8" stroke-width="${(1.7 * q).toFixed(2)}" stroke-linecap="round"/></svg>`);
   sheet.classList.add('is-hand'); sheet.style.transform = keep;
@@ -373,7 +373,7 @@ const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove
   if (reduce && held == null) return still();
   try {
     E = engine(); html.classList.add('is-act'); html.classList.remove('is-due');
-    if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"', '500 23px Caveat'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1200))]);
+    if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"', '500 23px "Caveat Lines"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1200))]);
     E.lay(); if (query.has('still')) held = WAY.stops[num('still')]; words();
     const reel = [1080, 1536].find((w) => w >= E.wide() * .90) || 1536, pics = [...new Set(WAY.films)], pic = (n) => (E.tx[n] ? 0 : E.picture(n, `reel-${n}-${reel}.webp`));
     await Promise.all([E.ready(), E.land(), pic(pics[0]), ...(E.desk ? machine() : [])]);
@@ -389,7 +389,8 @@ const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove
 
 /* ── a scroll ─────────────────────────────────────────────────────── */
 if (held == null && !reduce) {
-  steps({ can: (dir) => !!E && html.classList.contains('is-act') && goal + dir >= 0 && goal + dir <= LAST, resting: () => !moving, step(dir) { goal = clamp(goal + dir, 0, LAST); wake(); } });
+  steps({ can: (dir) => !!E && html.classList.contains('is-act') && goal + dir >= 0 && goal + dir <= LAST, resting: () => !moving, step(dir) { const s = getSelection(); if (s && !s.isCollapsed && line.contains(s.anchorNode)) s.removeAllRanges(); goal = clamp(goal + dir, 0, LAST); wake(); }      // (what was selected falls with its sheet)
+  });
   let later = 0; new ResizeObserver(() => { if (!E || !html.classList.contains('is-act')) return; clearTimeout(later); later = setTimeout(() => { if (!E || !E.lay()) return; words(); wake(); if (E.cut() !== (E.desk ? 'd' : 'm')) E.land().then(more).catch(() => {}); }, 60); }).observe(cinema);
   document.addEventListener('visibilitychange', () => { last = 0; wake(); });
 }

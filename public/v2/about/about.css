@@ -38,7 +38,7 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
   background: linear-gradient(rgba(255, 250, 236, .34), rgba(255, 250, 236, 0) 46%, rgba(70, 48, 20, .10)), url(../faq/paper.webp) 0 0 / 360px, #EAE2D0;
   box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .62), 0 5px 16px rgba(0, 0, 0, .34);
   color: #5E420F;                                          /* the postcards' ink, a shade deeper, as on Contact's letter: this paper is in the evening's shade */
-  font: 500 var(--pen)/1.05 var(--hand);
+  font: 500 var(--pen)/1.05 var(--hand-lines);
 }
 .sheet p { margin: 0; text-wrap: wrap; transform: rotate(-.5deg); }
 .sheet em { position: relative; font-style: normal; white-space: nowrap; color: var(--sepia-deep); text-decoration: underline 1.5px rgba(53, 37, 9, .75); text-underline-offset: .18em; }
@@ -95,7 +95,7 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* the line, and what hangs from it: from the first sheet's corner (--sx, --sy) */
 .is-act .line { position: absolute; inset: 0 0 auto; height: 0; opacity: 0; will-change: transform; }
 .is-act .line.is-near { opacity: 1; transition: opacity .28s ease; }
-.is-act .hour { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); min-height: 0; padding: 0; background: none; }
+.is-act .hour { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); min-height: 0; padding: 0; background: none; pointer-events: none; }     /* (it stays where its sheet has fallen from: it must not lie over the next one's words) */
 .is-act .hour:nth-of-type(1) { z-index: 4; }
 .is-act .hour:nth-of-type(2) { z-index: 3; }
 .is-act .hour:nth-of-type(3) { z-index: 2; }
@@ -103,6 +103,8 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .is-act .hour:nth-of-type(-n+3) .sheet { min-height: var(--sh, 0px); }
 .is-act :is(.sheet, .hour)::before, .is-act .sheet::after { content: none; }
 .is-act .sheet { min-height: 0; margin: 0; transform-origin: 50% 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.line__pegs, .line__twine, .hour__shown { -webkit-user-select: none; user-select: none; pointer-events: none; }
+.sheet .nb { position: relative; }      /* (painted after what is round it, as .sheet em: or the next words' colour cuts its last letter) */
 .is-act .line__pegs { display: block; position: absolute; z-index: 5; left: var(--sx); top: var(--sy); width: var(--sw); height: 0; }
 /* What may move next lies on a layer of its own, painted before it is wanted. */
 .is-act .sheet.is-next { will-change: transform; }

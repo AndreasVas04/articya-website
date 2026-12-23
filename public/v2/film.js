@@ -61,7 +61,7 @@
     const sw = Math.max(1.5, parseFloat(getComputedStyle(l).fontSize) * .06);
     let d = '';
     for (const em of l.querySelectorAll('em')) for (const r of em.getClientRects()) {
-      const x0 = (r.left - lr.left) * k, x1 = (r.right - lr.left) * k, y = (r.bottom - lr.top - .1 * r.height) * k, m = (x0 + x1) / 2;
+      const x0 = (r.left - lr.left) * k, x1 = (r.right - lr.left) * k, y = (r.bottom - lr.top - .068 * r.height) * k, m = (x0 + x1) / 2;
       d += `M${(x0 - 2).toFixed(1)} ${(y + 1).toFixed(1)}Q${m.toFixed(1)} ${(y + 3.6).toFixed(1)} ${(x1 + 5).toFixed(1)} ${(y - .6).toFixed(1)}`
         + `M${(x0 + 7).toFixed(1)} ${(y + 5.2).toFixed(1)}Q${(m + 4).toFixed(1)} ${(y + 6.4).toFixed(1)} ${(x1 - 3).toFixed(1)} ${(y + 3.6).toFixed(1)}`;
     }
@@ -73,7 +73,7 @@
   const handAll = () => cards.forEach((c) => hand(c.querySelector('.card__lead')));
   // a still's postcards are laid by the stylesheet: the strokes follow them when the window changes
   const stillHand = () => {
-    if (document.fonts && document.fonts.load) document.fonts.load('500 30px Caveat').then(handAll, () => {});
+    if (document.fonts && document.fonts.load) Promise.all(['500 30px Caveat', '500 30px "Caveat Lines"'].map((f) => document.fonts.load(f))).then(handAll, () => {});
     if (typeof ResizeObserver === 'function') { let t = 0; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(handAll, 120); }).observe(cards[0]); }
   };
 
@@ -1516,7 +1516,7 @@ ${coastField.toString()}`;
   // The words never wait on the photograph: they arrive as soon as their own two typefaces have. The hand that writes on the
   // postcards is a third.
   const face = (...fonts) => (document.fonts && document.fonts.load ? Promise.all(fonts.map((f) => document.fonts.load(f))).catch(() => {}) : Promise.resolve());
-  const type = face('740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"'), hands = Promise.all([type, face('500 30px Caveat')]);
+  const type = face('740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"'), hands = Promise.all([type, face('500 30px Caveat', '500 30px "Caveat Lines"')]);
   const live = () => { hero.classList.add('is-live'); if (!glOK) return; if (S <= 0) calmAt = Math.max(calmAt, performance.now() + 1150); layout(); wake(); };
   Promise.race([type, new Promise((r) => setTimeout(r, 900))]).then(live);
   if (!initGL()) { still(); hands.then(handAll); return; }   // no WebGL 2, or nothing to run it on: the stylesheet's stills stand
@@ -1719,7 +1719,7 @@ ${coastField.toString()}`;
     touchDir = 0;
   }
   function onTouchMove(ev) {
-    if (touchY == null || ev.touches.length !== 1 || zoomed() || gone) return;
+    if (touchY == null || ev.touches.length !== 1 || zoomed() || gone || (window.isPicking && window.isPicking())) return;      // (isPicking: pages.js)
     const y = ev.touches[0].clientY, dy = touchY - y, holds = held();   // up the screen: the page would scroll down
     if (!holds && !(touchTop && window.scrollY <= 0 && dy < 0)) return;
     if (ev.cancelable) ev.preventDefault();                 // (no rubber band and no pull to refresh)
