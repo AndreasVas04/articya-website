@@ -1,6 +1,6 @@
 {
   "name": "articya-website",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "description": "Website for ArtiCYa, a Cyprus-based Erasmus+ youth organisation. Next.js static export deployed on Vercel.",
   "homepage": "https://articya.vercel.app/",
   "repository": {
@@ -13,33 +13,22 @@
     "node": "22.x"
   },
   "scripts": {
-    "dev": "npm run images && next dev",
-    "build": "npm run images && next build && node scripts/postexport.mjs && npm run verify:placements && npm run verify:text",
-    "images": "node scripts/responsive-images.mjs",
-    "grade:photos": "node scripts/grade-photos.mjs",
-    "verify:text": "node scripts/verify-text-parity.mjs",
-    "verify:placements": "node scripts/verify-placements.mjs"
+    "dev": "python3 -I -m http.server 3000 --directory public",
+    "build": "next build && node scripts/postexport.mjs && npm run verify:files && npm run verify:text",
+    "verify:files": "node scripts/verify-files.mjs",
+    "verify:text": "node scripts/verify-text.mjs",
+    "grade:photos": "node scripts/grade-photos.mjs"
   },
   "dependencies": {
-    "@studio-freight/lenis": "^1.0.42",
-    "clsx": "^2.1.1",
-    "framer-motion": "^12.42.2",
-    "lucide-react": "^1.24.0",
     "next": "^15.5.26",
     "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "tailwind-merge": "^3.6.0",
-    "three": "^0.185.1"
+    "react-dom": "^19.2.7"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4.3.2",
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@types/three": "^0.185.4",
-    "postcss": "^8.5.19",
     "sharp": "^0.35.3",
-    "tailwindcss": "^4.3.2",
     "typescript": "^5.9.3"
   }
 }

@@ -1,4 +1,4 @@
-import { siteUrl } from "@/lib/metadata";
+import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-static";
 

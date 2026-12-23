@@ -1,57 +1,16 @@
-// Post-processes the static export in out/ - every build runs it. It drops
-// every image file no exported page references. The responsive pipeline
-// serves each photograph from public/images/variants/, so the full-resolution
-// graded masters, the ungraded _originals and the legacy background masters
-// are all unreferenced — no visitor requests them, so they are removed from
-// the published output, the same reasoning that always excluded _originals.
-// SVG counts as an image here: the hero's land mask lives beside the frame it
-// was traced from and is referenced from markup like any other.
+// What is left to do once `next build` has written out/ - every build runs it. The pages themselves are public/, as they are.
+//  - 404.html is the site's own page (public/404.html), not the framework's.
+//  - public/images/ is where the photographs are kept, for the tools that cut the site's pictures out of them (design/rebuild/tools). No page
+//    asks for one, so they do not go up: only the card that is shown where a link is shared.
+//  - the pages' addresses for search and sharing name the production domain. A project served from another gets that one.
+import { copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 
-import { readFileSync, readdirSync, statSync, rmSync } from "node:fs";
-import path from "node:path";
-import process from "node:process";
+copyFileSync("public/404.html", "out/404.html");
+rmSync("out/404", { recursive: true, force: true });
 
-const out = path.join(process.cwd(), "out");
+const keep = new Set(["og.jpg"]);
+for (const name of readdirSync("out/images")) if (!keep.has(name)) rmSync(`out/images/${name}`, { recursive: true, force: true });
 
-function walk(dir, onFile) {
-  for (const name of readdirSync(dir)) {
-    const full = path.join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, onFile);
-    else onFile(full);
-  }
-}
-
-// Every image path a browser actually requests: the src/srcset/href/
-// imagesrcset of the rendered markup. Script and style blocks are stripped
-// first — the RSC hydration payload serialises the content image props (the
-// masters' own paths) as data strings, but nothing fetches them; only the
-// <picture>/<img>/<link> markup, which points at variants, is a real request.
-const referenced = new Set();
-const IMG_URL = /\/images\/[^"'\s,)]+?\.(?:jpe?g|png|webp|avif|svg)/gi;
-walk(out, (file) => {
-  if (!file.endsWith(".html")) return;
-  const html = readFileSync(file, "utf8").replace(
-    /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,
-    " "
-  );
-  for (const m of html.matchAll(IMG_URL)) {
-    referenced.add(m[0]);
-  }
-});
-
-let removed = 0;
-let removedBytes = 0;
-const imagesDir = path.join(out, "images");
-walk(imagesDir, (file) => {
-  const url = "/images/" + path.relative(imagesDir, file).split(path.sep).join("/");
-  if (referenced.has(url)) return;
-  removedBytes += statSync(file).size;
-  removed++;
-  rmSync(file);
-});
-// Remove the now-empty _originals directory (and any other emptied folder).
-rmSync(path.join(imagesDir, "_originals"), { recursive: true, force: true });
-
-console.log(
-  `postexport: kept ${referenced.size} referenced images, dropped ${removed} unreferenced (${(removedBytes / 1e6).toFixed(1)}MB).`
-);
+const here = "https://articya.vercel.app", host = process.env.VERCEL_PROJECT_PRODUCTION_URL, site = host ? `https://${host}` : here;
+if (site !== here) for (const f of ["index.html", "about/index.html", "faq/index.html", "contact/index.html"]) writeFileSync(`out/${f}`, readFileSync(`out/${f}`, "utf8").replaceAll(here, site));
+console.log(`postexport: 404 in place, photographs left out, addresses at ${site}.`);
