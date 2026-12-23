@@ -1,6 +1,8 @@
-/* ArtiCYa v2, FAQ: a strip of paper folded as a concertina, pegged to a twine under an oak (IMG_4721), the questions written on it by the
-   hand of home's postcards. The answer to each is in the fold under it: pressed, the fold opens (faq.js). A cow that was passing reads
-   along. The page is a page: it scrolls, down the strip and down the photograph with it.
+/* ArtiCYa v2, FAQ: a strip of paper folded as a concertina, pegged to a twine under an oak (IMG_4721). Three things on it, and no two of
+   them alike: the title of each part is a card of its own colour, wider than the strip, its letters cut out of paper and glued on; the
+   questions are printed; the answers are written in by the hand of home's postcards, with a pen of their part's colour. The answer to each
+   question is in the fold under it: pressed, the fold opens (faq.js). A cow that was passing reads along. The page is a page: it
+   scrolls, down the strip and down the photograph with it.
    Each question is a <details>: without script it opens as the browser opens it. The bar, the type, the hand and the footer are v2.css's. */
 
 html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under the tree: what is under the page, and Safari's lower bar */
@@ -39,12 +41,18 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .twine i:nth-child(1) { right: 90%; width: 70vw; transform-origin: 100% 50%; transform: rotate(1.7deg); }
 .twine i:nth-child(2) { left: 9%; width: 82%; }
 .twine i:nth-child(3) { left: 90%; width: 40vw; transform-origin: 0 50%; transform: rotate(-2.6deg); }
+.pegs { position: absolute; inset: 0 0 auto; z-index: 3; }
 .pegs i { position: absolute; top: calc(var(--peg) * -.44); left: 9%; width: calc(var(--peg) * .3232); height: var(--peg); margin-left: calc(var(--peg) * -.16); background: url(../gain/pegs.webp) 0 0 / 400% 100% no-repeat; transform: rotate(-1.5deg); filter: drop-shadow(1px 3px 2px rgba(40, 26, 6, .35)); }
 .pegs i:nth-child(2) { left: 91%; background-position: 66.667% 0; transform: rotate(2deg); }
 
 /* ── the strip ───────────────────────────────────────────────────── */
-/* --q, --a, --h: the hand's size for a question, an answer, a heading; --rp the paper over and under a question */
-.strip { --q: 26px; --a: 23px; --h: 37px; --rp: 10px; --sx: 20px; position: relative; padding-top: 3px; color: var(--sepia-deep); }
+/* --q, --a, --h: the size of a question, an answer, a title; --rp the paper over and under a question; --card, --pen: the colour of a part, as
+   the card its title is on (the letters at least 5.4:1 on it) and as the pen its answers are written with (4.6:1 where the paper is darkest) */
+.strip { --q: 19px; --a: 24px; --h: 33px; --rp: 13px; --sx: 20px; position: relative; padding-top: 3px; color: var(--ink); }
+.leaf--head, .ask { --card: #1B4937; --pen: #1D4A38; }
+.leaf--head:nth-of-type(2), .leaf--head:nth-of-type(2) ~ .ask { --card: #9E4226; --pen: #8B3519; }
+.leaf--head:nth-of-type(3), .leaf--head:nth-of-type(3) ~ .ask { --card: #2A4B84; --pen: #234480; }
+.leaf--head:nth-of-type(4), .leaf--head:nth-of-type(4) ~ .ask { --card: #7E5D0E; --pen: #68490A; }
 .leaf { position: relative; isolation: isolate; display: block; margin: 0; padding: var(--rp) calc(var(--sx) + 34px) var(--rp) var(--sx); list-style: none; }
 .leaf::-webkit-details-marker { display: none; }
 /* its paper: each leaf comes out from behind the fold over it, which leaves its shadow there, and leans forward to its foot, which has the light
@@ -60,16 +68,30 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
     url(paper.webp) 0 0 / 360px;
   clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 100%, 0 100%);
 }
-.leaf--head { padding: calc(var(--rp) * 1.15) var(--sx) calc(var(--rp) * .75); font-weight: 500; font-size: var(--h); line-height: 1; }
-.leaf--head:first-child { padding-top: calc(var(--peg) * .44 + 8px); }
-.leaf--head:first-child::before { background: linear-gradient(to top, rgba(92, 66, 24, .55) 1px, rgba(255, 253, 246, .75) 2.5px, rgba(255, 253, 246, .34) 6px, rgba(255, 253, 246, 0) 27px), url(paper.webp) 0 0 / 360px; clip-path: none; }
+/* a part's title: its card stands out of the strip on both sides, over the leaves above and under it; the letters have an edge and a shadow */
+.leaf--head { z-index: 2; padding: calc(var(--rp) * 1.32) var(--sx) calc(var(--rp) * 1.42); font-family: var(--display); font-weight: 760; font-stretch: 114%; letter-spacing: -.035em; font-size: var(--h); line-height: 1; text-wrap: balance; color: #F8F2E3; text-shadow: 0 .5px 0 #E2D8BF, 0 1px 0 #CBBE9F, 0 1.6px 0 #A99B78, 0 2.6px 1.5px rgba(0, 0, 0, .30), 0 5px 7px rgba(0, 0, 0, .34); }
+.leaf--head b { font-weight: inherit; color: #FFD964; }
+.leaf--head:first-child { padding-top: calc(var(--peg) * .44 + 14px); }
+.leaf--head::before {
+  inset: 0 -7px -1px;
+  background:
+    linear-gradient(rgba(255, 255, 255, .20), rgba(255, 255, 255, 0) 1.5px, rgba(255, 255, 255, 0) calc(100% - 1.5px), rgba(0, 0, 0, .28)),
+    linear-gradient(168deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, 0) 46%, rgba(0, 0, 0, .13)),
+    url(paper.webp) 0 0 / 360px,
+    var(--card);
+  background-blend-mode: normal, normal, multiply, normal;
+  clip-path: none;
+  border-radius: 1.5px;
+  box-shadow: 0 6px 10px -3px rgba(20, 14, 4, .55), 0 2px 2px rgba(20, 14, 4, .38);
+}
 .ask { position: relative; }
 .ask > .leaf { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-.ask__q { margin: 0; font: inherit; font-size: var(--q); line-height: 1.02; text-wrap: pretty; }
-.ask__v { position: absolute; right: var(--sx); top: 50%; width: 24px; height: 24px; margin-top: -12px; fill: none; stroke: var(--sepia); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .34s var(--ease-out); }
+.ask__q { margin: 0; font-family: var(--display); font-weight: 670; font-stretch: 103%; letter-spacing: -.013em; font-size: var(--q); line-height: 1.2; text-wrap: pretty; transition: color .2s ease; }
+.ask[open]:not(.is-shut) .ask__q { color: var(--pen); }
+.ask__v { position: absolute; right: var(--sx); top: 50%; width: 24px; height: 24px; margin-top: -12px; fill: none; stroke: var(--card); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: transform .34s var(--ease-out); }
 .ask[open]:not(.is-shut) .ask__v { transform: rotate(180deg); }
 /* the answer: the two sides of the fold, opened out flat; its crease stays, and each side keeps a little of its light */
-.ask__a { position: relative; isolation: isolate; padding: calc(var(--rp) * 1.1) calc(var(--sx) + 8px) calc(var(--rp) * 1.7) var(--sx); color: #523A0D; }
+.ask__a { position: relative; isolation: isolate; padding: calc(var(--rp) * 1.05) calc(var(--sx) + 6px) calc(var(--rp) * 1.45) var(--sx); color: var(--pen); }
 .ask__a::before {
   content: "";
   position: absolute;
@@ -81,7 +103,7 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
     url(paper.webp) 120px 40px / 360px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 2.5px) 50%, 100% 100%, 0 100%, 2.5px 50%);
 }
-.ask__a p { margin: 0; font-size: var(--a); line-height: 1.16; text-wrap: pretty; }
+.ask__a p { margin: 0; font-size: var(--a); line-height: 1.17; text-wrap: pretty; }
 .strip__end { position: relative; height: 34px; }
 .strip__end::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(66, 45, 12, .40), rgba(66, 45, 12, .17) 4px, rgba(66, 45, 12, .055) 13px, rgba(66, 45, 12, 0) 34px), url(paper.webp) 60px 200px / 360px; clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 100%, 0 100%); }
 /* ── on its way (faq.js) ─────────────────────────────────────────── */
@@ -93,11 +115,12 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .fold__up { top: 0; transform-origin: 50% 0; }
 .fold__dn { top: 50%; transform-origin: 50% 100%; }
 .fold i, .veil { position: absolute; inset: 0; background: #33240B; opacity: 0; pointer-events: none; }
+.leaf--head > .veil { inset: 0 -7px -1px; }
 .is-due .strip > * + * { visibility: hidden; }
 .js .glade__view img { transition: opacity .35s ease; }
 .js .glade__view img:not(.is-in) { opacity: 0; }
-.strip ::selection { background: var(--sun); color: var(--sepia-deep); }
-.strip :focus-visible { outline-color: var(--sepia-deep); outline-offset: -5px; border-radius: 3px; }
+.strip ::selection { background: var(--sun); color: var(--ink); text-shadow: none; }
+.strip :focus-visible { outline-color: var(--ink); outline-offset: -5px; border-radius: 3px; }
 
 .faq .foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; opacity: 1; visibility: visible; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left)); }
 
@@ -116,7 +139,7 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
   .glade { --ww: 100vw; --vh: calc(100lvh + .252 * var(--ww)); }
   .glade__in { padding-bottom: 0; }
   .hung { --sw: 36vw; --peg: clamp(50px, 4vw, 70px); position: relative; margin: 0 16.5vw 0 auto; top: 22px; padding-bottom: 60px; }
-  .strip { --q: calc(var(--body) * 1.36); --a: calc(var(--body) * 1.2); --h: calc(var(--body) * 1.86); --rp: clamp(6px, .98svh, 13px); --sx: calc(var(--body) * 1.3); }
+  .strip { --q: calc(var(--body) * 1.05); --a: calc(var(--body) * 1.27); --h: calc(var(--body) * 1.58); --rp: clamp(7px, 1.2svh, 14px); --sx: calc(var(--body) * 1.3); }
   .glade__in { padding-top: var(--nav-h); }
   .words { position: absolute; left: 0; top: calc(var(--nav-h) + 3.4svh); width: 47.5vw; padding-right: 3vw; }
   .words__title { font-size: min(7.1vw, 15svh); margin-bottom: 2.2svh; }
