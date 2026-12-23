@@ -139,6 +139,13 @@ const KNOWN = {
       "IMG_4582-road|390x844@3": 1.179,
     }
   ),
+  // The rebuild's FAQ (public/v2/faq).
+  ...ownedBy(
+    "`IMG_4721` is a 3024px master and its top rung is that same 3024, a " +
+      "100vw frame that a 1920 window at DPR 2 asks 3840 of. No other file of " +
+      "the photograph exists. Only a wider one of the same place closes it.",
+    { "oak-w|1920x900@2": 1.27 }
+  ),
 };
 
 /** Tag a group of recorded values with the one owner they share. */
@@ -263,8 +270,15 @@ walk(OUT, (file) => {
     /<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,
     " "
   );
-  for (const m of html.matchAll(/<(img|source|link)\b[^>]*>/gi)) {
+  // What a <picture> offers before each of its candidates: the browser takes the
+  // first one whose media holds, so whatever stands after it is no placement there.
+  let offered = null;
+  for (const m of html.matchAll(/<(img|source|link|picture|\/picture)\b[^>]*>/gi)) {
     const tag = m[0];
+    if (/^<\/?picture/i.test(tag)) {
+      offered = tag[1] === "/" ? null : [];
+      continue;
+    }
     const srcset = attr(tag, "srcset") ?? attr(tag, "imagesrcset");
     const sizes = attr(tag, "sizes") ?? attr(tag, "imagesizes");
     if (!srcset || !sizes) continue;
@@ -274,14 +288,17 @@ walk(OUT, (file) => {
     const ext = type
       ? type.replace(/^image\//, "")
       : path.extname(rungs[0].url).slice(1).replace("jpg", "jpeg");
+    const media = attr(tag, "media");
     placements.push({
       page,
       sizes,
-      media: attr(tag, "media"),
+      media,
       rungs,
       ext,
       file: path.basename(rungs[0].url).replace(/-\d+\.\w+$/, ""),
+      before: offered ? [...offered] : [],
     });
+    offered?.push({ ext, media });
   }
 });
 
@@ -299,6 +316,7 @@ for (const p of placements) {
     let css;
     try {
       if (p.media && !sourceApplies(p.media, vp)) continue;
+      if (p.before.some((s) => s.ext === p.ext && s.media && sourceApplies(s.media, vp))) continue;
       css = resolveSizes(p.sizes, vp);
     } catch (err) {
       console.error(`verify:placements — ${p.page} ${p.file}: ${err.message}`);

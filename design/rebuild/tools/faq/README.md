@@ -6,7 +6,7 @@ these are the pictures it is made of.
 
 | file | made by | from |
 |---|---|---|
-| `oak-w-*`, `oak-d-*`, `oak-m-*` | `oak.py` | IMG_4721, a photograph no other page has: from under an oak, over a valley with a village in it, two cows coming by. As it is, in less light: the title's side is in the tree's shade, the day is where the paper hangs. `w`: its rows from 1000 on, for windows of 27 : 20 or wider with the words beside the paper; `d`: all of it, for the other wide ones; `m`: its right half down to row 3230, for phones |
+| `oak-w-*`, `oak-d-*`, `oak-m-*` | `oak.py` | IMG_4721, on no other page of the rebuild: from under an oak, over a valley with a village in it, two cows coming by. As it is, in less light: the title's side is in the tree's shade, the day is where the paper hangs. `w`: its rows from 1000 on, for windows of 27 : 20 or wider with the words beside the paper; `d`: all of it, for the other wide ones; `m`: its right half down to row 3230, for phones |
 | `paper.webp` | `paper.py` | a tile that meets itself on every side: the mottle and the fibres of the sheet, no light in it. Each fold has its own light from `faq.css` |
 
 The twine and the pegs are home's (`public/v2/gain/`).
