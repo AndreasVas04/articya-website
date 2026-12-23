@@ -33,7 +33,7 @@ const DESK = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-w
 
 /* ── the evening ──────────────────────────────────────────────────── */
 // Two ways through it. stops: where it rests, and at: what hour of the evening that is; films: the photograph that is on there.
-const WAY = { stops: [0, 1.25, 2.45, 3.65], at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'lake'] };
+const WAY = { stops: [0, 1.25, 2.45, 3.65], at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'road'] };
 const PULL = [.22, .60], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
 // what the hour does
 const KEYS = {
@@ -53,7 +53,7 @@ const MEAN = {
   team: [[0.34, 0.287, 0.231], [0.303, 0.245, 0.187]],
   circle: [[0.117, 0.141, 0.118], [0.089, 0.135, 0.103]],
   rope: [[0.445, 0.316, 0.268], [0.342, 0.206, 0.16]],
-  lake: [[0.18, 0.221, 0.293], [0.169, 0.279, 0.427]],
+  road: [[0.054, 0.077, 0.055], [0.067, 0.079, 0.032]],
 };
 
 /* ── the places ───────────────────────────────────────────────────── */
