@@ -9,8 +9,8 @@ line. The ranges line also ran along the far ridge for 400 px, so a slice of the
 Here every edge is the photograph's own:
 
   sky     A model of the sky's colour is fitted per column well above the land and carried down; the skyline is the
-          first row where the difference from it steps up into land, to the half pixel. The palest ridges, which
-          barely differ from the haze (dE < 11), stay with the sky: they are the farthest thing in the picture.
+          first row where the difference from it steps up into land, to the half pixel. The palest ridge, which
+          barely differs from the haze (dE < 11), is found by itself further down, and goes with the far mountains.
   ranges  The nearer hills (the dark land on the left, the brown hill, hill A, the right mountain) where they stand
           in front of the hazy mountains: a path through rough guide points, snapped to the strongest step from haze
           to land within 12 px of them, one column at a time with a limit on how fast it may climb. Where the hills
@@ -130,6 +130,26 @@ ranges = np.maximum(ranges, sky)
 k = np.arange(JOIN - 24, JOIN)
 ranges[k] = np.maximum(sky[k], ranges[k] + (sky[JOIN] - ranges[JOIN - 25]) * (k - (JOIN - 25)) / 25)
 print('ranges: rows', round(float(ranges.min()), 1), '..', round(float(ranges.max()), 1))
+
+# ── the palest ridge ────────────────────────────────────────────────────
+# Right of the middle a farther ridge stands in the haze over the hills. Left with the sky it stayed where it was as the
+# land went down under it: a blue slab with a flat top (23 Dec). It goes with the far mountains. Its line is the strongest
+# step from the sky's own colour within 7 px of these points, and drawn straight through the smoke of a field (2262–2316).
+crest = [(2210, 1433), (2240, 1429), (2262, 1426), (2316, 1420), (2367, 1420), (2400, 1423), (2443, 1425), (2510, 1428), (2550, 1430), (2632, 1431)]
+cx, cy = np.array(crest, np.float32).T
+P0, P1, SMOKE = 2214, 2632, (2262, 2316)
+line = np.interp(xs, cx, cy).astype(np.float32); found = line.copy()
+for x in range(P0, P1):
+    r = np.arange(int(round(line[x])) - 7, int(round(line[x])) + 8) - Y0
+    st = np.array([dEs[q:q + 3, x].mean() - dEs[q - 3:q, x].mean() for q in r])
+    found[x] = Y0 + r[int(np.argmax(st))] if st.max() > 1.2 else np.nan
+found[SMOKE[0]:SMOKE[1]] = np.nan; found[2598:] = np.nan                      # (at its right end the near hill's own edge is the stronger step)
+k = np.arange(P0, P1); ok = ~np.isnan(found[P0:P1])
+pale = np.interp(k, k[ok], found[P0:P1][ok]).astype(np.float32)
+pale = g1(med(pale, 9), 1.5)
+lift = np.minimum(sky[P0:P1], pale)                                          # never under the hills that stand before it
+print('pale ridge: columns', P0, '..', P1, 'rows', round(float(lift.min()), 1), '..', round(float(lift.max()), 1), '| raised by up to', round(float((sky[P0:P1] - lift).max()), 1), 'px')
+sky[P0:P1] = lift
 np.savez(f'{OUT}/back.npz', sky=sky, ranges=ranges)
 
 # ── mattes, and the colours either side of each edge ────────────────────
