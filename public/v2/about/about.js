@@ -34,7 +34,7 @@ const DESK = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-w
 /* ── the evening ──────────────────────────────────────────────────── */
 // Two ways through it. stops: where it rests, and at: what hour of the evening that is; films: the photograph that is on there.
 const WAY = { stops: [0, 1.25, 2.45, 3.65], at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'road'] };
-const PULL = [.12, .52], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
+const PULL = [0, .42], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
 // what the hour does
 const KEYS = {
   sun: [[.04, 0], [.80, 1]],                               // how far up the hills it has gone
@@ -180,7 +180,7 @@ function engine() {
     const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.linkProgram(p); return { p, sh, u: {} };
   };
-  const pr = { sky: link(VS, COMMON + FS_SKY), land: link(VS, COMMON + LIGHTS + FS_LAND), lamp: link(VS_LAMP, COMMON + FS_LAMP), set: link(VS, COMMON + FS_SET), machine: link(VS, '#define REELS\n' + COMMON + FS_SET), film: link(VS, COMMON + FS_FILM), even: link(VS, COMMON + FS_EVEN), bulb: link(VS, FS_BULB), halo: link(VS, FS_HALO), beam: link(VS, FS_BEAM), shade: link(VS, 'in vec2 uv, px; uniform float a; out vec4 o; void main() { o = vec4(0, 0, 0, a * uv.y * uv.y * (3. - 2. * uv.y)); }'), copy: link(VS, 'in vec2 uv, px; uniform sampler2D t; uniform vec2 f; out vec4 o; void main() { o = texture(t, vec2(uv.x, 1. - uv.y) * f); }') };
+  const pr = { sky: link(VS, COMMON + FS_SKY), land: link(VS, COMMON + LIGHTS + FS_LAND), lamp: link(VS_LAMP, COMMON + FS_LAMP), set: link(VS, COMMON + FS_SET), machine: link(VS, '#define REELS\n' + COMMON + FS_SET), film: link(VS, COMMON + FS_FILM), even: link(VS, COMMON + FS_EVEN), bulb: link(VS, FS_BULB), halo: link(VS, FS_HALO), beam: link(VS, FS_BEAM), shade: link(VS, 'in vec2 uv, px; uniform float a; out vec4 o; void main() { o = vec4(0, 0, 0, a * uv.y * uv.y * (3. - 2. * uv.y)); }'), copy: link(VS, 'in vec2 uv, px; uniform sampler2D t; uniform vec2 f; out vec4 o; void main() { vec2 e = .5 / vec2(textureSize(t, 0)); o = texture(t, clamp(vec2(uv.x, 1. - uv.y) * f, e, f - 2. * e)); }') };
   function settle(q) {                                      // asked only once it has had time to be built: asking sooner waits for it
     if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error('about: ' + q.sh.map((s) => gl.getShaderInfoLog(s)).join(' '));
     for (let i = 0; i < gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(q.p, i); q.u[name] = gl.getUniformLocation(q.p, name); }
@@ -194,9 +194,11 @@ function engine() {
   gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 20, 0); gl.vertexAttribDivisor(1, 1); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 1, gl.FLOAT, false, 20, 16); gl.vertexAttribDivisor(2, 1);
   gl.bindVertexArray(null);
   const tx = {}, an = gl.getExtension('EXT_texture_filter_anisotropic'); let cut = 'm';
+  // (some of it has been asked for already, by the page's head)
+  const sent = window.__sent || {}, grab = (url) => { const p = sent[url], ask = () => fetch(new URL(url, import.meta.url)); delete sent[url]; return p ? p.catch(ask) : ask(); };
   async function picture(name, url, keep) {
     const grey = url.includes('-lights');                   // one channel of it is enough, a quarter of the card's memory
-    const r = await fetch(new URL(url, import.meta.url)); if (!r.ok) throw new Error('about: ' + url);
+    const r = await grab(url); if (!r.ok) throw new Error('about: ' + url);
     const im = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
     await idle();
     const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
@@ -209,14 +211,14 @@ function engine() {
   // while something moves: it need not wait until all is at rest, and nothing waits for it.
   let hand = null, askN = 0; const owed = new Map(), strips = [];
   try {
-    hand = new Worker(URL.createObjectURL(new Blob([`onmessage = ({ data: { id, src } }) => fetch(src).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => {
+    hand = new Worker(URL.createObjectURL(new Blob([`onmessage = ({ data: { id, src, blob } }) => (blob ? Promise.resolve(blob) : fetch(src).then((r) => { if (!r.ok) throw 0; return r.blob(); })).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => {
   const w = im.width, h = im.height, x = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }), n = Math.max(16, Math.floor(262144 / w)); x.drawImage(im, 0, 0); im.close();
   for (let y = 0; y < h; y += n) { const r = Math.min(n, h - y), px = x.getImageData(0, y, w, r).data; postMessage({ id, y, w, h, r, px: px.buffer }, [px.buffer]); }
 }).catch(() => postMessage({ id, bad: true }));`], { type: 'text/javascript' })));
     hand.onmessage = ({ data }) => { const f = owed.get(data.id); if (f) f(data); }; hand.onerror = () => { hand = null; for (const [id, f] of [...owed]) f({ id, bad: true }); };
   } catch (e) { hand = null; }
   const feed = () => { let n = moving ? 1 : 3; while (n-- && strips.length) strips.shift()(); if (strips.length) requestAnimationFrame(feed); };
-  const photo = (name, url) => (tx[name] ? Promise.resolve() : !hand ? picture(name, url) : new Promise((res, rej) => {
+  const coming = {}, photo = (name, url) => (coming[name] = coming[name] || (!hand ? picture(name, url) : new Promise((res, rej) => {
     const id = ++askN; let t = null;
     owed.set(id, (m) => {
       if (m.bad) { owed.delete(id); picture(name, url).then(res, rej); return; }                   // (some can decode there but not draw)
@@ -229,8 +231,8 @@ function engine() {
       });
       if (strips.length === 1) requestAnimationFrame(feed);
     });
-    hand.postMessage({ id, src: new URL(url, import.meta.url).href });
-  }));
+    const src = new URL(url, import.meta.url).href; if (sent[url]) grab(url).then((r) => r.ok && r.blob()).catch(() => null).then((blob) => hand ? hand.postMessage({ id, src, blob }) : owed.get(id)({ id, bad: true })); else hand.postMessage({ id, src });
+  })));
 
   // the sky, the valley and the set as this window needs them: all at once, so that nothing is ever drawn half of one cut and half of the other
   // (a phone that is turned)
@@ -272,6 +274,7 @@ function engine() {
   }
 
   /* ── drawing ───────────────────────────────────────────────────── */
+  let tone = EVEN[0];                                       // the sky's colour on a phone, as it is now
   let big = null;                                           // what it is drawn on while it moves on a slow card: fewer px
   const use = (q) => { gl.useProgram(q.p); gl.uniform2f(q.u.win, W, H); return q.u; };
   const bind = (u, name, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); };
@@ -294,7 +297,7 @@ function engine() {
     if (!desk) k.set = k.set.map((v, i) => v * mix([.86, 1.12, 1.08][i], 1, span(hour, .55, 1.5)));      // (under a blue sky, not a rose one)
     gl.disable(gl.BLEND);
     let u; const wide = desk && tx.sky && tx.land, night = (u) => { gl.uniform1f(u.star, k.star); gl.uniform1f(u.turn, k.turn * H); gl.uniform1f(u.dpr, dpr * q); };
-    if (!wide) { u = use(pr.even); const t = ss(span(hour, .55, 1.7)); gl.uniform3f(u.tone, ...EVEN[0].map((v, i) => mix(v, EVEN[1][i], t))); night(u); box(u, 0, 0, W, H); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+    if (!wide) { u = use(pr.even); const t = ss(span(hour, .55, 1.7)); tone = EVEN[0].map((v, i) => mix(v, EVEN[1][i], t)); gl.uniform3f(u.tone, ...tone); night(u); box(u, 0, 0, W, H); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
     else {
       const { s, x: lx, y: ly } = L, y1 = ly + up * .04 * H, place = [lx + LAND.x * s, y1 + LAND.y * s, LAND.w * s, LAND.h * s];
       u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - LAND.x) / LAND.w, -ly / s / SKY, 1 / s / LAND.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_); gl.uniform1f(u.calm, clamp(S.calm / foot_, .6, .97)); for (const n of ['dusk', 'nite', 'glow']) gl.uniform1f(u[n], k[n]); night(u); box(u, 0, 0, W, H);
@@ -330,7 +333,7 @@ function engine() {
     gl.bindVertexArray(null);
   }
   return {
-    lay, draw, picture, photo, land, tx, cut: () => cut, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
+    lay, draw, picture, photo, land, tx, tone: () => (desk ? null : tone), cut: () => cut, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
     async ready() { const built = gl.getExtension('KHR_parallel_shader_compile'); if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await frames(1); Object.values(pr).forEach(settle); },
     // how long the card takes over all of it, ms
     async cost() { const t = performance.now(); draw(WAY.stops[1] + .4, { a: 'team', b: 'team', pull: .5 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
@@ -361,6 +364,7 @@ function ink(sheet) {
   sheet.insertAdjacentHTML('beforeend', `<svg class="sheet__ink" aria-hidden="true" focusable="false" width="${Math.ceil(o.width)}" height="${Math.ceil(o.height)}"><path d="${d}" fill="none" stroke="#352509" stroke-opacity=".8" stroke-width="${(1.7 * q).toFixed(2)}" stroke-linecap="round"/></svg>`);
   sheet.classList.add('is-hand'); sheet.style.transform = keep;
 }
+const SAFARI = CSS.supports('-webkit-touch-callout', 'none'); let over = '';
 const idle = async () => { while (moving) await frames(4); };
 const wake = () => { if (!raf && E) raf = requestAnimationFrame(tick); };
 
@@ -371,7 +375,7 @@ function film() {
 }
 
 // how far the film has gone, one for each picture: what the projector's reels go round by
-const reeled = (T) => WAY.stops.slice(0, -1).reduce((r, a) => r + ss(span(T, a + .12, a + .78)), 0);
+const reeled = (T) => WAY.stops.slice(0, -1).reduce((r, a) => r + ss(span(T, a, a + .66)), 0);
 
 // how each sheet hangs, degrees, and which way it goes as it falls
 const HANG = [-.7, .5, -.4, .6], FALL = [1, -1, 1];
@@ -382,12 +386,12 @@ function words() {
   sheets.forEach((el, i) => {
     const a = stops[i], f = i < LAST ? span(T, a + .04, a + .62) : 0, g = f * f, side = FALL[i] || 1;
     const at = f < 1 ? `translate(${(side * .05 * W * g).toFixed(1)}px, ${(g * H * 1.15).toFixed(1)}px) rotate(${(HANG[i] + side * 13 * f * (.35 + .65 * f)).toFixed(3)}deg)` : `translate(0, ${(H * 1.4).toFixed(0)}px)`; if (el.style.transform !== at) el.style.transform = at;
-    el.classList.toggle('is-next', Math.abs(i - goal) < 2 || (f > 0 && f < 1)); el.classList.toggle('is-here', Math.abs(T - a) < 1e-3);
+    el.classList.toggle('is-next', enter >= 1 || Math.abs(i - goal) < 2 || (f > 0 && f < 1)); el.classList.toggle('is-here', Math.abs(T - a) < 1e-3);
   });
   const end = T > stops[LAST] - .02; foot.classList.toggle('is-in', end); foot.inert = !end; cinema.classList.toggle('is-last', end); body.classList.toggle('is-night', T > .5);
 }
 function tick(now) {
-  raf = 0; if (!E) return;
+  raf = 0; if (!E) return; if (last && moving) beats.push(now - last);
   const dt = last ? Math.min(.05, (now - last) / 1000) / SLOW : 1 / 60; last = now;
   if (E.lost) return;
   if (held != null) { T = held; enter = 1; } else {
@@ -395,15 +399,25 @@ function tick(now) {
     const to = WAY.stops[goal], d = to - T, hurry = Math.abs(d) > 1.6 ? 1.5 : 1;
     if (d) T = Math.abs(d) <= dt * hurry * PACE ? to : T + Math.sign(d) * dt * hurry * PACE;
   }
-  const f = film(); moving = held == null && (T !== WAY.stops[goal] || (enterAt > 0 && enter < 1)); words();
+  const f = film(), was = moving; moving = held == null && (T !== WAY.stops[goal] || (enterAt > 0 && enter < 1)); words();
   let clears = false; if (E.tx.small) for (const n of ORDER) { if (!E.tx[n]) fine[n] = 0; else if (fine[n] < 1) { fine[n] = held == null && enter > 0 && ((n === f.a && f.pull < 1) || (n === f.b && f.pull > 0)) ? Math.min(1, fine[n] + dt / .32) : 1; clears = clears || fine[n] < 1; } }
   if (enter > 0 || held != null) { E.draw(T, f, enter, moving ? q : 1); canvas.classList.add('is-drawn'); }
+  // the strip over the page, where an iPhone's clock is, has the body's colour: the sky's, in the same frame
+  if (SAFARI) { const c = E.tone(), v = c ? `rgb(${c.map((x) => Math.round(x * 255)).join(' ')})` : ''; if (v !== over) body.style.backgroundColor = over = v; }
   if (moving || clears) raf = requestAnimationFrame(tick); else last = 0;
+  if (was && !moving) judge();
 }
 
+// Is the card quick enough for all its px while something moves? What has just moved says so: only where its frames were late is it asked how long one takes,
+// at rest (asking costs it a third of a second, and used to fall on the first scroll).
+const beats = []; let judged = false;
+async function judge() {
+  const b = beats.splice(0).sort((x, y) => x - y); if (judged || b.length < 4 || b[Math.floor(b.length * .6)] < 24) return; judged = true;
+  let ms = Infinity; for (let i = 0; i < 3; i++) { await idle(); if (!E) return; ms = Math.min(ms, await E.cost()); } q = ms < 11 ? 1 : Math.max(.45, Math.sqrt(11 / ms)); wake();
+}
 const machine = () => ['', '-lights'].filter((n) => !E.tx['machine' + n]).map((n) => E.picture('machine' + n, `machine${n}.webp`)); let more = async () => {};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove('is-due', 'is-act'); foot.classList.remove('is-in'); cinema.classList.remove('is-last'); cinema.removeAttribute('style'); line.removeAttribute('style'); body.classList.remove('is-night'); foot.inert = false; sheets.forEach((el) => { el.style.transform = ''; el.classList.remove('is-next', 'is-here'); }); };
+const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove('is-due', 'is-act'); foot.classList.remove('is-in'); cinema.classList.remove('is-last'); cinema.removeAttribute('style'); line.removeAttribute('style'); body.style.backgroundColor = ''; body.classList.remove('is-night'); foot.inert = false; sheets.forEach((el) => { el.style.transform = ''; el.classList.remove('is-next', 'is-here'); }); };
 (async () => {
   if (reduce && held == null) return still();
   try {
@@ -411,15 +425,12 @@ const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove
     if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"', '500 23px "Caveat Lines"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1200))]);
     E.lay(); if (query.has('still')) held = WAY.stops[num('still')]; words();
     const reel = [1080, 1536].find((w) => w >= E.wide() * .90) || 1536, pics = [...new Set(WAY.films)], file = (n) => `reel-${n}-${reel}.webp`, pic = (n) => (E.tx[n] ? 0 : E.picture(n, file(n)));
-    const first = Promise.all([E.land(), pic(pics[0]), ...(E.desk ? machine() : [])]); if (held == null) { E.picture('small', 'reels-small.webp').catch(() => {}); first.then(rest).catch(() => {}); }
+    const first = Promise.all([E.land(), pic(pics[0]), ...(E.desk ? machine() : [])]); if (held == null) { E.picture('small', 'reels-small.webp').catch(() => {}); if (!E.desk) E.photo(pics[1], file(pics[1])).catch(() => {}); first.then(rest).catch(() => {}); }
     // the other photographs, as soon as what is seen first has come: the one he is at or is going to, then those nearest to it
     async function rest() { for (let n; (n = pics.filter((x) => !E.tx[x]).sort((a, b) => Math.abs(pics.indexOf(a) - goal - .1) - Math.abs(pics.indexOf(b) - goal - .1))[0]);) await E.photo(n, file(n)); }
     await Promise.all([E.ready(), first]);
     if (held != null) { await Promise.all(pics.map(pic)); wake(); await frames(4); html.classList.add('is-set'); window.__about = { E, get STOPS() { return WAY.stops; }, seek(x, e = 1) { T = x; enter = e; words(); E.draw(T, film(), e); } }; return; }
     enterAt = performance.now(); wake(); html.classList.add('is-set');
-    // what the card can do, once all has come up
-    await new Promise((r) => setTimeout(r, 1500));
-    let ms = Infinity; for (let i = 0; i < 3; i++) { await idle(); ms = Math.min(ms, await E.cost()); } q = ms < 11 ? 1 : Math.max(.45, Math.sqrt(11 / ms)); wake();
     more = async () => { if (E.desk) await Promise.all(machine()); };
   } catch (e) { console.info(e.message); still(); }
 })();

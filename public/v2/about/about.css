@@ -12,8 +12,8 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .about :focus-visible { outline-color: var(--cloud); }
 /* On an iPhone the evening goes on under Safari's lower bar, and the strip over the page has the sky's colour (v2.css, --chin) */
 @supports (-webkit-touch-callout: none) {
-  html.is-about.is-act body { background: #35467D; transition: background-color .7s linear; }
-  html.is-about.is-act body.is-night { background: #121A39; }
+  html.is-about.is-act body { background: #35467D; }        /* (on a phone it goes with the sky, frame by frame: about.js, tick) */
+  @media (min-width: 600px) { html.is-about.is-act body { transition: background-color .7s linear; } html.is-about.is-act body.is-night { background: #121A39; } }
 }
 
 /* ── the words ───────────────────────────────────────────────────── */
