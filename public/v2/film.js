@@ -120,7 +120,6 @@
     land: [0, .51],           // the land swells and falls away under the camera
     dark: [.03, .48],         // the sky goes from day to night, from the top down
     rise: [0, .95],           // the climb: the horizon up from the photograph's to its place under the words, and bending
-    bank: [0, .56],           // the near cloud, up from behind the land and away under us
     thin: [.18, .58],         // the sea of cloud parts, its thinnest first, over the lights
     words: .42,               // the words come in
     routes: [.75, .92],       // the routes can show (on: before the first has left; back: they go out with the words)
@@ -171,7 +170,7 @@
     mob:  { zoom: 1.50, focus: .06, par: { far: 0, ranges: 0, valley: 0, near: 0, fern: 0 } },
   };
   // The clouds (tools/clouds.py): their width to their height, and the row their horizon or their crests stand at.
-  const CLOUD = { sea: { ar: 3.5229, top: .115 }, bank: { ar: 2.6506, top: .20 } };
+  const CLOUD = { sea: { ar: 3.5229, top: .115 } };
   // Youth Exchanges' photograph (AboutImage1) and Training Courses' (AboutImage2), whole. crop: the first row a phone's
   // postcard shows of the second (the evening's is its lower part, as much as its place holds).
   const EVE = { W: 3024, H: 4032 }, MORN = { ar: 4 / 3, top: .25 };
@@ -700,8 +699,13 @@ void main() { vec4 c = texture(t, v); if (choke > 0.) { float a = max(c.a, 1e-4)
   // thinnest first.
   const VS_CLOUD = `in vec2 a; uniform vec4 r; uniform vec4 at; uniform vec3 win; out vec2 v;
 void main() { v = at.xy + a * at.zw; vec2 p = r.xy + a * r.zw; float x = (p.x - win.x * .5) / (win.x * .5); p.y += win.z * x * x; gl_Position = vec4(p.x / win.x * 2. - 1., 1. - p.y / win.y * 2., 0., 1.); }`;
-  const FS_CLOUD = `in vec2 v; uniform sampler2D t; uniform vec3 tint; uniform vec2 k; out vec4 o;
-void main() { vec4 c = texture(t, v); float d = dot(c.rgb, vec3(.25, .5, .25)), e = k.x > 0. ? smoothstep(k.x * 1.16 - .30, k.x * 1.16 - .02, d) : 1.; o = vec4(c.rgb * tint, c.a) * e * k.y; }`;
+  // The farther, the more of the air's own colour is on it (air: that colour, and how much of it at the horizon).
+  const FS_CLOUD = `in vec2 v; uniform sampler2D t; uniform vec3 tint; uniform vec4 air; uniform vec3 k; out vec4 o;
+void main() {
+  vec4 c = texture(t, v); float d = dot(c.rgb, vec3(.25, .5, .25)), e = k.x > 0. ? smoothstep(k.x * 1.16 - .30, k.x * 1.16 - .02, d) : 1.;
+  vec3 p = c.rgb / max(c.a, 1e-3), g = min(p + (p - .74) * .28 + .035, 1.) * tint;
+  o = vec4(mix(g, air.rgb, air.a * exp(-max(v.y - k.z, 0.) * 11.)), 1.) * c.a * e * k.y;
+}`;
 
   // how far a place on the flag's cloth is from its island's coast, in the photograph's px (16 bits, high and low)
   const FIELD = `uniform sampler2D f; uniform vec4 fbox;
@@ -1174,13 +1178,13 @@ ${coastField.toString()}`;
     gl.bindVertexArray(buf.arc); gl.drawArrays(gl.TRIANGLES, 0, buf.arcN);
   }
 
-  // A plate of cloud: its horizon (or its crests) on row y at the window's middle, w css px wide about column x, bent by
-  // `bend` at the window's sides. thin: how far it has parted.
-  function drawCloud(name, x, y, w, bend, tint, thin, alpha) {
+  // A plate of cloud: its horizon on row y at the window's middle, w css px wide about column x, bent by `bend` at the window's
+  // sides. deep: how deep it lies under us, of all it will. thin: how far it has parted.
+  function drawCloud(name, x, y, w, bend, tint, air, deep, thin, alpha) {
     if (!tex[name] || alpha <= 0) return;
-    const { p, u } = prog.cloud, h = w / CLOUD[name].ar; gl.useProgram(p); over();
+    const { p, u } = prog.cloud, h = w / CLOUD[name].ar * deep; gl.useProgram(p); over();
     bind(0, tex[name]); gl.uniform1i(u.t, 0);
-    gl.uniform4f(u.r, x - w / 2, y - CLOUD[name].top * h, w, h); gl.uniform4f(u.at, 0, 0, 1, 1); gl.uniform3f(u.win, W, Hh, bend); gl.uniform3f(u.tint, ...tint); gl.uniform2f(u.k, thin, alpha);
+    gl.uniform4f(u.r, x - w / 2, y - CLOUD[name].top * h, w, h); gl.uniform4f(u.at, 0, 0, 1, 1); gl.uniform3f(u.win, W, Hh, bend); gl.uniform3f(u.tint, ...tint); gl.uniform4f(u.air, ...air); gl.uniform3f(u.k, thin, alpha, CLOUD[name].top);
     gl.bindVertexArray(buf.strip); gl.drawArrays(gl.TRIANGLE_STRIP, 0, buf.stripN);
   }
 
@@ -1190,15 +1194,14 @@ ${coastField.toString()}`;
     const land = landIn && s < T.land[1], behind = land ? hidden(null, s, Hh) + 1 : Hh, sun = mix(SUN[0], SUN[1], ss(span(s, .04, .58)));
     // (Going back, the routes still in the air go out with the words. They are light added to what is under them: left on, they
     // stood white on the day's sky over the mountains.)
-    drawGlobe(cam, { sky: dark, there: ss(span(s, .10, .20)), edges: ss(span(s, .6, T.end)), sun: s < T.end ? sun : mix(SUN[1], SUN[2], ss(duskC / DUSK)), q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])), routes: ss(span(s, T.routes[0], T.routes[1])), foot: behind });
+    drawGlobe(cam, { sky: dark, there: ss(span(s, .16, .26)), edges: ss(span(s, .6, T.end)), sun: s < T.end ? sun : mix(SUN[1], SUN[2], ss(duskC / DUSK)), q: mix(-.1, 1, span(goldC, GOLD[0], GOLD[1])), routes: ss(span(s, T.routes[0], T.routes[1])), foot: behind });
     if (s >= T.end) return;
-    const day = [1, 1, 1], eve = [.17, .215, .315], c = day.map((v, i) => mix(v, eve[i], night));
-    // The sea of cloud, up from behind the land, its horizon the Earth's own, closing up toward it as we climb.
-    const thin = span(s, T.thin[0], T.thin[1]), wide = Math.max(W, (Hh * (1 + settled.yl) / 2 + 8) / (1 - CLOUD.sea.top) * CLOUD.sea.ar), e = go_(s, 0, T.end, 2.0, 2.6), sw = wide * mix(1.6, 1.0, e);
-    if (thin < 1 && tex.sea) drawCloud('sea', W / 2, yh + 2 + .13 * sw / CLOUD.sea.ar * (1 - ss(span(s, 0, .26))), sw, bend, c, thin, soft_('sea'));
-    // The near cloud, that stood behind the land too, away under us.
-    const b = span(s, T.bank[0], T.bank[1]);
-    if (b < 1) { const bw = Math.max(1.35 * W, .95 * Hh * CLOUD.bank.ar), z = 1 + .9 * b * b, bh = bw / CLOUD.bank.ar; drawCloud('bank', W * (desk ? .42 : .30), horizonY + .21 * bh - .10 * Hh * ss(span(s, 0, .24)) + Hh * .72 * Math.pow(b, 2.4), bw * z, bend * .4, c.map((v) => Math.min(1, v * 1.08)), 0, (1 - ss(span(b, .76, 1))) * soft_('bank')); }
+    const day = [1, 1, 1], three = (a, b, c) => a.map((v, i) => (night < .5 ? mix(v, b[i], night * 2) : mix(b[i], c[i], night * 2 - 1)));
+    // One sea of cloud, up from behind the land, its horizon the Earth's own. We climb: what lies under us goes down and away from
+    // that horizon, the nearer the faster, and that is what says how high we are. It parts as we leave it. (There were two of them, a
+    // near bank before the sea, each with a light of its own: white cloud stuck on grey, 23 Dec.)
+    const thin = span(s, T.thin[0], T.thin[1]), wide = Math.max(W, (Hh * (1 + settled.yl) / 2 + 8) / (1 - CLOUD.sea.top) * CLOUD.sea.ar), e = go_(s, 0, T.end, 2.0, 2.6), sw = wide * mix(1.6, 1.0, e), deep = mix(.66, 1, ss(span(s, 0, .44)));
+    if (thin < 1 && tex.sea) drawCloud('sea', W / 2, yh + 2 + .10 * sw / CLOUD.sea.ar * (1 - ss(span(s, 0, .20))), sw, bend, three([1, 1, 1], [.60, .655, .765], [.17, .215, .315]), [...three([.82, .88, .95], [.52, .60, .78], [.12, .16, .26]), .5 * (1 - .5 * night)], deep, thin, soft_('sea'));
     // the land goes with the light
     if (land) drawLand(s, day.map((v, i) => mix(v, [.10, .15, .26][i], ss(span(s, .06, .40)))));
   }
@@ -1551,7 +1554,7 @@ ${coastField.toString()}`;
   const heroIn = first.then(() => Promise.all(ORDER.map((k) => send(gl, `planes/${set}/${k}.webp`, { how: 'alpha' }).then(as(k))).concat(skyReady))).then(() => {
     heroReady = true;
     if (S > .02) enter = 1; else { enterAt = performance.now(); calmAt = Math.max(calmAt, enterAt + 1350); }   // arriving further on: no entrance to sit through
-    window.__film = { state: () => ({ S, Sv, goal, STOPS, END, T, DV, SL, W, Hh, dpr, scale, horizonY, w: canvas.width, h: canvas.height, held: held(), heroReady, ease, cardMs, clouds: !!(tex.sea && tex.bank), lamps: !!lampsAt, isle: !!tex.isle, shots: [!!tex.shot0, !!tex.shot1], own: [shown(0), shown(1)], baked: baked === bakeN && baked > 0, goldC, duskC, settled, match, eveRect, eveK0, eveReach, cardBox, cardFrame, queue: queue.length, waiting: line.length + asked.size, busy: !!raf, flags: { ...flags }, gain: G ? { ready: G.ready, x: S - STOPS[3], clock: gainT } : null, start: { ready: startReady, open: G ? G.open : 0 } }), gain: () => G, limb: (s) => limb(climb(s), W / 2), tex };
+    window.__film = { state: () => ({ S, Sv, goal, STOPS, END, T, DV, SL, W, Hh, dpr, scale, horizonY, w: canvas.width, h: canvas.height, held: held(), heroReady, ease, cardMs, clouds: !!tex.sea, lamps: !!lampsAt, isle: !!tex.isle, shots: [!!tex.shot0, !!tex.shot1], own: [shown(0), shown(1)], baked: baked === bakeN && baked > 0, goldC, duskC, settled, match, eveRect, eveK0, eveReach, cardBox, cardFrame, queue: queue.length, waiting: line.length + asked.size, busy: !!raf, flags: { ...flags }, gain: G ? { ready: G.ready, x: S - STOPS[3], clock: gainT } : null, start: { ready: startReady, open: G ? G.open : 0 } }), gain: () => G, limb: (s) => limb(climb(s), W / 2), tex };
     // a held film (?film=) can be moved to another point without a reload
     if (frozen != null) window.__film.seek = (x, a) => { frozen = +x; if (a != null) frozenAfter = +a; goal = goalAt(frozen); drawn = ''; wake(); };
     rest();
@@ -1565,7 +1568,7 @@ ${coastField.toString()}`;
     const line = landing ? loadGain(opened) : null;
     first.then(() => {
       // the clouds and the Earth
-      ['sea', 'bank'].forEach((n) => later(send(gl, `clouds/${n}${plate}.webp`, { how: 'alpha' }).then(as(n))));
+      later(send(gl, `clouds/sea${plate}.webp`, { how: 'alpha' }).then(as('sea')));
       const lamps = { how: 'lum', sharp: true };
       const sky2 = Promise.all([send(gl, 'earth/eu-night-m.webp', lamps).then(as('night')), send(gl, 'earth/g-night.webp', lamps).then(as('far2')), send(gl, 'earth/land.webp', { sharp: true }).then(as('dim')), send(gl, 'earth/arrive.webp', { mips: false }).then(as('arrive'))]).then(() => { lampsAt = performance.now(); drawn = ''; wake(); }); later(sky2);
       // the island, and the two photographs, for the canvas and for the page's own postcards
