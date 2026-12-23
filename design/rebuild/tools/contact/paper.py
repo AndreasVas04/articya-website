@@ -1,5 +1,5 @@
 # The sheet the Contact page's letter is written on, as it lies open: it has been a paper plane, and keeps its folds.
-# The folds are the plane's own (public/v2/contact/letter.js folds the same sheet along the same lines), each opened to within
+# The folds are the plane's own (public/contact/letter.js folds the same sheet along the same lines), each opened to within
 # a few degrees of flat; the light is the lane's, a lamp at the right and what is left of the day above.
 # python paper.py <folder for the file> [width of the letter in css px] [scale]        (numpy, opencv-python, pillow)
 import os, sys

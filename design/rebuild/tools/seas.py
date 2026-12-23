@@ -6,7 +6,7 @@
 # are left as they are.
 #
 # Run it on fresh tiles from earth.py (it rewrites them in place):
-#   python3 -I design/rebuild/tools/seas.py public/v2/earth <world-atlas dir>
+#   python3 -I design/rebuild/tools/seas.py public/earth <world-atlas dir>
 import sys, os, json, cv2, numpy as np
 
 # name: (lon0, lon1, lat top, lat bottom, supersampling, sigma of the ocean field in px, WebP quality)

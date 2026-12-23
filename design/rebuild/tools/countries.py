@@ -34,7 +34,7 @@ carry no id (Kosovo, N. Cyprus). The island of Cyprus is taken by its geometry, 
 whatever each part is called. The map covers the tile eu-day.webp covers, lon -30..60 by lat 75..20,
 at 1024 x 512, and is written lossless: lossy ringing at a coast would leak gold into the sea.
 
-  python3 -I design/rebuild/tools/countries.py <world-atlas dir> public/v2/earth/arrive.webp [preview.png [eu-day.webp]]
+  python3 -I design/rebuild/tools/countries.py <world-atlas dir> public/earth/arrive.webp [preview.png [eu-day.webp]]
 """
 import sys, json, cv2, numpy as np
 

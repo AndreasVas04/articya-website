@@ -6,7 +6,7 @@ away from that out of focus and down to 0.40 of its light, beside the group with
 over it within 0.115. The picture starts where the room above the heads is down, and goes over to the page's dark
 (--space) at its top and sides, so it has no frame; the photograph's own foot is its foot.
 
-    python3 -I still.py <public/v2/evening> [width]
+    python3 -I still.py <public/evening> [width]
 """
 import sys, os
 import numpy as np, cv2

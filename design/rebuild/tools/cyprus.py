@@ -8,7 +8,7 @@ holds Cyprus (C1, 0-90 E, 0-90 N) when it is in <sources>, otherwise the 21600 x
 water the way seas.py makes it for the tiles, over the same ~25 km, so the inset's sea is the tiles' sea and the two
 meet without a seam (the shader blends the inset in over its outer edge).
 
-  python3 -I design/rebuild/tools/cyprus.py <sources> <world-atlas dir> public/v2/earth
+  python3 -I design/rebuild/tools/cyprus.py <sources> <world-atlas dir> public/earth
 
 Writes cy-day.webp, 2048 x 2048, over 27.5-38.5 E, 31.5-40.5 N: the island and everything the frame holds around
 it at the seam, where the view looks north-west over it to the curve of the Earth: the south of Anatolia, the

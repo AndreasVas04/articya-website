@@ -16,7 +16,7 @@ a 21600-pixel texture. Tiles are stored 2:1 at a power of two so every WebGL
 level can mip-map and wrap them; the shader addresses them 0..1, so the
 shape they are stored in does not matter to it.
 
-  python3 design/rebuild/tools/earth.py <sources> public/v2/earth
+  python3 design/rebuild/tools/earth.py <sources> public/earth
 
 <sources> is photo-src/incoming/blue-marble (git-excluded). The script takes
 the largest of each map it finds there, so dropping the 21600 day map and the

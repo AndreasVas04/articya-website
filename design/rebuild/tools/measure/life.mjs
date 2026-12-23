@@ -2,7 +2,7 @@
 import { chromium } from '/home/claude/work/fonts/node_modules/playwright-core/index.mjs'; import fs from 'fs';
 const [to] = process.argv.slice(2), b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
 const c = await b.newContext({ viewport: { width: 1695, height: 992 }, deviceScaleFactor: 2 }), p = await c.newPage();
-await p.goto(`http://127.0.0.1:4599/v2/?dpr=.35&gl`, { waitUntil: 'load' });
+await p.goto(`http://127.0.0.1:4599/?dpr=.35&gl`, { waitUntil: 'load' });
 await p.waitForFunction(() => { const s = window.__film && window.__film.state(); return s && s.start.ready && s.own[0] && s.own[1]; }, null, { timeout: 200000 });
 const go = async (i) => { await p.evaluate((i) => performance.mark('to' + i), i); await p.keyboard.press('ArrowDown'); await p.waitForFunction((i) => { const s = window.__film.state(); return s.goal === i && s.S === s.STOPS[i]; }, i, { timeout: 90000 }); await p.evaluate((i) => performance.mark('at' + i), i); };
 for (let i = 1; i < +to; i++) await go(i);

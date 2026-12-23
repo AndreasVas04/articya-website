@@ -5,7 +5,7 @@
 # 540c0b93… sea, 724921ac… deck, d95f55ec… wisps). They are atmosphere only: no person, place or
 # activity in the photographs is generated or changed. Keep the sources outside the repo.
 #
-#   python3 -I design/rebuild/tools/clouds.py <dir with valley-sea.png deck.png wisps.png> public/v2/clouds
+#   python3 -I design/rebuild/tools/clouds.py <dir with valley-sea.png deck.png wisps.png> public/clouds
 import sys, os, cv2, numpy as np
 
 SRC, DST = sys.argv[1], sys.argv[2]

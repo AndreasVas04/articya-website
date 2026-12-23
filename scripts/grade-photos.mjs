@@ -1055,7 +1055,7 @@ export const productionStrength = STRENGTHS.target;
 // strength, group correction and per-shot trim applied, one dithered
 // quantisation to 8-bit. Orientation is returned as a flag, never baked, so
 // the caller decides how to carry it (the master keeps the flag; variants
-// bake it, see responsive-images.mjs).
+// bake it).
 export async function gradeToRaw(file, strength = STRENGTHS.target) {
   const group = FILE_GROUP[file];
   const match = MATCH[file];

@@ -4,7 +4,7 @@
 # does not know it.)   python lines.py <repository>
 import os, sys
 from fontTools.ttLib import TTFont
-D = os.path.join(sys.argv[1], 'public/v2/fonts/'); UP, DOWN = .800, .245                # together 1.045: no more than the closest lines (1.04 to 1.06)
+D = os.path.join(sys.argv[1], 'public/fonts/'); UP, DOWN = .800, .245                # together 1.045: no more than the closest lines (1.04 to 1.06)
 f = TTFont(D + 'caveat.woff2'); em = f['head'].unitsPerEm; a, d = round(UP * em), round(DOWN * em)
 f['hhea'].ascent, f['hhea'].descent, f['hhea'].lineGap = a, -d, 0; o = f['OS/2']; o.sTypoAscender, o.sTypoDescender, o.sTypoLineGap, o.usWinAscent, o.usWinDescent = a, -d, 0, a, d
 f.flavor = 'woff2'; f.save(D + 'caveat-lines.woff2'); print(os.path.getsize(D + 'caveat-lines.woff2') // 1024, 'KB')

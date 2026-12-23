@@ -3,7 +3,7 @@
 #
 #   apt-get install webkit2gtk-driver gir1.2-webkit2-4.1 python3-gi xvfb          (WebKitGTK 2.52 on Ubuntu 24.04)
 #   export LIBGL_ALWAYS_SOFTWARE=1 GDK_BACKEND=x11 WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1
-#   xvfb-run -a -s "-screen 0 393x734x24" /usr/bin/python3 webkit.py 393 734 out '<steps>' 'http://127.0.0.1:4599/v2/?dpr=1&svh=711'
+#   xvfb-run -a -s "-screen 0 393x734x24" /usr/bin/python3 webkit.py 393 734 out '<steps>' 'http://127.0.0.1:4599/?dpr=1&svh=711'
 #
 # steps, a JSON list, one after another: {"wait": "<js that comes true>", "for": s}, {"js": "<code>"} (its value is printed),
 # {"shot": "name"} (out-name.png), each with "then": ms before the next. The page's console is printed too.

@@ -1,9 +1,9 @@
 # The site's "&" in its display type. Archivo draws the old one, an E and a t; asked for: the ordinary one (23 Dec). It is Atkinson
 # Hyperlegible Next's (SIL Open Font License, no reserved name), heavy, brought to Archivo's height, colour and measures, in a font of
-# that one letter which v2.css gives Archivo's own name for U+26. So it is a letter among the others: it is chosen, copied, spaced
+# that one letter which site.css gives Archivo's own name for U+26. So it is a letter among the others: it is chosen, copied, spaced
 # and sized with them. (As a piece of the text's own font it stood in its line as another size, and was selected as one.)
 #
-#   python3 and.py public/v2/fonts > and.css        (prints the @font-face, the font in it: it is under 1 KB)
+#   python3 and.py public/fonts > and.css        (prints the @font-face, the font in it: it is under 1 KB)
 import sys, base64, io
 from fontTools.ttLib import TTFont
 from fontTools.fontBuilder import FontBuilder

@@ -1,6 +1,6 @@
 """The paper the questions are written on, as a tile that meets itself on every side: python paper.py <out>
 Laid paper as a school notebook's cover is made of: a mottle no one looks at, its fibres, and the grain of the sheet. No light in it: the
-page gives each fold its own (public/v2/faq/faq.css)."""
+page gives each fold its own (public/faq/faq.css)."""
 import sys, os
 import numpy as np, cv2, cairocffi as cairo
 

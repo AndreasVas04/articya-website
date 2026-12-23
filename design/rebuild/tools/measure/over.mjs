@@ -5,7 +5,7 @@ const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args
 const c = await b.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: +d, hasTouch: +W < 700, isMobile: +W < 700 }), p = await c.newPage(); p.on('pageerror', (e) => console.log('ERR', e.message));
 await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; window.__cv = new Set(); HTMLCanvasElement.prototype.getContext = function (k, o) { const r = g.call(this, k, k === 'webgl2' ? { ...o, preserveDrawingBuffer: true, failIfMajorPerformanceCaveat: false } : o); if (k === 'webgl2') window.__cv.add(this); return r; }; });
 const T = S.split(',').map(Number);
-await p.goto(`http://127.0.0.1:4599/v2/?gl&film=${T[0]}`, { waitUntil: 'load' }); await p.waitForFunction(() => { const s = window.__film && window.__film.state(); return s && s.lamps && s.start && s.start.ready; }, null, { timeout: 120000 }).catch(() => console.log('not all in')); await p.waitForTimeout(2500);
+await p.goto(`http://127.0.0.1:4599/?gl&film=${T[0]}`, { waitUntil: 'load' }); await p.waitForFunction(() => { const s = window.__film && window.__film.state(); return s && s.lamps && s.start && s.start.ready; }, null, { timeout: 120000 }).catch(() => console.log('not all in')); await p.waitForTimeout(2500);
 for (const t of T) {
   await p.evaluate((t) => window.__film.seek(t), t); await p.waitForTimeout(+W < 700 ? 900 : 1600);
   const r = await p.evaluate(() => [...window.__cv].filter((c) => c.isConnected && c.width > 300 && getComputedStyle(c).display !== 'none' && getComputedStyle(c).visibility !== 'hidden').map((c) => {

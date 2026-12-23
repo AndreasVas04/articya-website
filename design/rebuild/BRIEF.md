@@ -1,8 +1,7 @@
 # Rebuild — brief
 
-Self-authored under explicit creative delegation (Andreas, 2026-12-11). The live site and `main` are not
-touched by any of this: the rebuild lives on `rebuild/v2` and is judged on its preview URL, on the iPhone,
-before anything moves.
+Self-authored under explicit creative delegation (Andreas, 2026-12-11), on the branch `rebuild/v2`. Since 24 December the pages stand at the
+site's own addresses there (until then under `/v2/`, which the previews' older links still say). `main`, and so the live site, is changed at his word alone.
 
 ## What was decided, in the owner's words
 
@@ -45,6 +44,7 @@ before anything moves.
 | About's first scroll, FAQ's tree (23 Dec, 18:53) | "In About after the first scroll it takes a little to come." The page measured the card 1.5 s after it stood, on the first scroll: now only where frames have been late, and at rest. The photograph starts with the finger and is there in .38 s (was .47), what a phone sees first and the second photograph are asked for by the page's head, all four sheets are painted beforehand, and the strip behind the clock goes with the sky frame by frame. "Cannot the picture go on upwards?" In FAQ it does: the page begins 96 px higher (`--brow`) and opens scrolled by as much, before it is seen; pulled over that it goes back by itself |
 | About answers at once, FAQ is one screen (23 Dec, 19:24) | "Scrolling down and up still has a delay." It had: on the way back nothing that is seen moved for .75 s, as the whole evening was played backwards and its last half is the sky alone; and a second scroll down waited for the first one's sky. Now what is under the finger moves on its own (`goOn`, `MOVE`): the sheet falls by its weight, comes back by a spring, the film is a spring, all from the first frame, on and back, .94 of the way in .3 s; the sky comes after them in a second. `?debug=about` shows what the device measures. "FAQ needs a little more polishing at the top and the foot": on an iPhone the photograph stands still over all the glass and the page goes by over it in a pane (`is-pane`), so there is no plain colour at either end, and what goes up goes out of sight behind the leaves before it comes to the clock |
 | FAQ's end (23 Dec, 21:26) | About: "now it is very good." FAQ: "why do you leave so much room underneath?" It was left for the cows and the village, 260 px of it on every phone and tablet; now 46 px from the paper to the footer's line, as much as sets them apart |
+| The design is closed (24 Dec, 01:02) | "Very good, I think we are done here." And, asked whether the pages should take the site's own addresses on the preview and the unused files go: "yes" |
 | The iPhone's bars (23 Dec, 11:22, from the iPhone) | "When I scroll, the menu is hidden at the top; it should not move", and "in FAQ a horizontal green line stays when I scroll": one cause, a strip of 4 px that was fixed to the window's head to colour Safari's upper bar. Nothing on these pages is fixed any more, and a page that is one screen does not scroll. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -120,7 +120,7 @@ One device per beat, never the same twice running. All of home exists now (22 De
 
 ## How the film is made
 
-The hero, "What we do" and the two postcards share one frame and one WebGL canvas (`public/v2/film.js`); "What you gain" and
+The hero, "What we do" and the two postcards share one frame and one WebGL canvas (`public/film.js`); "What you gain" and
 the road follow in the same frame on a canvas of their own (`gain.js`, `start.js`). Written anew on 22 Dec for the owner's
 request of 16:40 (no transition may hold the visitor up), and given its pace the same night, when he had seen it at 0.8 to 0.98 s a
 transition: "make them a little smoother, they look hurried". What it was before, with a generated flight over the clouds (122
@@ -240,7 +240,7 @@ prints the skylines `gain.js` and `start.js` carry.
 
 ## How "What you gain" is made
 
-`public/v2/gain.js` (its own canvas, WebGL 2) and `public/v2/gain/`; film.js asks for it with itself, has its canvas made while
+`public/gain.js` (its own canvas, WebGL 2) and `public/gain/`; film.js asks for it with itself, has its canvas made while
 the hero's pictures are on their way, and holds the film at Training Courses only if it is not ready by then. The pictures:
 `design/rebuild/tools/gain/` (its README).
 
@@ -273,7 +273,7 @@ the hero's pictures are on their way, and holds the film at Training Courses onl
 
 ## How the last stop is made
 
-`public/v2/start.js` and `public/v2/start/`; gain.js fetches it once its own line hangs, and draws it on its own canvas inside
+`public/start.js` and `public/start/`; gain.js fetches it once its own line hangs, and draws it on its own canvas inside
 its own frame, so nothing is added to what the browser puts together. The pictures: `design/rebuild/tools/start/` (its README).
 
 - **0.95 s of the film, 1.3 of ours, one scroll.** The print straightens and comes near, quickest through its paper, which is
@@ -299,7 +299,7 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 
 ## How Contact is made
 
-`public/v2/contact/` (what its pictures are: `design/rebuild/tools/contact/README.md`). One screen, words as on the live page.
+`public/contact/` (what its pictures are: `design/rebuild/tools/contact/README.md`). One screen, words as on the live page.
 
 - **The idea.** Home's paper plane is a letter. In one of the organisation's own photographs, a village lane, a small stone
   letterbox stands on the wall. So: the lane at dusk, the lamps come on, the plane comes in over the roofs and opens into the letter
@@ -330,7 +330,7 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 
 ## How About is made
 
-`public/v2/about/` (what its pictures are: `design/rebuild/tools/about/README.md`). The words are the live page's: a title
+`public/about/` (what its pictures are: `design/rebuild/tools/about/README.md`). The words are the live page's: a title
 (its sentence went on 23 Dec, at his word) and four paragraphs.
 
 - **The idea.** One evening at an open-air cinema. On a meadow over a valley just after sunset (IMG_4619, 30 July 2026, 20:13; on a phone under a plain sky) a white
@@ -358,7 +358,7 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 
 ## How FAQ is made
 
-`public/v2/faq/` (what its pictures are: `design/rebuild/tools/faq/README.md`). The words are the live page's: four
+`public/faq/` (what its pictures are: `design/rebuild/tools/faq/README.md`). The words are the live page's: four
 headings, ten questions, their answers.
 
 - **The idea.** An accordion is a thing made of paper: so it is one. A long strip folded as a concertina hangs from a
@@ -378,7 +378,7 @@ headings, ten questions, their answers.
 
 ## From page to page
 
-`pages.js` and the end of `v2.css`. A link in the bar: the page that is left comes off its line and falls, 0.56 s, turning
+`pages.js` and the end of `site.css`. A link in the bar: the page that is left comes off its line and falls, 0.56 s, turning
 a little, and the next is there behind it, on its own way in already; the bar stays where it is. It is the browser's own
 page transition (Safari from 18.2, Chrome from 126), so neither page does anything for it; where there is none, on the way
 back, and with motion reduced the next page simply comes. Home's plane to Contact is its own way and is not touched by it.
@@ -491,9 +491,6 @@ small beat of drawing for some seconds after the last sign of him keeps it awake
 - **All five transitions on the devices**, on and back: the pace is settled on the iPhone; still to be looked at there and on
   the laptop in Brave: the first scroll as soon as the page is there; two quick ones; the way back from each stop; whether
   anything is late (`?debug=film`).
-- **Files the page no longer asks for** stay until he has approved: `flight/`, the day's and the weather's maps, `earth/cy-day`,
-  `earth/pt-night`, the evening's cut people and rooms, `rooms/evening-*`, `morning`, the dawn's planes, `rooms.js`, the first cloud
-  plates, `noise.png`, and `design/rebuild/flight/`. Then one commit takes them away.
 - 1920@2x asks for 3916px of land and gets 2880 (ratio 1.36). A 3840 set is a file-size decision.
 - **Safari's bars on the iPhone**, on the phone itself: that no line is seen at the top or the foot of any page. (What stands over a page's
   beginning Safari never draws, so behind the clock there is one colour as long as the page is not scrolled: read in WebKit's own code,
@@ -506,11 +503,8 @@ small beat of drawing for some seconds after the last sign of him keeps it awake
   desktop the lamp's own are at the left. Taking them out would be a retouch, so it is his to say.
 - **Contact on the devices**: the letter coming in, and posting it, on the iPhone and in Brave: whether the mail opens as it should
   after 0.84 s, in Safari and inside other apps.
-- **About and FAQ, for his eye**: FAQ's idea was chosen while he slept. And on the devices: About's evening on the iPhone
-  (its drawing's cost), the strip under a finger, the page that falls between two pages in Safari.
-- **All four pages exist** and say all that the live ones say. What is left before they can take the live site's place:
-  moving them from `public/v2/` to its addresses, the 404, the head's titles, canonicals and pictures for sharing, and his
-  word.
+- **To go live**: his word, and then `rebuild/v2` into `main`. Everything else is in place: the addresses, the 404, the heads, the card for sharing.
+- **Next.js** does little here now: the sitemap, `robots.txt` and `llms.txt`. It can stay or go; it is his to say.
 - **The photograph of Training Courses is 1536 px wide** (Youth Exchanges' is 3024): enough for where it stands, not for a full
   window. The offer panels' known debt holds: an activity, people at 0.40 of the height or more, 3:4, 2880 px. He was asked for
   the original.

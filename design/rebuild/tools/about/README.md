@@ -1,6 +1,6 @@
 # The pictures of About
 
-`public/v2/about/` is one evening at an open-air cinema on a meadow over a valley: a canvas laced to a frame of poles, a wire of bulbs, an old
+`public/about/` is one evening at an open-air cinema on a meadow over a valley: a canvas laced to a frame of poles, a wire of bulbs, an old
 projector on its crate, and the organisation's own photographs shown. How the page plays it is in its own files (`about.js`, `about.css`) and in
 `design/rebuild/BRIEF.md`; this is what it is made of. Each script says at its head what it takes and writes.
 
@@ -36,12 +36,12 @@ house), `MEAN` (`reels.py`); `BULBS`, `REELS` and `LENS` come from `set.py` (NUM
 In the order they are run (the renders take half an hour on two cores; `D` is any folder):
 
 ```
-python valley.py <repo> public/v2/about && python lamps.py <repo> && python reels.py <repo> public/v2/about
+python valley.py <repo> public/about && python lamps.py <repo> && python reels.py <repo> public/about
 HOLES=1 python set.py -- day ref.png 2560 32                      # on a plain light grey it is ref/set-day.jpg
 for k in rig bare proj plane; do HOLES=1 python set.py -- obj $D/obj-$k.png 3840 12 -6.0 1.9 -1.05 3.394 $k; done
 for k in left right bulbs lamp; do HOLES=1 python set.py -- $k $D/$k.png 2880 40; done; HOLES=1 python set.py -- sky $D/sky.png 2880 20
 HOLES=1 python set.py -- obj $D/obj.png 960 4
 for k in things meadow; do python align.py ref/$k.webp $D/$k.png ref/set-day.jpg $D/obj.png; done
-python cloth.py $D && python compose.py $D && python pack.py $D public/v2/about
-node stills.mjs <raw> && python stills.py <raw> public/v2/about
+python cloth.py $D && python compose.py $D && python pack.py $D public/about
+node stills.mjs <raw> && python stills.py <raw> public/about
 ```

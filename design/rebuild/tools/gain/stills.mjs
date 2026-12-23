@@ -11,11 +11,11 @@ for (const [name, w, h, dpr, touch] of [['still-d', 1695, 992, 1.7, false], ['st
   const p = await (await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: touch, isMobile: touch })).newPage();
   // the same script, but for the photographs and the plane
   await p.route('**/gain.js', (r) => {
-    let s = fs.readFileSync(`${repo}/public/v2/gain.js`, 'utf8');
+    let s = fs.readFileSync(`${repo}/public/gain.js`, 'utf8');
     for (const [a, c] of [['const P = plane(', 'const P = null && plane('], ['const photos = () => { if (!st) return;', 'const photos = () => { return;']]) { if (s.split(a).length !== 2) throw new Error('not found once: ' + a); s = s.replace(a, c); }
     return r.fulfill({ body: s, contentType: 'text/javascript' });
   });
-  await p.goto(`${at}/v2/?film=7.72&after=0&dpr=${dpr}`, { waitUntil: 'load' });
+  await p.goto(`${at}/?film=7.72&after=0&dpr=${dpr}`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.__film && window.__film.state().course && window.__film.state().course.ready, null, { timeout: 2e5 });
   await p.evaluate(() => window.__film.seek(7.7201));
   await p.waitForFunction(() => window.__film.state().gain && window.__film.state().gain.ready, null, { timeout: 2e5 });

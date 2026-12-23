@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 from PIL import Image
 
-ORIG, V2 = 'public/images/_originals/', 'public/v2/'
+ORIG, V2 = 'public/images/_originals/', 'public/'
 
 
 def save(im, name, q):

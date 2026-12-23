@@ -1,7 +1,7 @@
 # What the last stop is made of
 
-`public/v2/start.js` draws "Your adventure starts here."; `parts.py` makes the pictures it draws with
-(`public/v2/start/`), all of them from one photograph, `hero-1` (3024 x 2230, the road by the lake).
+`public/start.js` draws "Your adventure starts here."; `parts.py` makes the pictures it draws with
+(`public/start/`), all of them from one photograph, `hero-1` (3024 x 2230, the road by the lake).
 
 | file | what it is |
 |---|---|
