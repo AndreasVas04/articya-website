@@ -71,8 +71,6 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 /* a part's title: its card stands out of the strip on both sides, over the leaves above and under it; the letters have an edge and a shadow */
 .leaf--head { z-index: 2; padding: calc(var(--rp) * 1.32) var(--sx) calc(var(--rp) * 1.42); font-family: var(--display); font-weight: 760; font-stretch: 114%; letter-spacing: -.035em; font-size: var(--h); line-height: 1; text-wrap: balance; color: #F8F2E3; text-shadow: 0 .5px 0 #E2D8BF, 0 1px 0 #CBBE9F, 0 1.6px 0 #A99B78, 0 2.6px 1.5px rgba(0, 0, 0, .30), 0 5px 7px rgba(0, 0, 0, .34); }
 .leaf--head b { font-weight: inherit; color: #FFD964; }
-/* (the text face's &, the one everybody writes; Archivo's own is an E and a t) */
-.leaf--head .and { display: inline-block; font-family: var(--text); font-weight: 800; letter-spacing: 0; transform: scaleX(1.1); }
 .leaf--head:first-child { padding-top: calc(var(--peg) * .44 + 14px); }
 .leaf--head::before {
   inset: 0 -7px -1px;

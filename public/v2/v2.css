@@ -7,6 +7,8 @@
   font-stretch: 62% 125%;
   font-display: swap;
 }
+/* its "&", the ordinary one, a letter among the others (tools/type/and.py; Atkinson Hyperlegible Next, SIL Open Font License) */
+@font-face { font-family: "Archivo"; src: url(data:font/woff2;base64,d09GMgABAAAAAAJsAAoAAAAABHgAAAIgAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAqBPIE+ATYCJAMICwYABCAFg04HIBvBAyCeBU7ZLYLncAhX53MOQyP8aATBqff/HZsGdwumIJskXgt6TesVzE92+W8DcQJicwE1d54NqBI1xI4s2nTJh6ofAPlPv310k89ecDWWJRLy5HiBJPICWcIBrwkaJpzwBvLMXVvitcfVaJY8lBUPOaJBDlFjMDQAa4DrDnDmwrLIf0cY3KhJAORKbAXYASQKa+JCVUvYAQOI+NIrnAI6EgbwNMAbmkFHnRUUiwbe3qj29/eYE+335AdfX6Fbe4hMW9w0ln958U+TC7x5SR88t0qf2huHbn4/5/CUap+ckRvYg27ZRT6lwYVO9zI1CY8KucjQjTdx84/h2NKBBU5e8Y4mI/tR+SU2BxUTSmGBtapdQ5e37Twdi04D+6b2ziuFOxV15jnKN0VJXe3f58ZApKXeDyAQnL/drAJl/18yJf4B+L89knO5aX+F2CFQMrlTGdTRADHNgYAk4yebKaSGeEZiw8iDkrRQFcNcO5zGPuJiIAv8dCSGbeSmaRUV8aR1dJWARyoZgiLry3CFEHN4xUL85gzFWpfYoFQuNvMXLO+HcIcpUbEH0e3onLcJHXBxdKErqnisrCJEk9JbtDaH8ApGhNBVAh6pZAgSWV+GK4SYwyuWM4HE47oqe4i1EhtIKhe7ipDEoWA+LnFkfXUVl6modISkRMUiCe4c1yvDGVKFxPJKMKmkT+/CkQu6oorHyipCaFKajDnVwqIKcQAAAAA=) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; unicode-range: U+26; }
 @font-face {
   font-family: "Atkinson Hyperlegible Next";
   src: url(fonts/atkinson.woff2) format("woff2");
