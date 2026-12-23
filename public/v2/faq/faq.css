@@ -10,9 +10,6 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .faq .nav { position: absolute; color: var(--cloud); }
 .faq .nav ul a::after { background: var(--cloud); }
 .faq :focus-visible { outline-color: var(--cloud); }
-@supports (-webkit-touch-callout: none) {
-  .faq .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #141812; pointer-events: none; }
-}
 
 /* ── the glade ───────────────────────────────────────────────────── */
 /* .glade__view is what is seen of the photograph from the page's head to its foot. It goes by with the page until its foot is at the window's,

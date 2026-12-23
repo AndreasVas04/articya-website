@@ -5,15 +5,16 @@
    .contact is the page: the body, or a box that lies under home's last stop until he goes on (contact.js, beside). What is not in it, the
    bar and the ground under the page, goes by is-contact on the root. */
 
-html.is-contact, html.is-contact body, .contact { background: #292E44; }   /* the road's own colour: what is under the page, and Safari's lower bar */
+html.is-contact, html.is-contact body, .contact { background: #292E44; }   /* the road's own colour: what is under the page (on an iPhone: v2.css) */
 .contact { color: var(--cloud); }
 .contact :focus-visible, .is-contact .nav :focus-visible { outline-color: var(--cloud); }
 .is-contact .nav { color: var(--cloud); }
 .is-contact .nav ul a::after { background: var(--cloud); }
 .contact .nav { position: absolute; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
-/* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge: the sky's own blue there */
+/* (on an iPhone the page goes on a little under Safari's lower bar, in the road's colour: the photograph goes over into it) */
 @supports (-webkit-touch-callout: none) {
-  html.is-contact .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #4B65A7 linear-gradient(90deg, #526BAE, #4E67A9 25%, #4A63A6 50%, #4962A4 75%, #4A63A6) !important; pointer-events: none; }
+  html.is-contact body, html.is-whole.is-contact body { --under: #292E44; background: #4B65A7; }
+  .contact .view:not(.view--near)::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; background: linear-gradient(to top, #292E44, rgba(41, 46, 68, .6) 30%, rgba(41, 46, 68, 0)); }
 }
 div.contact { position: absolute; inset: 0 0 auto; z-index: 4; background: none; }
 div.contact.is-under { z-index: -1; }

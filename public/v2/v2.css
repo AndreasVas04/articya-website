@@ -644,13 +644,19 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 .film.is-act .gain.is-in .print p { will-change: transform; }
 /* as the page scrolls on, the heath's foot goes to green */
 .film.is-act .gain::after { content: ""; position: absolute; inset: auto 0 0; z-index: 2; height: 34%; background: linear-gradient(to top, #0F211B, rgba(15, 33, 27, 0)); opacity: var(--foot, 0); }
-/* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge, if there is one, else with the
-   page's ground: here the sky's blue over the sky, while under the page the ground stays the forest's green. For it
-   alone: over a canvas as large as the window Chrome leaves as many px undrawn at the foot as this covers at the top. */
-.bar-sky { display: none; }
+/* Safari on iOS 26 gives the strip over the page, where the clock is, the colour of the body, and under its lower bar it shows whatever the
+   page has there. So on a page that is one screen the body has the colour its sky begins with, and the page goes on under the bar in its
+   ground's (--under). (Until 23 Dec a thin strip fixed to the window's head gave the upper colour. Safari can leave what is fixed 40 px
+   down as its bars come and go: there it cut through Contact's menu, and drew a line across FAQ.) For it alone: elsewhere nothing is over
+   the page or under it. */
 @supports (-webkit-touch-callout: none) {
-  html.is-road .bar-sky { background: #5FA4F2 linear-gradient(90deg, #4C90E9, #5FA4F2 50%, #7DB9FB) !important; }
-  html.is-day .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #2C5DA9 linear-gradient(90deg, #3874BA, #2E66B0 25%, #2C5DA9 50%, #23599F 76%, #225396); pointer-events: none; }
+  :root { --chin: 64px; }
+  html.is-whole body { --under: #545A42; background: #A4BAE0; }
+  html.is-whole.is-orbit-dark body { --under: var(--space); background: var(--space); }
+  html.is-whole.is-forest body { --under: var(--forest); background: var(--forest); }
+  html.is-whole.is-day body { background: #2C5DA9; }
+  html.is-whole.is-road body { background: #5FA4F2; }
+  html:is(.is-whole, .is-contact) body::after { content: ""; position: absolute; left: 0; right: 0; top: 100lvh; height: var(--chin); background: var(--under); pointer-events: none; }
 }
 
 /* ── your adventure starts here: the road ────────────────────────── */

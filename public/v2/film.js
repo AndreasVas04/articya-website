@@ -1525,7 +1525,6 @@ ${coastField.toString()}`;
   html.classList.add('is-whole');                           // all of the page is in the film: its footer lies on the last stop
   html.classList.remove('is-coming');
   requestAnimationFrame(() => requestAnimationFrame(() => film.classList.add('is-set')));
-  { const b = document.createElement('div'); b.className = 'bar-sky'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); }
   cards.forEach((c, i) => { const f = c.querySelector('.card__frame'); f.style.backgroundImage = `url(${NAIL[i]})`; f.appendChild(prints[i]); });
   if (frozen != null) html.classList.add('is-film-frozen');
   layout();
