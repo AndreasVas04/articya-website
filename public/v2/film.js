@@ -1487,11 +1487,12 @@ ${coastField.toString()}`;
 
   // ── the loop ──────────────────────────────────────────────────────
   // It runs only while something moves or is on its way: at rest the page costs nothing.
-  let raf = 0, visible = true, lastNow = 0, away = 0;        // away: how much of the time since the last step of a wheel went on frames that took too long
+  let raf = 0, visible = true, lastNow = 0, away = 0, usual = 1 / 60;        // away: how much of the time since the last step of a wheel went on frames that took too long
   function tick(now) {
     raf = 0;
-    const gap = lastNow ? now - lastNow : 0, real = gap > 0 && gap < 400 ? gap / 1000 : 1 / 60, dt = Math.min(.05, real), was = S;
-    if (moving) debt = Math.min(.4, debt + real - dt);
+    const gap = lastNow ? now - lastNow : 0, real = gap > 0 && gap < 400 ? gap / 1000 : 1 / 60, dt = Math.min(.05, real, Math.max(.024, usual * 1.7)), was = S;
+    // A frame that comes late once is a little time lost: made good, it was a leap and then a hurry. Where they are all late, it is made good.
+    if (moving) { debt = Math.min(.4, debt + Math.max(0, Math.min(real, usual * 1.15) - dt)); usual += (Math.min(real, .1) - usual) * .12; }
     lastNow = now;
     if (gap > 50) away += gap;
     step(now, dt);
