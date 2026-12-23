@@ -1,5 +1,5 @@
-/* ArtiCYa v2, About: an open-air cinema over a valley. A bed sheet hangs between two poles, the sun goes down behind us, the lamps of the
-   villages come on, and the organisation's own pictures are shown on it, one with each part of what is said. The words are in the sky, and
+/* ArtiCYa v2, About: an open-air cinema over a valley. A sheet hangs between two poles before rows of canvas chairs, the sun goes down behind
+   us, the lamps of the villages come on, and the organisation's own pictures are shown on it, one with each part of what is said. The words are in the sky, and
    rise from behind the mountains as the stars do.
    Laid out first as stills one under the other: that is what stands without script, without WebGL 2 and under reduced motion. about.js
    turns it into the one evening (is-act). The bar, the type and the footer are v2.css's. */
@@ -10,23 +10,23 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .about.is-dark .nav, .about.is-dark .nav ul a { color: var(--cloud); }
 .about.is-dark .nav ul a::after { background: var(--cloud); }
 .about.is-dark :focus-visible { outline-color: var(--cloud); }
-/* Safari on iOS 26 colours its bar over the page with a fixed element at the top edge: the sky's own colour there */
+/* On an iPhone the evening goes on under Safari's lower bar, and the strip over the page has the sky's colour (v2.css, --chin) */
 @supports (-webkit-touch-callout: none) {
-  .about .bar-sky { display: block; position: fixed; inset: 0 0 auto; z-index: 6; height: 4px; background: #A5C6E8; pointer-events: none; transition: background-color .7s linear; }
-  .about.is-dark .bar-sky { background: #121A39; }
+  html.is-about.is-act body { background: #A5C6E8; transition: background-color .7s linear; }
+  html.is-about.is-act body.is-dark { background: #121A39; }
 }
 
 /* ── the words ───────────────────────────────────────────────────── */
 .cinema { position: relative; }
 .cinema__view { display: none; }
 /* As stills: each as wide as the window, on its foot; its head and foot are clear, so that one goes over into the next (--a, --b: the
-   night it stands in at its head, and the next one's). On a phone the words end over the sheet, whatever their length. */
-.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 90vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-1-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
+   night it stands in at its head, and the next one's). On a phone the words end over the bulbs, on a desktop over the projector, whatever their length. */
+.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 109vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-1-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
 .hour + .hour { padding-top: 11vw; }
 .hour--title { --a: #A5C6E9; --b: #131A3A; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); color: var(--ink); }
 .hour:nth-of-type(3) { --a: #0E1430; --b: #0A1029; background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour:nth-of-type(4) { --a: #0A1029; --b: #0A1029; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
-.hour:nth-of-type(5) { --a: #0A1029; --b: #14140F; padding-bottom: 104vw; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(5) { --a: #0A1029; --b: #111315; padding-bottom: 123vw; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour p { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
 .nb { white-space: nowrap; }
 .hour__title { margin: 0 0 12px -.045em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .9; font-size: min(20.6vw, 12.6svh); }
@@ -34,7 +34,7 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .hour__shown { position: absolute; inset: auto 0 0; height: 45%; pointer-events: none; }     /* what the picture shows, for who cannot see it */
 @media (max-width: 374px) { .about { --body: 16px; } }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
-  .hour { min-height: max(100svh, 58.5vw); padding-top: calc(var(--nav-h) + 3.4svh); padding-bottom: 0; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour { min-height: max(100svh, 58.5vw); padding-top: calc(var(--nav-h) + 3.4svh); padding-bottom: 20.5vw; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour + .hour { padding-top: 10vw; }
   .hour p { max-width: min(44ch, 39.5vw); }
   .hour__title { font-size: min(8.6vw, 16.4svh); margin-bottom: 2.2svh; }
@@ -42,7 +42,7 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
   .hour--title p { max-width: min(34ch, 38vw); }
   .hour:nth-of-type(3) { background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour:nth-of-type(4) { background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
-  .hour:nth-of-type(5) { --b: #1B1A18; padding-bottom: 0; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(5) { --b: #181A1A; padding-bottom: 20.5vw; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
 }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) {
@@ -55,9 +55,9 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* until its script is there the title stands alone in the sky, and none of the stills is asked for */
 .is-due .hour { background: none; }
 .is-due .hour:not(.hour--title), .is-due .foot { display: none; }
-.is-due .cinema { height: 100lvh; overflow: hidden; }
+.is-due .cinema { height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
 :is(.is-due, .is-act) .cinema { background: linear-gradient(#9BBBE5, #A9CAED 20%, #C8DEEF 34%, #C3CDD6 48%, #A0A2AB 58%, #8E867E 72%, #7A7868 90%); }
-.is-act .cinema { position: relative; height: 100lvh; overflow: hidden; }
+.is-act .cinema { position: relative; height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
 .is-act .cinema__view { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .28s ease; -webkit-user-select: none; user-select: none; }
 .is-act .cinema__view.is-drawn { opacity: 1; }
 /* the sky the words are in: down to the ridge, which is cut out of its foot (about.js) */
@@ -74,3 +74,5 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .is-act .is-last ~ .foot, .is-act .foot.is-in { opacity: 1; visibility: visible; transition: opacity .6s ease .1s, visibility 0s; }
 @media (max-width: 340px) { .about .foot { column-gap: 6px; font-size: 12px; } }
 @media (max-width: 719px) { .is-act .foot { top: calc(100svh - 60px); min-height: 52px; } }
+/* on a desktop the projector stands where the footer's line would begin: the line goes over to the links */
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .about .foot { justify-content: flex-end; column-gap: 30px; } }
