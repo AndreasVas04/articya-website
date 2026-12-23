@@ -31,7 +31,7 @@ const query = new URLSearchParams(location.search), num = (k) => (query.has(k) ?
 const DESK = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px)');
 
 /* ── the evening, in seconds ──────────────────────────────────────── */
-const STOPS = [0, 1.5, 2.7, 3.9, 5.1], END = STOPS[4], PULL = [.24, .58];   // PULL: when in a turn of the sky the film is pulled on
+const STOPS = [0, 1.5, 2.7, 3.9, 5.1], END = STOPS[4], PULL = [.24, .58], PACE = 1.1;   // PULL: when in a turn of the sky the film is pulled on; PACE: how many of these go by in one of ours
 const KEYS = {
   sun: [[.04, 0], [.80, 1]],                               // how far up the hills it has gone
   dusk: [[.06, 0], [.60, 1]],
@@ -283,7 +283,7 @@ function tick(now) {
   if (held != null) { T = held; tail = T >= END ? 99 : 0; enter = 1; } else {
     if (enterAt && enter < 1) enter = eOut(span(now, enterAt, enterAt + 1250 * SLOW), 3);
     const to = STOPS[goal], d = to - T, hurry = Math.abs(d) > 1.6 ? 1.5 : 1;
-    if (d) { T = Math.abs(d) <= dt * hurry ? to : T + Math.sign(d) * dt * hurry; if (T < END) tail = d < 0 ? tail : 0; } else if (goal === 4 && tail < RUN) tail += dt;
+    if (d) { T = Math.abs(d) <= dt * hurry * PACE ? to : T + Math.sign(d) * dt * hurry * PACE; if (T < END) tail = d < 0 ? tail : 0; } else if (goal === 4 && tail < RUN) tail += dt;
   }
   const f = film(); moving = held == null && (T !== STOPS[goal] || (enterAt > 0 && enter < 1)); words();
   if (enter > 0 || held != null) { E.draw(T, f, enter, moving ? q : 1); canvas.classList.add('is-drawn'); }

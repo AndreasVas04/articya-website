@@ -47,21 +47,22 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .strip { --q: 26px; --a: 23px; --h: 37px; --rp: 10px; --sx: 20px; position: relative; padding-top: 3px; color: var(--sepia-deep); }
 .leaf { position: relative; isolation: isolate; display: block; margin: 0; padding: var(--rp) calc(var(--sx) + 34px) var(--rp) var(--sx); list-style: none; }
 .leaf::-webkit-details-marker { display: none; }
-/* its paper: each leaf comes out from behind the fold over it, which leaves its shadow there, and leans forward to its foot, which has the light */
+/* its paper: each leaf comes out from behind the fold over it, which leaves its shadow there, and leans forward to its foot, which has the light
+   (and goes on 1 px under the next, or the wood is seen between them) */
 .leaf::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 -1px;
   z-index: -1;
   background:
     linear-gradient(rgba(66, 45, 12, .40), rgba(66, 45, 12, .17) 4px, rgba(66, 45, 12, .055) 13px, rgba(66, 45, 12, 0) 34px),
-    linear-gradient(to top, rgba(92, 66, 24, .55), rgba(255, 253, 246, .75) 1.5px, rgba(255, 253, 246, .34) 5px, rgba(255, 253, 246, 0) 26px),
+    linear-gradient(to top, rgba(92, 66, 24, .55) 1px, rgba(255, 253, 246, .75) 2.5px, rgba(255, 253, 246, .34) 6px, rgba(255, 253, 246, 0) 27px),
     url(paper.webp) 0 0 / 360px;
   clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 100%, 0 100%);
 }
 .leaf--head { padding: calc(var(--rp) * 1.15) var(--sx) calc(var(--rp) * .75); font-weight: 500; font-size: var(--h); line-height: 1; }
 .leaf--head:first-child { padding-top: calc(var(--peg) * .44 + 8px); }
-.leaf--head:first-child::before { background: linear-gradient(to top, rgba(92, 66, 24, .55), rgba(255, 253, 246, .75) 1.5px, rgba(255, 253, 246, .34) 5px, rgba(255, 253, 246, 0) 26px), url(paper.webp) 0 0 / 360px; clip-path: none; }
+.leaf--head:first-child::before { background: linear-gradient(to top, rgba(92, 66, 24, .55) 1px, rgba(255, 253, 246, .75) 2.5px, rgba(255, 253, 246, .34) 6px, rgba(255, 253, 246, 0) 27px), url(paper.webp) 0 0 / 360px; clip-path: none; }
 .ask { position: relative; }
 .ask > .leaf { cursor: pointer; }
 .ask__q { margin: 0; font: inherit; font-size: var(--q); line-height: 1.02; text-wrap: pretty; }
@@ -72,10 +73,10 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .ask__a::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 0 -1px;
   z-index: -1;
   background:
-    linear-gradient(to top, rgba(92, 66, 24, .50), rgba(255, 253, 246, .6) 1.5px, rgba(255, 253, 246, 0) 18px),
+    linear-gradient(to top, rgba(92, 66, 24, .50) 1px, rgba(255, 253, 246, .6) 2.5px, rgba(255, 253, 246, 0) 19px),
     linear-gradient(rgba(66, 45, 12, .15), rgba(66, 45, 12, .05) 26%, rgba(66, 45, 12, .085) calc(50% - 1px), rgba(66, 45, 12, .24) calc(50% - .5px), rgba(255, 253, 246, .70) calc(50% + 1px), rgba(255, 253, 246, .16) calc(50% + 14px), rgba(255, 253, 246, 0)),
     url(paper.webp) 120px 40px / 360px;
   clip-path: polygon(0 0, 100% 0, calc(100% - 2.5px) 50%, 100% 100%, 0 100%, 2.5px 50%);
