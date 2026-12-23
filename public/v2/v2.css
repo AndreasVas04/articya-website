@@ -91,6 +91,10 @@ html.is-nav-ground .nav { background: var(--space); }
    at the head of the page and scrolls off with it, instead of riding over every section in ink. */
 html:not(.js) .nav { position: absolute; }
 @media (prefers-reduced-motion: reduce) { .nav { position: absolute; } }
+/* In the film all of home is one screen, as high as a phone's window with the browser's bars put away, and its bar is on it, not on the window:
+   Safari on iOS 26 can leave whatever is fixed as far down as its own bars are high (40 px on an iPhone 14 Pro, WebKit bug 297779), and the
+   bar then lay across a title. */
+html.is-whole .nav { position: absolute; }
 /* The organisation's own logo, the file as it is, at the size the live site shows it. */
 .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .nav__logo { display: block; }
