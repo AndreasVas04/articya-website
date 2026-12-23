@@ -1600,14 +1600,18 @@ ${coastField.toString()}`;
     }).catch(() => { asked2 = null; });
   }
   toContact.forEach((a) => ['pointerenter', 'touchstart', 'focus'].forEach((n) => a.addEventListener(n, near, { once: true, passive: true })));
+  // It is made ready piece by piece while nothing at all moves, not even what swings or glides on its own clock at the stop: some of the
+  // pieces take a tenth of a second, and the plane would stand still in the air for it. Pressed meanwhile (hurry), nothing is waited for.
+  let hurry = false;
+  const rested = (n = 2) => new Promise((res) => { let q = 0; const t = performance.now(), look = () => { q = raf || astir() ? 0 : q + 1; if (hurry || q > n || performance.now() - t > 9000) res(); else requestAnimationFrame(look); }; requestAnimationFrame(look); });
   function ready() {
     return (under = under || (async () => {
       const doc = await contactPage(), css = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: abs('contact.css') }), box = document.createElement('div');
       await Promise.all([new Promise((res, rej) => { css.onload = res; css.onerror = rej; document.head.appendChild(css); }), document.fonts.load('500 30px Caveat')]);
-      await calm();
+      await rested(14);
       box.className = 'contact is-under'; box.inert = true; box.append(document.importNode(doc.querySelector('.scene'), true)); document.body.append(box);
-      const m = await import(abs('contact.js')); await calm();
-      const l = await m.beside(box, calm); await calm(); if (G && G.ready) l.prime(homeward); lane = Object.assign(l, { title: doc.title, box });
+      const m = await import(abs('contact.js')); await rested();
+      const l = await m.beside(box, rested); await rested(); if (G && G.ready) l.prime(homeward); lane = Object.assign(l, { title: doc.title, box });
       return lane;
     })().catch((e) => { console.info('contact:', e && e.message); return null; }));
   }
@@ -1645,7 +1649,7 @@ ${coastField.toString()}`;
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || gone || !(LAST > 4 && startReady && S === END && G && G.ready)) return;
     e.preventDefault();
     // (not ready yet, it is waited for with everything still at rest: nothing sets off that cannot go on)
-    if (!lane) { const t = performance.now(); last.classList.add('is-asked'); await Promise.race([ready(), new Promise((res) => setTimeout(res, 2600))]); last.classList.remove('is-asked'); if (!lane) { location.href = a.href; return; } if (diag) diag.job('contact', performance.now() - t); }
+    if (!lane) { hurry = true; const t = performance.now(); last.classList.add('is-asked'); await Promise.race([ready(), new Promise((res) => setTimeout(res, 2600))]); last.classList.remove('is-asked'); if (!lane) { location.href = a.href; return; } if (diag) diag.job('contact', performance.now() - t); }
     if (S === END && !gone) { trip++; onward(true); }
   }));
   window.addEventListener('popstate', (e) => {
