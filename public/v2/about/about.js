@@ -6,8 +6,8 @@
  * Each scroll after that turns the sky a little further: the words go up with the stars and others rise, it is darker, there are more
  * lamps, the reels go round and the film is pulled on to its next picture. A scroll up plays it all back.
  *
- * On a desktop each part of what is said comes whole, beside the screen. On a phone it comes a sentence at a time, as a film's words do: so
- * the picture has the window's whole width and there is ground under it.
+ * On a desktop each part of what is said stands beside the screen and rises from behind the mountains. On a phone it stands over the wire
+ * of bulbs and is lit by it: the wire dims as one part goes out, and comes up with the next.
  *
  * It is one canvas under the words: the sky, the valley (IMG_4619 cut along its ridge; its evening and its night are worked out here from its
  * day), the lamps at its own houses, and the set (design/rebuild/tools/about), which is a picture of it in no light but the sky's, and what
@@ -81,20 +81,21 @@ const COMMON = `const vec3 LUM = vec3(.2126, .7152, .0722);
 vec3 lin(vec3 c) { return pow(max(c, 0.), vec3(2.2)); }
 vec3 scr(vec3 c) { c = mix(c, .72 + .28 * tanh((c - .72) / .28), step(.72, c)); return pow(max(c, 0.), vec3(1. / 2.2)); }
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`;
-const FS_SKY = `in vec2 uv, px; uniform sampler2D day; uniform vec4 map; uniform vec2 win; uniform float foot, calm, dusk, nite, glow, star, turn, dpr; out vec4 o;
+const FS_SKY = `in vec2 uv, px; uniform sampler2D day; uniform vec4 map; uniform vec2 win; uniform vec3 said; uniform float foot, calm, dusk, nite, glow, star, turn, dpr; out vec4 o;
 void main() {
   vec2 q = map.xy + px * map.zw; float g = clamp(px.y / foot, 0., 1.);
   vec3 c = texture(day, q).rgb; float cloud = clamp((dot(c, LUM) - dot(textureLod(day, vec2(.5, q.y), 6.).rgb, LUM)) * 2.2, -.5, .5);
-  vec3 d = mix(mix(vec3(.205, .270, .490), vec3(.455, .395, .600), smoothstep(0., .52, g)), mix(mix(vec3(.588, .324, .412), vec3(.880, .545, .485), smoothstep(calm, calm + .085, g)), vec3(.985, .715, .480), smoothstep(calm + .05, 1.03, g)), smoothstep(.36, calm, g));      // (calm: down to where there are words, and no brighter than they allow)
+  vec3 d = mix(mix(vec3(.205, .270, .490), vec3(.455, .395, .600), smoothstep(0., .52, g)), mix(mix(vec3(.572, .313, .403), vec3(.880, .545, .485), smoothstep(calm, calm + .085, g)), vec3(.985, .715, .480), smoothstep(calm + .05, 1.03, g)), smoothstep(.36, calm, g));      // (calm: down to where there are words, and no brighter than they allow)
   d += cloud * mix(vec3(.10, .10, .16), vec3(.26, .10, .08), g);
   vec3 n = mix(mix(vec3(.040, .062, .160), vec3(.078, .118, .262), smoothstep(0., .62, g)), vec3(.150, .186, .345), smoothstep(.50, 1.05, g)) + cloud * .035;
   n = mix(n, vec3(.62, .40, .42), glow * .62 * smoothstep(.62, 1.06, g));
   c = mix(mix(c, d, dusk), n, nite);
   // stars, as few and as unlike as they are: most only just there, dimmer in the thicker air low down
+  float open = 1. - .86 * smoothstep(said.x - 16., said.x + 6., px.y) * (1. - smoothstep(said.y - 8., said.y + 26., px.y)) * (1. - smoothstep(said.z, said.z + 40., px.x));      // (and hardly any among the words, or they would be read as lying as far off)
   if (star > 0.) for (int k = 0; k < 2; k++) {
     float cell = k == 0 ? 23. : 61.; vec2 p = vec2(px.x, px.y + turn) / cell + float(k) * 17.3, id = floor(p); float h = hash(id + 3.1), m = hash(id + 9.7);
     if (h < (k == 0 ? .40 : .30)) { vec2 a = (fract(p) - (.16 + .68 * vec2(hash(id + 1.3), hash(id + 5.9)))) * cell; float r = k == 0 ? mix(.42, .72, m) : mix(.70, 1.15, m * m); r = max(r, .62 / dpr);
-      float b = (k == 0 ? mix(.16, .62, m * m * m) : mix(.55, 1., m)) * exp(-dot(a, a) / (r * r)); c += b * star * (1. - .85 * g * g) * mix(vec3(1., .90, .78), vec3(.80, .89, 1.), hash(id + 2.2)); }
+      float b = (k == 0 ? mix(.16, .62, m * m * m) : mix(.55, 1., m)) * exp(-dot(a, a) / (r * r)); c += b * star * open * (1. - .85 * g * g) * mix(vec3(1., .90, .78), vec3(.80, .89, 1.), hash(id + 2.2)); }
   }
   o = vec4(c + (hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 7.) - 1.) * .0042, 1);
 }`;
@@ -205,41 +206,49 @@ function engine() {
   }
 
   /* ── where everything is, in this window ───────────────────────── */
-  let W = 0, H = 0, F = 0, dpr = 1, desk = false, L = null, S = null, foot_ = 0, DOWN = 0, key = '', lost = false;
+  let W = 0, H = 0, F = 0, dpr = 1, desk = false, L = null, S = null, foot_ = 0, clip = '', DOWN = 0, DOWNS = [0, 0, 0], key = '', lost = false;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
   function lay() {
     W = cinema.clientWidth; H = cinema.clientHeight; desk = DESK.matches; dpr = num('dpr') || Math.min(W < 720 ? 3 : 2, window.devicePixelRatio || 1);
     F = foot.offsetTop + foot.offsetHeight + 2;
     cinema.style.setProperty('--drop', '0px');
-    say(desk);
-    const ends = beats.map(({ el, p }) => p.offsetTop + (el.matches('.say') ? el : p).offsetHeight), B0 = ends[0], B1 = Math.max(...ends.slice(1)), B = desk ? Math.max(B0, B1) : B1, now = [W, H, F, dpr, B0, B1].join();
+    // On a phone each paragraph whole too, if the screen under it can be three quarters of what the window allows or more; a sentence at a time where it cannot.
+    const measure = (e) => { return { B0: e[0], mid: Math.max(...e.slice(1, -1)), end: e[e.length - 1] }; }, tall = POLE.top - PIC.foot, wide = W / (2 * POLE.x - .03), F1 = foot.offsetTop;
+    const most = ({ B0, mid, end }) => Math.min(wide, (F - 3 - mid + 3) / tall, (F1 - 2 - end + 3) / tall, (F - B0 - 9) / (POLE.top - .42));
+    html.classList.remove('is-said'); let ends = measure(hours.map((h) => $('p', h).offsetTop + $('p', h).offsetHeight)); const whole = desk || most(ends) > wide * .74; say(whole);
+    html.classList.toggle('is-said', !whole); if (!whole) ends = measure(beats.map(({ el, p }) => p.offsetTop + (el.matches('.say') ? el : p).offsetHeight));
+    const { B0 } = ends, B1 = Math.max(ends.mid, ends.end), B = desk ? Math.max(B0, B1) : B1, now = [W, H, F, dpr, B0, ends.mid, ends.end, WAY === WAYS.d].join();
     if (now === key) return false; key = now;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const low = H < 480;
     // The set: on a desktop at the right, its far pole at the window's edge and the bulbs' wire clear of the menu's words; on a phone from side to
     // side, under the longest of the sentences. What room is left over goes over and under it.
-    const over = POLE.top - PIC.foot - PIC.h; let m, cx, top;
+    const over = POLE.top - PIC.foot - PIC.h; let m, cx, top, stand = [0, 0, 0];
     if (desk) { const a = $('.nav ul a').getBoundingClientRect(), under = a.bottom + scrollY + (low ? -4 : 2), below = low ? .34 : .62; m = Math.min((F - under) / (POLE.top - PIC.foot + below), W * .505 / (2 * POLE.x)); cx = W - POLE.x * m; top = under + over * m + Math.max(0, F - under - (POLE.top - PIC.foot + below) * m) * .42; }
-    else { const from = B1 + 10, below = clamp(F * .135, 56, 150); m = Math.min(W / (2 * POLE.x - .03), (F - from - below) / (POLE.top - PIC.foot), (F - B0 - 12) / (POLE.top - .35)); cx = W / 2; top = from + over * m + Math.max(0, F - from - below - (POLE.top - PIC.foot) * m) * .30; }
+    else { m = Math.max(most(ends), W / 4.38); cx = W / 2; const spare = (b, f) => b - 3 + Math.max(0, f - b + 3 - tall * m) * .34; stand = [B0 + 9, spare(ends.mid, F - clamp(F * .08, 30, 90)), spare(ends.end, F1 - 8)]; top = Math.min(stand[1], stand[2]) + over * m; }
     top = Math.max(top, H + 2 - (PIC.h + PIC.foot - CROP.d[2]) * m);      // (the meadow goes down past the window's foot)
     // (its picture on whole px of the screen, that it be as sharp as it is)
     const px = (v) => Math.round(v * dpr) / dpr, bx = px(cx - PIC.w / 2 * m), by = px(top), X = (x) => cx + x * m, Z = (z) => by + (PIC.foot + PIC.h - z) * m;
-    S = { m, calm: B0 + (desk ? 4 : 10), low: desk ? Math.max(0, B + 14 - Z(.94)) : 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
+    S = { m, said: null, calm: B0 + (desk ? 4 : Math.max(18, W * .035)), low: desk ? Math.max(0, B + 14 - Z(.94)) : 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
     // under the title, which is longer than what comes after it, all of it stands lower on a phone, and comes up with the first scroll
-    DOWN = desk ? 0 : Math.max(0, Math.round(B0 + 12 - Z(POLE.top)));
+    // and the last thing said is the shortest, and has the footer under it: there it stands highest
+    DOWNS = stand.map((y) => (desk ? 0 : Math.max(0, Math.round(y - Z(POLE.top))))); DOWN = Math.max(...DOWNS);
     // The valley: its ridge under the last of the words, all the width of it that has houses in it. On a phone the part of it
     // where the ridge is nearest to level: the words set behind it, over the bulbs and not in front of them.
-    const part = desk ? LAND.d : LAND.m, at = desk ? B : Math.max(B1, Z(POLE.top) - 22);
+    const part = desk ? LAND.d : LAND.m, at = desk ? B : Z(POLE.top) - 22;
     let s, x0, y;
     if (desk) { const over = 3290, top = Math.max(low ? .58 * H : .47 * H, B + 16), from = 1500; s = Math.max(W / 4600, (H - top) / (LAND.y + LAND.h - over)); x0 = from; y = top - over * s; }      // (the villages in the open, left of the screen; what is past the cut's right edge is behind it)
     else { x0 = part.x + 40; const hi = () => Math.min(...RIDGE.slice(Math.floor(x0 / 50), Math.ceil((x0 + W / s) / 50) + 1)); s = W / (part.w - 90); for (let i = 0; i < 3; i++) s = Math.max(W / (part.w - 90), (F - 34 - at - 14) / (LAND.y + LAND.h - hi())); y = at + 14 - hi() * s; }
     L = { s, x: -x0 * s, y, part };
     // The words' sky ends at the ridge.
-    const at_ = (x) => L.y + ridgeAt((x - L.x) / s) * s, pts = []; for (let i = 0; i <= 48; i++) pts.push(`${(i / 48 * W).toFixed(1)}px ${at_(i / 48 * W).toFixed(1)}px`);
-    air.style.clipPath = `polygon(0 ${-DOWN - 10}px, ${W}px ${-DOWN - 10}px, ${pts.reverse().join(', ')})`; foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => at_(i / 24 * W)));
+    // (it begins as far over the window as all of it comes down: Safari shows nothing of what stands over its own box)
+    const lift = DOWN && DOWN + 10; cinema.style.setProperty('--lift', lift + 'px');
+    const at_ = (x) => L.y + ridgeAt((x - L.x) / s) * s, pts = []; for (let i = 0; i <= 48; i++) pts.push(`${(i / 48 * W).toFixed(1)}px ${(at_(i / 48 * W) + lift).toFixed(1)}px`);
+    air.style.clipPath = `polygon(0 0, ${W}px 0, ${pts.reverse().join(', ')})`; foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => at_(i / 24 * W)));
     // On a desktop they begin level with the picture beside them, where there is sky enough for that.
+    clip = air.style.clipPath;
     const p1 = beats[1].p, room = Math.min(...Array.from({ length: 25 }, (_, i) => at_(p1.offsetLeft + i / 24 * p1.offsetWidth))) - B1, drop = desk ? clamp(S.box[1] - p1.offsetTop - .3 * parseFloat(getComputedStyle(p1).fontSize), 0, room * .5) : 0;
-    cinema.style.setProperty('--drop', Math.round(drop) + 'px');
+    cinema.style.setProperty('--drop', Math.round(drop) + 'px'); S.said = desk ? [p1.offsetTop, B1 + drop, p1.offsetLeft + p1.offsetWidth] : [p1.offsetTop, stand[1], 1e5];
     beats.forEach((b, i) => { const x1 = Math.min(W, b.p.offsetLeft + b.p.offsetWidth); let lo = 0; for (let X = Math.max(0, b.p.offsetLeft - 8); X <= x1; X += 12) lo = Math.max(lo, at_(X)); b.under = Math.round(lo - (i ? b.p.offsetTop : $('h1', b.el).offsetTop) + 8); });      // whole, that the words lie on whole pixels when they come up
     return true;
   }
@@ -265,7 +274,7 @@ function engine() {
     const on = ss(span(enter, .30, .85)) * (1 - .16 * Math.sin(Math.PI * film.pull)), pull = (i) => MEAN[film.a][i].map((v, j) => mix(v, MEAN[film.b][i][j], film.pull)), ML = pull(0), MR = pull(1), mean = ML.map((v, i) => (v + MR[i]) / 2);
     const light = (u) => { gl.uniform3f(u.amb, ...k.amb); gl.uniform4f(u.haze, ...k.haze); gl.uniform1f(u.sun, k.sun); };
     gl.disable(gl.BLEND);
-    let u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - part.x) / part.w, -ly / s / SKY, 1 / s / part.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_ + down); gl.uniform1f(u.calm, clamp(S.calm / (foot_ + DOWN), .6, .97)); for (const n of ['dusk', 'nite', 'glow', 'star']) gl.uniform1f(u[n], k[n]); gl.uniform1f(u.turn, k.turn * H); gl.uniform1f(u.dpr, dpr * q); box(u, 0, 0, W, H);
+    let u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - part.x) / part.w, -ly / s / SKY, 1 / s / part.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_ + down); gl.uniform1f(u.calm, clamp(S.calm / (foot_ + DOWN), .6, .97)); for (const n of ['dusk', 'nite', 'glow', 'star']) gl.uniform1f(u[n], k[n]); gl.uniform1f(u.turn, k.turn * H); gl.uniform3f(u.said, ...S.said); gl.uniform1f(u.dpr, dpr * q); box(u, 0, 0, W, H);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const place = cut === (desk ? 'd' : 'm') ? [lx + part.x * s, y1 + LAND.y * s, part.w * s, LAND.h * s] : [0, y1 + LAND.y * s, W, LAND.h * s];      // (turned a moment ago: the other cut is on its way)
     if (tx.land) {
@@ -274,7 +283,7 @@ function engine() {
     }
     const shown = [S.box[0], S.box[1] + y2, S.box[2], S.box[3] + y2], layer = (u, [a, b, c, d], y) => box(u, S.X(a), S.Z(d) + y, (b - a) * S.m, (d - c) * S.m), add = () => gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR), over = () => gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     // the bulbs come on one after another as the page comes
-    const lamps = BULBS.map((_, i) => k.bulb * ss(span(enter, .30 + .05 * i, .42 + .05 * i))), lit = lamps.reduce((a, b) => a + b, 0) / lamps.length, much = (c, v) => c.map((x) => x * v), soft = (c) => { const l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; return c.map((x) => mix(l, x, .78)); }, warm = much([.78, .36, .13], 6.2 * lit);
+    const lamps = BULBS.map((_, i) => k.bulb * (desk ? 1 : current(T)) * ss(span(enter, .30 + .05 * i, .42 + .05 * i))), lit = lamps.reduce((a, b) => a + b, 0) / lamps.length, much = (c, v) => c.map((x) => x * v), soft = (c) => { const l = .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; return c.map((x) => mix(l, x, .78)); }, warm = much([.78, .36, .13], 6.2 * lit);
     if (tx.set && tx['set-lights']) {
       u = use(pr.set); bind(u, 'a', 0, tx.set); bind(u, 'b', 1, tx['set-lights']); gl.uniform3f(u.set, ...k.set); gl.uniform3f(u.left, ...much(soft(ML), LIT * on)); gl.uniform3f(u.right, ...much(soft(MR), LIT * on)); gl.uniform3f(u.warm, ...warm); gl.uniform4f(u.part, 0, 1, 0, 0); layer(u, CROP[cut], y2);
       // (a window wider than its picture: the meadow goes on to the left, turned about)
@@ -297,7 +306,7 @@ function engine() {
     gl.bindVertexArray(null);
   }
   return {
-    lay, draw, picture, land, tx, cut: () => cut, down: () => DOWN, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
+    lay, draw, picture, clip: () => clip, land, tx, cut: () => cut, down: () => DOWNS, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
     async ready() { const built = gl.getExtension('KHR_parallel_shader_compile'); if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await frames(1); Object.values(pr).forEach(settle); },
     // how long the card takes over all of it, ms
     async cost() { const t = performance.now(); draw(WAY.stops[1] + .4, { a: 'team', b: 'team', pull: .5 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
@@ -309,12 +318,15 @@ function engine() {
 /* ── the evening goes by ──────────────────────────────────────────── */
 let E = null, T = 0, goal = 0, raf = 0, last = 0, enterAt = 0, enter = 0, q = 1, moving = false, WAY = WAYS.d, beats = [], held = num('t');
 const hourOf = (T) => { const { stops: s, at: a } = WAY; let i = 0; while (i < s.length - 2 && T > s[i + 1]) i++; return mix(a[i], a[i + 1], span(T, s[i], s[i + 1])); };
-const shift = (T) => (E ? E.down() * (1 - ss(span(T, .04, 1.0))) : 0);
+const shift = (T) => { if (!E) return 0; const [a, b, c] = E.down(), z = WAY.stops[WAY.stops.length - 2]; return mix(mix(a, b, ss(span(T, .04, 1.0))), c, ss(span(T, z + .08, z + .92))); };
+// On a phone the words are lit by the wire of bulbs they stand over: as one part goes out it dims, and it comes up with the next.
+const LIT_AT = (i) => (i ? .34 : .56);      // (in the first turn the title has set by then)
+const current = (T) => { const { stops: s } = WAY; let i = 0; while (i < s.length - 2 && T > s[i + 1]) i++; const t = T - s[i], a = LIT_AT(i); return 1 - .62 * ss(span(t, a - .30, a - .06)) * (1 - ss(span(t, a, a + .16))) + .22 * ss(span(t, a + .02, a + .18)) * (1 - ss(span(t, a + .22, a + .62))); };
 // What rises and sets: on a desktop each part of what is said, on a phone each of its sentences.
-function say(desk) {
-  const way = desk ? WAYS.d : WAYS.m; if (beats.length && way === WAY) return;
+function say(whole) {
+  const way = whole ? WAYS.d : WAYS.m; if (beats.length && way === WAY) return;
   const was = beats.length ? beats[goal].h : 0; beats.forEach(({ el }) => { el.classList.remove('beat', 'is-next', 'is-near', 'is-here'); el.style.transform = el.style.opacity = ''; });
-  WAY = way; html.classList.toggle('is-said', !desk); beats = hours.flatMap((h, i) => { const p = $('p', h), all = i && !desk ? [...h.querySelectorAll('.say')] : [h]; return all.map((el) => ({ el, p, h: i, under: 0 })); });
+  WAY = way; html.classList.toggle('is-said', !whole); beats = hours.flatMap((h, i) => { const p = $('p', h), all = i && !whole ? [...h.querySelectorAll('.say')] : [h]; return all.map((el) => ({ el, p, h: i, under: 0 })); });
   beats.forEach(({ el }) => el.classList.add('beat')); goal = Math.max(0, beats.findIndex((b) => b.h === was)); if (held == null) T = WAY.stops[goal];
 }
 const idle = async () => { while (moving) await frames(4); };
@@ -330,11 +342,11 @@ function film() {
 const reeled = (T) => WAY.stops.slice(0, -1).reduce((r, a) => r + ss(span(T, a + .12, a + .78)), 0);
 
 function words() {
-  const down = shift(T), { stops } = WAY, n = beats.length - 1, up = E.state().H; air.style.transform = down ? `translateY(${down.toFixed(1)}px)` : '';
+  const down = shift(T), { stops } = WAY, n = beats.length - 1, up = E.state().H; air.style.transform = down ? `translateY(${down.toFixed(1)}px)` : ''; const near = !E.desk, cut = near && T > .55 ? 'none' : E.clip(); if (air.style.clipPath !== cut) air.style.clipPath = cut;
   beats.forEach(({ el, under }, i) => {
     const a = stops[i], here = Math.abs(T - a) < 1e-3; let y = 0, o = 1, on = true;
-    if (T > a && i < n) { const u = i ? span(T, a, a + .36) : span(T, .02, .54); if (i) { y = -.075 * up * u * u; o = 1 - u; } else y = under * u ** 2.1; on = u < 1; }      // up with the stars; the title down with the sun
-    else if (T < a) { const u = span(T, i === 1 ? .52 : stops[i - 1] + .18, a - .02); y = under * (1 - eOut(u, 2.6)); on = u > 0; }
+    if (T > a && i < n) { const u = i ? span(T, a, a + (near ? .28 : .36)) : span(T, .02, .54); if (i) { y = -(near ? .03 : .075) * up * u * u; o = 1 - u; } else y = under * u ** 2.1; on = u < 1; }      // up with the stars; the title down with the sun
+    else if (T < a) { const from = stops[i - 1] + (near ? LIT_AT(i - 1) : i === 1 ? .52 : .18), u = span(T, from, a - .02); y = (near ? .022 * up : under) * (1 - eOut(u, 3)); if (near) o = ss(span(T, from, from + .20)); on = u > 0; }
     const next = Math.abs(i - goal) < 2 || on; el.classList.toggle('is-next', next); el.classList.toggle('is-near', on); el.classList.toggle('is-here', here); y -= down; el.style.transform = y ? `translateY(${y.toFixed(1)}px)` : ''; if (next) o = Math.max(.004, o); el.style.opacity = o < 1 ? o.toFixed(3) : '';
   });
   const end = T > stops[n] - .02; foot.classList.toggle('is-in', end); foot.inert = !end; cinema.classList.toggle('is-last', end); body.classList.toggle('is-night', T > .5);

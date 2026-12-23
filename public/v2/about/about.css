@@ -21,35 +21,43 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .cinema__view { display: none; }
 /* As stills: each as wide as the window, on its foot; its head and foot are clear, so that one goes over into the next (--a, --b: the
    night it stands in at its head, and the next one's). On a phone the words end over the bulbs, on a desktop over the projector, whatever their length. */
-.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 137vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-1-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
+.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 121vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-1-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
 .hour + .hour { padding-top: 11vw; }
 .hour + .hour { isolation: isolate; }
 .hour + .hour::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 34vw; background: linear-gradient(var(--a), transparent); }     /* where a still is taller than its section its head is cut: no edge there */
-.hour--title { --a: #35467D; --b: #131A3A; padding-bottom: 123vw; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); }
+.hour--title { --a: #35467D; --b: #131A3A; padding-bottom: 119vw; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); }
 .hour:nth-of-type(3) { --a: #0E1430; --b: #0A1029; background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour:nth-of-type(4) { --a: #0A1029; --b: #0A1029; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
-.hour:nth-of-type(5) { --a: #0A1029; --b: #0C0C09; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(5) { --a: #0A1029; --b: #0C0C09; padding-bottom: 137vw; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour p { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
 .nb { white-space: nowrap; }
 .hour__title { margin: 0 0 12px -.045em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .9; font-size: min(20.6vw, 12.6svh); }
 .hour__title .ln { display: block; }
+/* All of it is said with the title's own voice and in the light of the bulbs, as loud as there is room for: the narrower the column, the
+   narrower the letters. (On the first screen it is as white as the title: the lamps' colour is lost on a sunset.) */
+.hour p { color: #FFE2B0; font-family: var(--display); font-weight: 640; font-stretch: 96%; letter-spacing: -.014em; word-spacing: .04em; line-height: 1.25; font-size: 1.24em; }
+.hour--title p { color: inherit; font-size: 1.1em; }
+@media (max-width: 719px) { .hour p { font-size: 21px; font-stretch: 80%; letter-spacing: -.014em; word-spacing: .02em; line-height: 1.18; text-wrap: pretty; } .hour--title p { font-size: 21px; font-stretch: 90%; text-wrap: pretty; } .hour p > .say > .nb { white-space: normal; } .is-act .hour:not(.hour--title) { padding-top: 73px; } }
+@media (max-width: 719px) and (max-height: 620px) { .hour p { font-size: 19px; } .hour--title p { font-size: 19px; } }
+@media (min-width: 720px) and (max-aspect-ratio: 9/10) { .hour p { font-size: 26px; } .hour--title p { font-size: 24px; } }
 .hour__shown { position: absolute; inset: auto 0 0; height: 45%; pointer-events: none; }     /* what the picture shows, for who cannot see it */
 @media (max-width: 374px) { .about { --body: 16px; } }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
   .hour { min-height: max(100svh, 58.5vw); padding-top: calc(var(--nav-h) + 3.4svh); padding-bottom: 20.5vw; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour + .hour { padding-top: 10vw; }
+  .hour + .hour::before { content: none; }
   .hour p { max-width: min(44ch, 39.5vw); }
   .hour__title { font-size: min(8.6vw, 16.4svh); margin-bottom: 2.2svh; }
   .hour--title { padding-bottom: 20.5vw; background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
   .hour--title p { max-width: min(34ch, 38vw); }
   .hour:nth-of-type(3) { background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour:nth-of-type(4) { background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
-  .hour:nth-of-type(5) { --b: #191812; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(5) { --b: #191812; padding-bottom: 20.5vw; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
 }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) {
   .hour { padding-top: calc(var(--nav-h) + .5svh); }
-  .hour p { font-size: 16px; line-height: 1.36; max-width: 46vw; }
+  .hour p { font-size: 18px; font-stretch: 86%; line-height: 1.22; max-width: 46vw; }
 }
 .about .foot { margin-top: -68px; }
 
@@ -65,9 +73,9 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 .is-act .cinema__view { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .28s ease; -webkit-user-select: none; user-select: none; }
 .is-act .cinema__view.is-drawn { opacity: 1; }
 /* the sky the words are in: down to the ridge, which is cut out of its foot (about.js) */
-.is-act .cinema__sky { position: absolute; inset: 0; }
+.is-act .cinema__sky { position: absolute; inset: calc(-1 * var(--lift, 0px)) 0 0; }
 /* (what is not up is there all the same, for who listens to the page) */
-.is-act .hour { position: absolute; inset: 0 0 auto; min-height: 0; padding-top: calc(var(--nav-h) + .8svh); padding-bottom: 0; background: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.is-act .hour { position: absolute; inset: var(--lift, 0px) 0 auto; min-height: 0; padding-top: calc(var(--nav-h) + .8svh); padding-bottom: 0; background: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .is-act .hour:not(.hour--title) > p { margin-top: var(--drop, 0px); }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .is-act .hour { padding-top: calc(var(--nav-h) + 3.4svh); } }
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) { .is-act .hour { padding-top: calc(var(--nav-h) + .5svh); } }
