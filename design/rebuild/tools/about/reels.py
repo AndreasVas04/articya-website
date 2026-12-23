@@ -3,7 +3,7 @@
 import os, sys, cv2, numpy as np
 from PIL import Image, ImageOps
 REPO, OUT = sys.argv[1:3]; A = 1.2; D = os.path.join(REPO, 'public/images/_originals')
-REELS = [('team', 'AboutImage1', .68), ('road', 'hero-2', .60), ('circle', 'AboutImage2', .60), ('training', 'home-training', .36), ('rope', 'home-youth', .46), ('lake', 'hero-1', None)]     # where the middle of the crop is, down the photograph
+REELS = [('team', 'AboutImage1', .68), ('circle', 'AboutImage2', .60), ('rope', 'home-youth', .46), ('lake', 'hero-1', None)]     # where the middle of the crop is, down the photograph
 for name, f, mid in REELS:
     a = np.array(ImageOps.exif_transpose(Image.open(f'{D}/{f}.jpg')).convert('RGB')); h, w = a.shape[:2]
     if w / h > A: k = round(h * A); x = round((w - k) * .30); c = a[:, x:x + k]

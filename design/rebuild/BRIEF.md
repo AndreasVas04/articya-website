@@ -35,6 +35,7 @@ before anything moves.
 | After seeing them (23 Dec, 10:11 and 11:09, from the MacBook) | "To mend the pixels you put some clouds there, as if stuck on, of another colour?" They had been there all along, under the glare that was taken away: two pictures of cloud, each in its own light. One is left. "In Contact, when I press the email, sometimes the letter just disappears instead of first becoming a paper plane": broken the same morning, mended. "When I select a sentence with the & it looks like another size of letter": it is a letter of the titles' own type now. Of About's new sheet, as it was being made: **"the stretch marks in the cloth don't look nice or natural, so don't put them in"**: no pleats and no creases, only how it hangs between its pegs. |
 | About again (23 Dec, 12:26 to 13:11, from the iPhone) | "It still needs work in the details and the quality, I don't know, something puts me off." What it was, looked at in the iPhone's own px: the first photograph pale, as if in the sun; the sheet a grey board, its picture not quite straight; 20 px of chairs, coloured strips; ten lines of words over half the window; blurred scraps of the village at the sides. He chose: real materials from pictures made in Figma Weave (100 credits at most; 38 were used), **one sentence at a time on a phone**, and **dusk from the start**. Then: "the background I want to stay the one it was, it was nice"; an idea to stand the screen in the forest's road (hero-2), hiding the people; and, with both before him: "**in the end this background looks better, just take the chairs away completely**" |
 | About's words (23 Dec, 14:24 and 14:39, from the iPhone) | "The letters have to be bigger, as they are you do not give them any importance. Also you broke it into too many small texts, try to put some together. And do something so the letters are not like a background thing." So: whole paragraphs on a phone as well, larger, in the title's letters, in the light of the bulbs. A first try had only each paragraph's beginning bold: "I don't think I like the first sentence that is bolder. Maybe make the whole text like that." All of it is |
+| About's words again (23 Dec, 15:17) | Of the large bold text in the bulbs' colour: "I still don't like the text. The colour is not good, the size, it's too big, and it's different from the other pages." Put beside the other pages it was plain: in all of them the sky has only a title and two or three small lines, and whatever is long is written by hand on paper. So it is here: four sheets, pegged like the photographs of "What you gain" and FAQ's strip |
 | The iPhone's bars (23 Dec, 11:22, from the iPhone) | "When I scroll, the menu is hidden at the top; it should not move", and "in FAQ a horizontal green line stays when I scroll": one cause, a strip of 4 px that was fixed to the window's head to colour Safari's upper bar. Nothing on these pages is fixed any more, and a page that is one screen does not scroll. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -327,14 +328,14 @@ with its sentence, and four paragraphs.
   plane has come down in the grass. No chairs. What the organisation says of itself is said in the sky, and what it did is shown on the screen.
 - **The photograph is the brightest thing there, from the first screen**: as it is, on whole px, 1:1 with the screen's own; nothing over it, nothing
   before it. `reel-*` are cut at 6 : 5, .625 of the frame or more.
-- **What is said is as loud as there is room for**: in the title's letters (Archivo 640), all of it alike, no part of it bolder than another; 21 px on a
-  phone, where the letters are narrower (80%) so that a paragraph and a picture nearly as wide as the window stand together, 28 on a laptop. In the bulbs'
-  colour, and white on the first screen, where a sunset would swallow it. Stars are hardly there behind it. Four paragraphs, four photographs, five stops,
-  everywhere. (A sentence at a time, `.say`, is left for a window too low for that.)
+- **In the sky only the title and its sentence, as on every page; what is long is written by hand on paper.** Four sheets one over another, in the
+  postcards' hand and Contact's ink (Caveat 21.5 px on an iPhone 14 Pro, 34 on his MacBook), two strokes of the pen under one thing on each. On a phone
+  they are pegged to the foot of the screen, so picture and words are one thing; on a desktop they hang from a twine tied to the near pole. The size of the hand
+  goes by the window's height, so that the picture keeps its own: 331 px of 393 on the iPhone, all that the frame allows.
 - **One scroll, one moment of the evening** (`steps.js`). The first, 1.2 s: the title sets behind the ridge, the dusk goes through its colours, the lamps of
-  the villages come on, the first words rise from behind the mountains as the stars do; on a phone all of it comes up a little as well, and the grass
-  with it. The next, 1.1 s: the words go up with the stars and others rise, it is darker, the reels go round and the film is pulled on. On a phone
-  the words do not come from behind the mountains but are lit by the wire they stand over: it dims as one part goes out and comes up with the next.
+  the villages come on. On a phone the screen comes up with the sheets that hang from it (the valley, farther, less); on a desktop the twine is thrown to the
+  pole and the sheets are drawn along it, and swing as they stop. The next, 1.1 s: the uppermost sheet falls, the next has hung under it; it is darker, the
+  reels go round and the film is pulled on.
 - **It is one canvas under the words**: the sky, the land (the photograph cut along its ridge; its evening and its night are worked out from its
   day), 294 lamps where the photograph has houses, the set, the bulbs' and the picture's glow, the projector, the photograph. A line of the ridge cuts the
   words where they pass behind it.
@@ -459,11 +460,10 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **Home to Contact (23 Dec), headless Chromium and WebKitGTK.** Frame by frame in seven windows from 375 x 553 to 1695 x
   992: one movement, on and back. The press takes 9 ms of the page's thread, a frame 0.4 (3.8 at worst; on a processor
   four times slower 27, 1.7 and 14). With Contact's files half a second late it leaves after 1.4 s.
-- **About (23 Dec, as it is since 14:50).** The words against what is behind them, at rest: 4.6:1 or more on the first screen (six
-  windows), 6.1 or more after it, the bar 4.6, the footer 9.0. Laid out in ten windows, from 320 x 568 to 1920 x 1080; on an iPhone 14 Pro the photograph is
-  323 px wide of 393 (331 before the words grew). Swipes and keys: one is one step; a phone turned and turned back keeps its paragraph. Before it stands
-  1.0 MB on an iPhone, 1.8 on a MacBook. In a turn the browser paints 3 to 6 pieces of the page. WebKit plays it, GL error 0 (it cut the title's top, which
-  Chromium did not: the words' box now begins as far over the window as they come down). What the drawing costs an iPhone's or a MacBook's card is not known.
+- **About (23 Dec, as it is since 15:35).** The words against what is behind them, at rest: 4.7:1 or more on the first screen, the ink on its paper
+  4.8 or more (5.5 on his iPhone), the bar 4.6, the footer 9.0. Laid out in eleven windows, from 320 x 568 to 1920 x 1080. Swipes and keys: one is one step; a
+  phone turned and turned back keeps its sheet. Before it stands 1.2 MB on an iPhone, 2.0 on a MacBook. In a turn the browser paints 5 to 12 pieces of the
+  page on a phone; on a desktop the first turn, with the twine, more. WebKit plays it, GL error 0. What the drawing costs an iPhone's or a MacBook's card is not known.
 - **FAQ (23 Dec).** On ten windows from 375 x 553 to 2560 x 1080: the title 4.8:1 or more, its sentence 4.6 (3.7 on the
   widest, where it is 26 px), the bar 6.0, a question 10.4, an answer 5.4, the footer 7.3. By mouse, keys and finger,
   pressed twice on the way, pressed while it falls, at the page's foot, in a phone that is turned: no jump, nothing left
