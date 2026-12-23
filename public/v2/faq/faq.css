@@ -64,7 +64,7 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .leaf--head:first-child { padding-top: calc(var(--peg) * .44 + 8px); }
 .leaf--head:first-child::before { background: linear-gradient(to top, rgba(92, 66, 24, .55) 1px, rgba(255, 253, 246, .75) 2.5px, rgba(255, 253, 246, .34) 6px, rgba(255, 253, 246, 0) 27px), url(paper.webp) 0 0 / 360px; clip-path: none; }
 .ask { position: relative; }
-.ask > .leaf { cursor: pointer; }
+.ask > .leaf { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .ask__q { margin: 0; font: inherit; font-size: var(--q); line-height: 1.02; text-wrap: pretty; }
 .ask__v { position: absolute; right: var(--sx); top: 50%; width: 24px; height: 24px; margin-top: -12px; fill: none; stroke: var(--sepia); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .34s var(--ease-out); }
 .ask[open]:not(.is-shut) .ask__v { transform: rotate(180deg); }
