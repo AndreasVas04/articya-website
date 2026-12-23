@@ -1397,7 +1397,9 @@ ${coastField.toString()}`;
     flag(html, 'is-foot', landing || (LAST > 4 && startReady && S > END - .30));
     // the next stop's sky, and the last one's, painted while he reads here
     flag(gained, 'is-near', LAST > 3 && !!G && G.ready && S === STOPS[3]); flag(started, 'is-next', LAST > 4 && startReady && S === STOPS[4]);
-    if (LAST > 4 && !under && !thrift && startReady && S >= STOPS[4]) ready();
+    // Contact: its files while he is at the stop before, itself once he has come to the last: laid under the film any sooner, with its
+    // photographs, it took its tenths of a second out of the way there.
+    if (LAST > 4 && !under && !thrift && startReady && S >= STOPS[4]) { near(); if (S === END) ready(); }
     const shut = LAST > 4 ? !flags['is-foot'] : held(); if (footEl && footEl.inert !== shut) footEl.inert = shut;
     flag(html, 'is-held', held());
   }
@@ -1477,7 +1479,7 @@ ${coastField.toString()}`;
         `S ${S.toFixed(2)} · goal ${goal} · waiting ${queue.length + line.length + asked.size} · gain ${G && G.ready ? 'in' : '–'} · road ${startReady ? 'in' : '–'}`,
         words.length ? 'from scroll to words: ' + words.slice(-6).join(' · ') + ' ms' : '', longs.length ? 'late: ' + longs.join(' | ') : '', jobs.length ? 'heavy: ' + jobs.slice(-8).join(' · ') : ''].filter(Boolean).join('\n');
     };
-    setInterval(paint1, 300);
+    setInterval(() => { if (!moving) paint1(); }, 300);
     return {
       job(name, ms) { if (ms > 4) jobs.push(`${name} ${ms.toFixed(0)}`); },
       asked() { asked1 = performance.now(); },

@@ -686,7 +686,7 @@ export async function beside(el, calm) {
   const slot = $('.view__frame'), near = document.createElement('div'), air = document.createElement('i'), file = (n, w) => `${new URL(n, import.meta.url).href} ${w}w`;
   const files = (tag, ws) => ws.map((w) => file(`near-${tag}-${w}.webp`, w)).join(', ');
   near.className = 'view view--near'; air.className = 'view__air';
-  near.innerHTML = `<div class="view__frame"><picture><source media="(min-aspect-ratio: 8/5)" srcset="${files('d', [1440, 2048, 2880])}" sizes="100vw"><source media="(min-aspect-ratio: 9/10)" srcset="${files('m', [900, 1350, 1850])}" sizes="100vw"><img class="view__photo" src="${new URL('near-m-1350.webp', import.meta.url).href}" srcset="${files('m', [900, 1350, 1850])}" sizes="81vh" alt="" decoding="async" draggable="false"></picture></div>`;
+  near.innerHTML = `<div class="view__frame"><picture><source media="(min-aspect-ratio: 8/5)" srcset="${files('d', [1440, 2048, 2880])}" sizes="60vw"><source media="(min-aspect-ratio: 9/10)" srcset="${files('m', [900, 1350, 1850])}" sizes="70vw"><img class="view__photo" src="${new URL('near-m-1350.webp', import.meta.url).href}" srcset="${files('m', [900, 1350, 1850])}" sizes="56vh" alt="" decoding="async" draggable="false"></picture></div>`;    // (it is seen while it rises: two thirds of the window's pixels do, and it is on the card in half the time)
   slot.append(air); view.after(near);
   await Promise.all([shown(), unlit(), $('img', near).decode()]);
   dusk = true; view.classList.add('is-dusk');
