@@ -34,7 +34,7 @@ const DESK = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-w
 /* ── the evening ──────────────────────────────────────────────────── */
 // Two ways through it. stops: where it rests, and at: what hour of the evening that is; films: the photograph that is on there.
 const WAY = { stops: [0, 1.25, 2.45, 3.65], at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'road'] };
-const PULL = [.22, .60], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
+const PULL = [.12, .52], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
 // what the hour does
 const KEYS = {
   sun: [[.04, 0], [.80, 1]],                               // how far up the hills it has gone
@@ -143,12 +143,16 @@ void main() {
   o = vec4(scr(k) + (hash(gl_FragCoord.xy) - .5) * .004, 1) * c.a;
 }`;
 // The photograph on the canvas: light that falls on cotton, so it has the cloth's threads and its hollows, and its edge is a light's, a little soft, its
-// corners a little round. Pulled on, it runs. cloth: where it lies in the picture of the set; size: its own, m.
-const FS_FILM = `in vec2 uv; uniform sampler2D A, B, set_; uniform float pull, on; uniform vec3 set; uniform vec4 cloth; uniform vec2 size; out vec4 o;
-vec3 film(vec2 q, float b) { float y = q.y * .955 + pull; return y < .955 ? texture(A, vec2(q.x, y / .955), b).rgb : y < 1. ? vec3(.012) : texture(B, vec2(q.x, (y - 1.) / .955), b).rgb; }
+// corners a little round. Pulled on, it runs. cloth: where it lies in the picture of the set; size: its own, m. small: all but the first in one file, one
+// under another; fine: how much of A's and of B's own file there is, and which of the four each is.
+const FS_FILM = `in vec2 uv; uniform sampler2D A, B, small, set_; uniform vec4 fine; uniform float pull, on; uniform vec3 set; uniform vec4 cloth; uniform vec2 size; out vec4 o;
+vec3 low(vec2 q, float i) { if (i < 0.) return vec3(.012); return textureLod(small, vec2(q.x, (i * 300. + clamp(q.y * 300., .5, 299.5)) / 900.), 0.).rgb; }
+vec3 one(vec2 q, float b) { return fine.x < 1. ? mix(low(q, fine.z), texture(A, q, b).rgb, fine.x) : texture(A, q, b).rgb; }
+vec3 two(vec2 q, float b) { return fine.y < 1. ? mix(low(q, fine.w), texture(B, q, b).rgb, fine.y) : texture(B, q, b).rgb; }
+vec3 film(vec2 q, float b) { float y = q.y * .955 + pull; return y < .955 ? one(vec2(q.x, y / .955), b) : y < 1. ? vec3(.012) : two(vec2(q.x, (y - 1.) / .955), b); }
 void main() {
   float run = .052 * sin(3.14159 * pull); vec3 f = vec3(0);
-  if (run < .003) f = pull > .5 ? texture(B, uv, -.6).rgb : texture(A, uv, -.6).rgb; else { for (int i = 0; i < 10; i++) { vec2 z = uv; z.y = clamp(z.y + ((float(i) + hash(gl_FragCoord.xy + 3.)) / 10. - .5) * run, 0., 1.); f += lin(film(z, 0.)) / 10.; } f = pow(f, vec3(1. / 2.2)); }
+  if (run < .003) f = pull > .5 ? two(uv, -.6) : one(uv, -.6); else { for (int i = 0; i < 10; i++) { vec2 z = uv; z.y = clamp(z.y + ((float(i) + hash(gl_FragCoord.xy + 3.)) / 10. - .5) * run, 0., 1.); f += lin(film(z, 0.)) / 10.; } f = pow(f, vec3(1. / 2.2)); }
   vec2 w = uv - .5; f *= 1. - .16 * dot(w, w); float cotton = dot(texture(set_, cloth.xy + uv * cloth.zw, -.4).rgb, LUM) / .845; f *= mix(1., cotton, .72); f = pow(pow(f, vec3(2.2)) * on + set * .022, vec3(1. / 2.2));
   vec2 e = abs(w) * size - size * .5 + .022; float far = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - .022, a = smoothstep(.001, -.007, far);
   o = vec4(f + (hash(gl_FragCoord.xy) - .5) * .004, 1) * a;
@@ -200,6 +204,33 @@ function engine() {
     for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
     im.close(); if (keep) return t; tx[name] = t; wake(); return t;
   }
+
+  // A photograph is fetched, decoded and made into bytes away from the page (as home's are, film.js), and goes to the card in strips of 1 MB, one a frame
+  // while something moves: it need not wait until all is at rest, and nothing waits for it.
+  let hand = null, askN = 0; const owed = new Map(), strips = [];
+  try {
+    hand = new Worker(URL.createObjectURL(new Blob([`onmessage = ({ data: { id, src } }) => fetch(src).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })).then((im) => {
+  const w = im.width, h = im.height, x = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }), n = Math.max(16, Math.floor(262144 / w)); x.drawImage(im, 0, 0); im.close();
+  for (let y = 0; y < h; y += n) { const r = Math.min(n, h - y), px = x.getImageData(0, y, w, r).data; postMessage({ id, y, w, h, r, px: px.buffer }, [px.buffer]); }
+}).catch(() => postMessage({ id, bad: true }));`], { type: 'text/javascript' })));
+    hand.onmessage = ({ data }) => { const f = owed.get(data.id); if (f) f(data); }; hand.onerror = () => { hand = null; for (const [id, f] of [...owed]) f({ id, bad: true }); };
+  } catch (e) { hand = null; }
+  const feed = () => { let n = moving ? 1 : 3; while (n-- && strips.length) strips.shift()(); if (strips.length) requestAnimationFrame(feed); };
+  const photo = (name, url) => (tx[name] ? Promise.resolve() : !hand ? picture(name, url) : new Promise((res, rej) => {
+    const id = ++askN; let t = null;
+    owed.set(id, (m) => {
+      if (m.bad) { owed.delete(id); picture(name, url).then(res, rej); return; }                   // (some can decode there but not draw)
+      const end = m.y + m.r >= m.h; if (end) owed.delete(id);
+      strips.push(() => {
+        gl.activeTexture(gl.TEXTURE0); if (!t) { t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(m.w, m.h))) + 1, gl.RGBA8, m.w, m.h); } else gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, m.y, m.w, m.r, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(m.px)); if (!end) return;
+        gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+        tx[name] = t; res(); wake();
+      });
+      if (strips.length === 1) requestAnimationFrame(feed);
+    });
+    hand.postMessage({ id, src: new URL(url, import.meta.url).href });
+  }));
 
   // the sky, the valley and the set as this window needs them: all at once, so that nothing is ever drawn half of one cut and half of the other
   // (a phone that is turned)
@@ -293,13 +324,13 @@ function engine() {
       const dark = mix(.35, 1, ss(span(T, .1, 1.0))), y0 = S.Z(.1); if (dark > 0) { u = use(pr.shade); gl.uniform1f(u.a, .80 * dark); box(u, 0, y0, W, H - y0); } }
     const end = ss(span(T, WAY.stops[LAST] - .9, WAY.stops[LAST] - .05)); if (end > 0) { u = use(pr.shade); gl.uniform1f(u.a, (desk ? .66 : .84) * end); box(u, 0, F - 150, W, H - F + 150); }       // the foot of it all goes into shade, for the footer that lies there
     if (tx.set) {
-      const a = tx[film.a], b = tx[film.b] || a; if (a) { const c = CROP[cut]; u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); bind(u, 'set_', 2, tx.set); gl.uniform4f(u.cloth, (-PIC.w / 2 - c[0]) / (c[1] - c[0]), (c[3] - PIC.foot - PIC.h) / (c[3] - c[2]), PIC.w / (c[1] - c[0]), PIC.h / (c[3] - c[2])); gl.uniform2f(u.size, PIC.w, PIC.h); gl.uniform1f(u.pull, tx[film.b] ? film.pull : 0); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
+      const a = tx[film.a] || tx.small, b = tx[film.b] || tx.small || a, k_ = (n) => (tx[n] ? (n in fine ? fine[n] : 1) : 0), had = tx[film.b] || tx.small; if (a) { const c = CROP[cut]; u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); bind(u, 'set_', 2, tx.set); bind(u, 'small', 3, tx.small || a); gl.uniform4f(u.fine, tx.small ? k_(film.a) : 1, tx.small ? k_(film.b) : 1, ORDER.indexOf(film.a), ORDER.indexOf(film.b)); gl.uniform4f(u.cloth, (-PIC.w / 2 - c[0]) / (c[1] - c[0]), (c[3] - PIC.foot - PIC.h) / (c[3] - c[2]), PIC.w / (c[1] - c[0]), PIC.h / (c[3] - c[2])); gl.uniform2f(u.size, PIC.w, PIC.h); gl.uniform1f(u.pull, had ? film.pull : 0); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
     }
     if (q < 1 && !dry) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); u = use(pr.copy); bind(u, 't', 0, big.t); gl.uniform2f(u.f, q, q); box(u, 0, 0, W, H); }
     gl.bindVertexArray(null);
   }
   return {
-    lay, draw, picture, land, tx, cut: () => cut, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
+    lay, draw, picture, photo, land, tx, cut: () => cut, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
     async ready() { const built = gl.getExtension('KHR_parallel_shader_compile'); if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await frames(1); Object.values(pr).forEach(settle); },
     // how long the card takes over all of it, ms
     async cost() { const t = performance.now(); draw(WAY.stops[1] + .4, { a: 'team', b: 'team', pull: .5 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
@@ -308,6 +339,9 @@ function engine() {
 }
 
 /* ── the evening goes by ──────────────────────────────────────────── */
+// fine: how much of each photograph's own file is shown, 1 all of it. One that comes while it is looked at takes the small one's place in a third of a
+// second. ORDER: as they are in the small file.
+const fine = {}, ORDER = ['circle', 'rope', 'road'];
 let E = null, T = 0, goal = 0, raf = 0, last = 0, enterAt = 0, enter = 0, q = 1, moving = false, held = num('t');
 const LAST = WAY.stops.length - 1, GRIP = 8;               // GRIP: how far under the picture a sheet's edge is, that hangs from the screen
 const hourOf = (T) => { const { stops: s, at: a } = WAY; let i = 0; while (i < s.length - 2 && T > s[i + 1]) i++; return mix(a[i], a[i + 1], span(T, s[i], s[i + 1])); };
@@ -362,8 +396,9 @@ function tick(now) {
     if (d) T = Math.abs(d) <= dt * hurry * PACE ? to : T + Math.sign(d) * dt * hurry * PACE;
   }
   const f = film(); moving = held == null && (T !== WAY.stops[goal] || (enterAt > 0 && enter < 1)); words();
+  let clears = false; if (E.tx.small) for (const n of ORDER) { if (!E.tx[n]) fine[n] = 0; else if (fine[n] < 1) { fine[n] = held == null && enter > 0 && ((n === f.a && f.pull < 1) || (n === f.b && f.pull > 0)) ? Math.min(1, fine[n] + dt / .32) : 1; clears = clears || fine[n] < 1; } }
   if (enter > 0 || held != null) { E.draw(T, f, enter, moving ? q : 1); canvas.classList.add('is-drawn'); }
-  if (moving) raf = requestAnimationFrame(tick); else last = 0;
+  if (moving || clears) raf = requestAnimationFrame(tick); else last = 0;
 }
 
 const machine = () => ['', '-lights'].filter((n) => !E.tx['machine' + n]).map((n) => E.picture('machine' + n, `machine${n}.webp`)); let more = async () => {};
@@ -375,14 +410,16 @@ const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove
     E = engine(); html.classList.add('is-act'); html.classList.remove('is-due');
     if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"', '500 23px "Caveat Lines"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1200))]);
     E.lay(); if (query.has('still')) held = WAY.stops[num('still')]; words();
-    const reel = [1080, 1536].find((w) => w >= E.wide() * .90) || 1536, pics = [...new Set(WAY.films)], pic = (n) => (E.tx[n] ? 0 : E.picture(n, `reel-${n}-${reel}.webp`));
-    await Promise.all([E.ready(), E.land(), pic(pics[0]), ...(E.desk ? machine() : [])]);
+    const reel = [1080, 1536].find((w) => w >= E.wide() * .90) || 1536, pics = [...new Set(WAY.films)], file = (n) => `reel-${n}-${reel}.webp`, pic = (n) => (E.tx[n] ? 0 : E.picture(n, file(n)));
+    const first = Promise.all([E.land(), pic(pics[0]), ...(E.desk ? machine() : [])]); if (held == null) { E.picture('small', 'reels-small.webp').catch(() => {}); first.then(rest).catch(() => {}); }
+    // the other photographs, as soon as what is seen first has come: the one he is at or is going to, then those nearest to it
+    async function rest() { for (let n; (n = pics.filter((x) => !E.tx[x]).sort((a, b) => Math.abs(pics.indexOf(a) - goal - .1) - Math.abs(pics.indexOf(b) - goal - .1))[0]);) await E.photo(n, file(n)); }
+    await Promise.all([E.ready(), first]);
     if (held != null) { await Promise.all(pics.map(pic)); wake(); await frames(4); html.classList.add('is-set'); window.__about = { E, get STOPS() { return WAY.stops; }, seek(x, e = 1) { T = x; enter = e; words(); E.draw(T, film(), e); } }; return; }
     enterAt = performance.now(); wake(); html.classList.add('is-set');
-    // what the card can do, once all has come up; and then the other pictures, in their order
+    // what the card can do, once all has come up
     await new Promise((r) => setTimeout(r, 1500));
     let ms = Infinity; for (let i = 0; i < 3; i++) { await idle(); ms = Math.min(ms, await E.cost()); } q = ms < 11 ? 1 : Math.max(.45, Math.sqrt(11 / ms)); wake();
-    for (const n of pics) await pic(n);
     more = async () => { if (E.desk) await Promise.all(machine()); };
   } catch (e) { console.info(e.message); still(); }
 })();

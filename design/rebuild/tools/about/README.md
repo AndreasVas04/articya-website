@@ -9,6 +9,7 @@ projector on its crate, and the organisation's own photographs shown. How the pa
 | `land-d-*`, `sky-d` | `valley.py` | IMG_4619, cut along its ridge, its columns 0 to 4900. Nothing in it is changed; the sky's colour only goes on under the ridge, where the land stands before it. On a phone there is no valley: its sky is one colour, that the page draws |
 | `set-*`, `machine*` | `set.py`, `align.py`, `cloth.py`, `compose.py`, `pack.py` | the set, below |
 | `reel-*` | `reels.py` | four of the organisation's photographs, 6 : 5, each .625 of its frame or more |
+| `reels-small` | `reels.py` | all but the first of them, 360 px wide, one under another: shown until their own files have come |
 | `still-*` | `stills.mjs`, `stills.py` | what the page itself draws at its four stops, for who has no script, no WebGL 2, or asks for less motion |
 
 **The set** is laid out in Blender (`pip install bpy`; metres, x from the middle of the screen, up from the grass): `set.py`, with `projector.py`,
