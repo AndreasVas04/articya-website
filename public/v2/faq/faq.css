@@ -119,7 +119,7 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .is-due .strip > * + * { visibility: hidden; }
 .js .glade__view img { transition: opacity .35s ease; }
 .js .glade__view img:not(.is-in) { opacity: 0; }
-.strip ::selection { background: var(--sun); color: var(--ink); text-shadow: none; }
+.strip ::selection { background: var(--pick); color: var(--ink); text-shadow: none; }
 .strip :focus-visible { outline-color: var(--ink); outline-offset: -5px; border-radius: 3px; }
 
 .faq .foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; opacity: 1; visibility: visible; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left)); }

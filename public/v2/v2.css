@@ -28,7 +28,7 @@
   --cloud: #F1F5FA;
   --ink: #0F211B;
   --ink-soft: #3C5249;
-  --sun: #F4D35E;
+  --sun: #F4D35E; --pick: rgba(244, 211, 94, .99);   /* what is selected; not whole, or Safari thins it */
   --space: #05080C;
   --forest: #0F211B;
   --paper: #F2EEE4;                                       /* the postcards' paper */
@@ -67,7 +67,7 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-::selection { background: var(--sun); color: var(--ink); }
+::selection { background: var(--pick); color: var(--ink); }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }
 img { display: block; }
@@ -475,7 +475,7 @@ html.is-film-frozen .film * { transition: none !important; animation: none !impo
 .card__terms > span:nth-child(odd) { transform: rotate(-.7deg); }
 .card__terms > span:nth-child(even) { transform: rotate(.45deg); }
 .card__terms > span::before { content: ""; position: absolute; left: 0; top: .42em; width: 19px; height: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12'%3E%3Cpath d='M1.5 7 Q 9 4.2 20.5 5.6' fill='none' stroke='%236F4E12' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-.card ::selection { background: var(--sun); color: var(--ink); }
+.card ::selection { background: var(--pick); color: var(--ink); }
 /* the photographs and the paper are pictures, not text: a selection that runs over them leaves them as they are */
 .card__frame, .card__frame *, .card__stamp, .card__hand, .card__paper, .card__shadow, .card__shade { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
@@ -604,7 +604,7 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
   .print[data-shot="learning"] .print__photo { background-image: url(gain/shot-learning.webp); }
   .print[data-shot="travel"] .print__photo { background-image: url(gain/shot-travel.webp); }
 }
-.print p::selection { background: var(--sun); color: var(--sepia-deep); }
+.print p::selection { background: var(--pick); color: var(--sepia-deep); }
 .gain__sky, .gain__canvas, .print__photo { -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 
 /* With WebGL 2 it is the film's fifth stop, in the same stage (gain.js, which film.js loads while the postcards are read).

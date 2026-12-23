@@ -129,7 +129,7 @@ div.contact :is(.words__title, .words__lead) { will-change: transform, opacity; 
 .letter__line a.is-hand { text-decoration: none; }
 .letter__line a:focus-visible { outline-color: var(--sepia-deep); outline-offset: -1px; }
 .letter__stamp { position: absolute; right: calc(var(--u) * 5.4); top: calc(var(--u) * 4.4); width: calc(var(--u) * 9.6); height: auto; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
-.letter ::selection { background: var(--sun); color: var(--sepia-deep); }
+.letter ::selection { background: var(--pick); color: var(--sepia-deep); }
 
 .contact .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 56px); z-index: 1; opacity: 1; visibility: visible; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
 
