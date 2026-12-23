@@ -765,3 +765,16 @@ html.is-forest .film.is-act .film__stage { background: var(--forest); }
 /* (pressed before it is ready: its sun beats until it is) */
 .cta.is-asked::before { animation: asked .5s ease-in-out infinite alternate; }
 @keyframes asked { to { transform: scale(1.9); } }
+
+/* ── from one page to the next ───────────────────────────────────── */
+/* Where the browser can (Safari from 18.2, Chrome from 126), the page that is left comes off its line and falls, and the next is there behind
+   it, on its own way in already; the bar stays where it is (pages.js says when). Elsewhere the next page simply comes. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .nav { view-transition-name: bar; }
+  ::view-transition-image-pair(root) { isolation: auto; }
+  ::view-transition-old(root) { z-index: 1; mix-blend-mode: normal; transform-origin: 64% 0; box-shadow: 0 -10px 60px rgba(0, 0, 0, .45); animation: fall .56s cubic-bezier(.5, .02, .86, .58) both; }
+  ::view-transition-new(root) { mix-blend-mode: normal; animation: none; }
+  ::view-transition-group(bar), ::view-transition-old(bar), ::view-transition-new(bar) { animation-duration: .3s; }
+}
+@keyframes fall { to { transform: translateY(116%) rotate(-5deg); } }
