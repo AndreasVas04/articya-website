@@ -48,8 +48,8 @@ const TOPS = '000000000000000000000004040c0c0c0g0g0k0k0k0o0o0s0s0w181k1k1g1g1g1g
 
 export default function start({ gl, link, settle, send, twice, bind, calm, section, end: END }) {
   const title = section.querySelector('.start__title'), lines = [...title.querySelectorAll('.ln > span')], rest = [...section.querySelectorAll('.start__lead, .start__cta')];
-  const sky = document.createElement('img');
-  Object.assign(sky, { className: 'start__sky', alt: '', decoding: 'async', draggable: false });
+  const sky = document.createElement('img'), pane = document.createElement('div');   // (moved by its box, as gain.js's)
+  Object.assign(sky, { alt: '', decoding: 'async', draggable: false }); pane.className = 'start__sky'; pane.append(sky);
   let ready = false, prog = null, quad = null, tx = {}, tops = null;
   let W = 0, H = 0, desk = false, spot = null, R = null, out = null, open0 = 0, rise = 0, shown = null, nearer = 1;
 
@@ -115,7 +115,7 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(p); gl.uniform1i(u.t, 0); gl.uniform2f(u.win, W, H); gl.uniform1f(u.own, ss(span(t, .10, .32))); gl.uniform1f(u.eve, eve);
     const z = 1 + .11 * eve, X = (v, m) => m + (v - m) * z; gl.uniform3f(u.map, c.s * z, X(W / 2 - c.x * c.s, W / 2), X(H / 2 - c.y * c.s, H * .44) - Math.min(3.5, 60 * eve));   // (and a step or two nearer to it, its sky with it; the land over the ridge's own edge, which is in the sky's picture and stays light)
-    if (z !== nearer) { nearer = z; sky.style.transform = `translate(${X(W / 2 - c.x * c.s, W / 2).toFixed(2)}px, ${X(H / 2 - (c.y + UP) * c.s, H * .44).toFixed(2)}px) scale(${(c.s / R.s * z).toFixed(5)})`; }
+    if (z !== nearer) { nearer = z; pane.style.transform = `translate(${X(W / 2 - c.x * c.s, W / 2).toFixed(2)}px, ${X(H / 2 - (c.y + UP) * c.s, H * .44).toFixed(2)}px) scale(${(c.s / R.s * z).toFixed(5)})`; }
     gl.bindVertexArray(quad);
     const lay = (tex, y, h) => { bind(0, tex); gl.uniform2f(u.rows, y, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
     if (t < open0) lay(tx.sky, -UP, SKY);                 // once the paper is out of the window the sky is the page's own, under the title
@@ -128,7 +128,7 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
   function words(t) {
     if (t === shown) return;
     shown = t;
-    const c = at(t); sky.style.transform = `translate(${(W / 2 - c.x * c.s).toFixed(2)}px, ${(H / 2 - (c.y + UP) * c.s).toFixed(2)}px) scale(${(c.s / R.s).toFixed(5)})`;
+    const c = at(t); pane.style.transform = `translate(${(W / 2 - c.x * c.s).toFixed(2)}px, ${(H / 2 - (c.y + UP) * c.s).toFixed(2)}px) scale(${(c.s / R.s).toFixed(5)})`;
     section.classList.toggle('is-on', t > 0); section.classList.toggle('is-open', t >= open0); section.classList.toggle('is-in', t >= END - .15);
     // (all of it within what is left of the film once the paper is out of the window)
     const late = (q) => mix(open0, END, q);
@@ -145,7 +145,7 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
     fetch(w) {
       const set = (w.desk ? w.W * w.dpr > 1850 : w.H * w.dpr > 1900) ? 'd' : 'm', url = (n) => `start/${n}.webp`;
       prog = link(VS, FS);
-      sky.src = url('sky'); section.prepend(sky);
+      sky.src = url('sky'); section.prepend(pane);
       return Promise.all([twice(gl, url('land-s'), url('land-' + set), { how: 'alpha', sharp: true }, (t) => { tx.land = t; }), send(gl, url('sky')).then((r) => { tx.sky = r.t; }), sky.decode().catch(() => {})]);
     },
     async load(w, sp, come) {
@@ -159,7 +159,7 @@ export default function start({ gl, link, settle, send, twice, bind, calm, secti
     lay(w, sp) { if (!tops) return; take(w, sp); place(); },
     at, draw, words,
     hide() { shown = null; section.classList.remove('is-on', 'is-open', 'is-in'); },
-    undo() { sky.remove(); section.classList.remove('is-on', 'is-open', 'is-in'); [title, ...lines, ...rest].forEach((el) => el.removeAttribute('style')); },
+    undo() { pane.remove(); section.classList.remove('is-on', 'is-open', 'is-in'); [title, ...lines, ...rest].forEach((el) => el.removeAttribute('style')); },
     get open() { return open0; },
     // the still under the same photograph (v2.css), as a background's place and size; none where it does not reach
     get still() {

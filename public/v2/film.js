@@ -1395,6 +1395,8 @@ ${coastField.toString()}`;
     // The footer is the last thing the last stop says. Until it is there its links are not to be reached, nor what lies
     // under a film that holds the page.
     flag(html, 'is-foot', landing || (LAST > 4 && startReady && S > END - .30));
+    // the next stop's sky, and the last one's, painted while he reads here
+    flag(gained, 'is-near', LAST > 3 && !!G && G.ready && S === STOPS[3]); flag(started, 'is-next', LAST > 4 && startReady && S === STOPS[4]);
     if (LAST > 4 && !under && !thrift && startReady && S >= STOPS[4]) ready();
     const shut = LAST > 4 ? !flags['is-foot'] : held(); if (footEl && footEl.inert !== shut) footEl.inert = shut;
     flag(html, 'is-held', held());

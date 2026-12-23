@@ -265,8 +265,9 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
 
   /* ── the page's own pieces ─────────────────────────────────────── */
   // the sky is the page's, behind the title; the land, the plane and the line are the canvas's, in front of it
-  const sky = document.createElement('img');
-  Object.assign(sky, { className: 'gain__sky', alt: '', decoding: 'async', draggable: false });
+  // (in a box of its own that is what moves: a picture that grows is painted anew by Chrome at every size of it, a box with one in it is not)
+  const sky = document.createElement('img'), pane = document.createElement('div');
+  Object.assign(sky, { alt: '', decoding: 'async', draggable: false }); pane.className = 'gain__sky'; pane.append(sky);
   const canvas = document.createElement('canvas');
   canvas.className = 'gain__canvas'; canvas.setAttribute('aria-hidden', 'true');
   const words = [];
@@ -1026,12 +1027,12 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     done();
 
     const at = `translate(${skyAt[0].toFixed(2)}px, ${(skyAt[1] - up * (desk ? .07 * H + LOW : 0)).toFixed(2)}px)`;
-    if (at !== skyT) { skyT = at; sky.style.transform = at; }
+    if (at !== skyT) { skyT = at; pane.style.transform = at; }
     wordsAt(x, st);
     return !still;
   }
   // the eye where it was before it went into the photograph, and the page's own pieces with it
-  function back() { VIEW = V; EYE = [0, 0, PERSP]; title.style.transform = sky.style.visibility = ''; skyT = ''; }
+  function back() { VIEW = V; EYE = [0, 0, PERSP]; title.style.transform = ''; skyT = ''; }
   // Into the last photograph, t seconds on: the camera goes in to it past the line, as start.js says (cam); once the print has
   // straightened (FLAT) the photograph itself is seen in its paper, and when the paper is out of the window, it alone.
   const FLAT = .11;
@@ -1043,7 +1044,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     const P = flies ? plane(x, 1, smear(by(kx), by(ky))) : null;
     onto(win.ease < 1 && !still);
     over();
-    sky.style.visibility = title.style.visibility = cam.all ? 'hidden' : 'visible';
+    title.style.visibility = cam.all ? 'hidden' : 'visible';     // (its sky is under the road's then, and stays there painted for the way back)
     if (cam.all) { VIEW = null; IN.draw(t, out, eve); } else {
       // The print's middle was at c and is at d, Z times as large, and so is the line it hangs on: seen by an eye straight in
       // front of where that is, that much nearer. What is on our side of it grows faster (z more than Z); what is far hardly
@@ -1062,9 +1063,9 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
       const line = () => hang(st, ss(span(t, 0, FLAT)), t < FLAT ? null : () => IN.draw(t, out));
       if (desk) { pines(0, nX(NEAR0)); line(); pines(nX(NEAR0), W); } else { line(); pines(0, W); }
       if (foot0 < H) fill(0, foot0 - .6, W, H);
-      const zt = Z ** .92, [tX, tY] = near(zt), zs = Z ** .07, [sX, sY] = afar(zs);
+      const zt = Z ** .92, [tX, tY] = near(zt), at = `translate(${skyAt[0].toFixed(2)}px, ${skyAt[1].toFixed(2)}px)`;
       title.style.transform = `translate(${(tX(titleAt[0]) - titleAt[0]).toFixed(1)}px, ${(tY(titleAt[1]) - titleAt[1]).toFixed(1)}px) scale(${zt.toFixed(4)})`;
-      sky.style.transform = `translate(${sX(skyAt[0]).toFixed(2)}px, ${sY(skyAt[1]).toFixed(2)}px) scale(${zs.toFixed(4)})`;
+      if (at !== skyT) { skyT = at; pane.style.transform = at; }        // the sky is too far away to come any nearer: it stands, and is not painted anew
     }
     if (P) lay(P.S, P.w, P.h, P.r, P.move, [mix(1, .50, eve), mix(1, .56, eve), mix(1, .74, eve)]);
     gl.bindVertexArray(null);
@@ -1097,7 +1098,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
   const quiet = async () => { await calm(); if (gone) throw new Error('gain: given up'); };
   function undo() {
     gone = true; hide(); if (IN) IN.undo(); IN = null;
-    sky.remove(); canvas.remove();
+    pane.remove(); canvas.remove();
     title.textContent = title.textContent; title.removeAttribute('style');
     items.forEach((el) => { el.removeAttribute('style'); el.querySelector('p').removeAttribute('style'); });
   }
@@ -1108,7 +1109,7 @@ export default function gain({ section, send, twice, paint, calm, glopt, end, pa
     win = w;
     title.innerHTML = title.textContent.trim().split(/\s+/).map((t) => `<span class="gain__w"><span>${t}</span></span>`).join(' ');
     words.push(...title.querySelectorAll('.gain__w > span'));
-    section.prepend(sky);
+    section.prepend(pane);
     title.after(canvas);
     context();
     tops = new Float32Array(TOPS.length / 2).map((_, i) => parseInt(TOPS.slice(2 * i, 2 * i + 2), 36) / 1000);
