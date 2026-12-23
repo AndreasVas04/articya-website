@@ -29,6 +29,7 @@ before anything moves.
 | The footer (22 Dec, on seeing a dark strip under the last photograph) | "Fix the footer, make it more into the page, it's not nice like that." It lies on the photograph's own foot; the page ends there. |
 | The transitions (22 Dec, 16:40, from the iPhone) | "Home is fine as a design. I want the emphasis on the transitions." The first "stalls the visitor: someone may not want to wait 3 s for the next section"; it should be "like a normal transition, under 1 s, without losing its magic"; now and then white clouds cover the Earth, and now and then it lags: "on every device 100% smoothly, no matter what". The others stall too: Cyprus under 1 s; the postcard takes "1–2 s to become the paper plane". "I don't want you to simply rush them, I want them as smooth as can be without stalling." So all five were staged anew (below), not sped up. |
 | The next page (22 Dec, 23:19) | "Go on with whichever page you want, and do the whole of it." Contact was taken: every "Contact Us" of home leads there, and it was still the old design. |
+| Contact, and the other pages (23 Dec, 00:46) | "At the last page of home, when I press Contact Us, the plane sticks in the middle of the screen, as if the page has hung, and then it goes to Contact. It does not leave smoothly from there to the Contact page." And: "I'm going to sleep, so go on with the other pages too, and I'll see them in the morning." So the plane flies on in one go (below), and About and FAQ were made the same night, their ideas chosen for him: **not seen by him yet.** |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -285,8 +286,13 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 - **The idea.** Home's paper plane is a letter. In one of the organisation's own photographs, a village lane, a small stone
   letterbox stands on the wall. So: the lane at dusk, the lamps come on, the plane comes in over the roofs and opens into the letter
   with the addresses; press the e-mail and the letter folds up again, goes round, down the lane and into the slot, and the mail opens.
-- **From home** its last button sends the plane on ahead (0.3 s, while the page is asked for); the page, its script and its
-  photograph have been asked for already, once that stop stood. Back from Contact, home stands at that stop.
+- **From home it is one flight, 1.47 s, with no page load in it** (23 Dec; before, the plane went on ahead for 0.6 s and
+  then hung there until the next page had come). While home stands at its last stop, Contact's own page is fetched and
+  laid under the film, out of sight, and made ready in the moments when nothing moves. Pressed, the plane rises off the
+  road, the view goes up with it through a sky that turns to evening, the village comes up from below, cut along its
+  roofs, the lamps come on, and the same plane comes down to it and opens into the letter. One clock moves both pages'
+  elements and both canvases; the address changes at the press. The browser's back plays it backwards, from the letter to
+  the road. Pressed before it is all there, the button's sun beats until it is; after 2.6 s it is a link like any other.
 - **Coming in, 1.16 s.** Title, sentence, bar and footer are there from the first frame. The street's lamps take a few tries, then
   the house's, as the plane goes by it. It opens from half a second on; the addresses can be read at 0.95. Then the page's own letter
   takes the drawing's place, the same to the pixel (best fit: no shift, at 1x, 2x and 3x), and the canvas is gone.
@@ -303,6 +309,60 @@ its own frame, so nothing is added to what the browser puts together. The pictur
   link like any other, as it is for a press with a key held.
 - **In every window** the street's lamp stays clear of the words (over the title on a desktop, under the sentence on a phone), and the
   letterbox is in the picture; on a phone it is behind the letter, and shows as that folds.
+
+## How About is made
+
+`public/v2/about/` (what its pictures are: `design/rebuild/tools/about/README.md`). The words are the live page's: a title
+with its sentence, and four paragraphs.
+
+- **The idea.** One evening at an open-air cinema. A bed sheet hangs from a rope between two poles over a valley in the
+  last sun (IMG_4619, 30 July 2026, 20:13); what the organisation says of itself is said in the sky, and what it did is
+  shown on the sheet.
+- **One scroll, one moment of the evening** (`steps.js`: home's one scroll, one step, for any page). The first, 1.36 s:
+  the sun goes up the hills and off them, the title sets with it behind the ridge, the dusk goes through its colours, the
+  lamps of the villages come on one by one, the first paragraph rises from behind the mountains as the stars do, and the
+  projector strikes. The next three, 1.09 s each: the words go up with the stars and others rise, it is darker, there are
+  more lamps, and the film is pulled on to its next photograph. With the last words all the photographs go by once, by
+  themselves, and it stands at the one those words had. A scroll up plays it back, to the sun.
+- **It is one canvas under the words**: the sky, the land (the photograph cut along its ridge; its evening and its night
+  are worked out from its day, in light), 294 lamps where the photograph has houses, the sheet, the picture on it, the
+  ferns of home's first photograph. The words are the page's own text, and a line of the ridge cuts them where they pass
+  behind it.
+- **The sheet is modelled and rendered in light of four kinds**, so that it can be lit by the sun, by what is left of the
+  sky, and by the film: the picture on it has the cloth's folds in it, falls off to its edges, and lights the poles and
+  the ferns with its own colours.
+- **At rest nothing is drawn.** A card that is slow draws what moves with fewer px, never what stands.
+- **On a desktop** the words are at the left, level with the picture; on a phone over it, and at the last stop the view
+  goes down a little for the footer.
+- **Without it** (no script, no WebGL 2, motion reduced, a file missing) five stills one under another, each going over
+  into the next.
+
+## How FAQ is made
+
+`public/v2/faq/` (what its pictures are: `design/rebuild/tools/faq/README.md`). The words are the live page's: four
+headings, ten questions, their answers.
+
+- **The idea.** An accordion is a thing made of paper: so it is one. A long strip folded as a concertina hangs from a
+  twine under an oak (IMG_4721), the questions written on it by the hand of home's postcards, and the answer to each is in
+  the fold under it. A cow that was passing reads along.
+- **It falls open** when the page comes, 0.7 s, from a packet under its first panel. **Under the pointer** the fold of a
+  question gapes by 7 px. **Pressed**, it opens flat in a third of a second: its upper side turned to the ground, dark,
+  its lower side to the sky, the answer written across both; what hangs under it goes down with it, and gives a little at
+  every other fold. Pressed again it is folded back. An answer that would open under the window's foot is brought up into
+  it.
+- **It is the page's own elements that move**, by keyframes worked out from a sum of springs at the press and played by
+  the compositor. At rest there is only the page: text that is selected, copied, found by the browser's search (which
+  opens the fold it is in, in Chrome) and read out. Each question is a `<details>`.
+- **The page scrolls as a page does**, the photograph with it, down to its ground, which then stays while a long strip
+  goes on.
+- **The photograph** is in less light on the title's side: the shade of the tree it was taken under.
+
+## From page to page
+
+`pages.js` and the end of `v2.css`. A link in the bar: the page that is left comes off its line and falls, 0.56 s, turning
+a little, and the next is there behind it, on its own way in already; the bar stays where it is. It is the browser's own
+page transition (Safari from 18.2, Chrome from 126), so neither page does anything for it; where there is none, on the way
+back, and with motion reduced the next page simply comes. Home's plane to Contact is its own way and is not touched by it.
 
 ## Measured, and how far to trust it
 
@@ -387,6 +447,20 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   the title 4.8, the bar 5.0, the letter's labels 5.1; on a tablet held upright 5.3, 4.9, 4.7 and 5.3; on desktops 6.5, 5.2, 6.1 and
   5.6. No picture is painted larger than it was fetched, up to 1920 at 2x and 430 at 3x. The page weighs 600 KB on an iPhone, 830 on a MacBook. Of the thread's time a frame takes 0.2 ms (0.6 on a
   processor four times slower). WebKit plays it whole, GL error 0. Not seen on his devices yet.
+- **Home to Contact (23 Dec), headless Chromium and WebKitGTK.** Frame by frame in seven windows from 375 x 553 to 1695 x
+  992: one movement, on and back. The press takes 9 ms of the page's thread, a frame 0.4 (3.8 at worst; on a processor
+  four times slower 27, 1.7 and 14). With Contact's files half a second late it leaves after 1.4 s.
+- **About (23 Dec).** The words against what is behind them, at rest, ten windows from 320 x 568 to 1920 x 1080: on the
+  sky 6.7:1 or more, the title 7.7, the bar 7.0, the footer 6.9. Nineteen windows laid out, no word under the ridge in
+  any. A flick, a hard flick, two in half a second, a wheel's notches and keys: one scroll is one step. The page's own
+  part of a frame 0.3 ms (0.5 to 1.3 on a processor four times slower). 1.4 MB on an iPhone, 0.6 of it before it stands;
+  2.6 on a MacBook. A phone turned round takes the other cut of the valley. WebKit plays it whole, GL error 0.
+- **FAQ (23 Dec).** On ten windows from 375 x 553 to 2560 x 1080: the title 4.8:1 or more, its sentence 4.6 (3.7 on the
+  widest, where it is 26 px), the bar 6.0, a question 10.4, an answer 5.4, the footer 7.3. By mouse, keys and finger,
+  pressed twice on the way, pressed while it falls, at the page's foot, in a phone that is turned: no jump, nothing left
+  over. A press costs 5 to 15 ms once, then nothing. 0.75 MB on an iPhone, 1.3 on a MacBook. The same in WebKit.
+- **None of the three has been seen on a device.** The card's part of a frame is not known: a software one is all there is
+  here.
 
 ## Open
 
@@ -406,8 +480,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   desktop the lamp's own are at the left. Taking them out would be a retouch, so it is his to say.
 - **Contact on the devices**: the letter coming in, and posting it, on the iPhone and in Brave: whether the mail opens as it should
   after 0.84 s, in Safari and inside other apps.
-- **Home says all that the live home says**, and Contact all that the live Contact says. What is left of the site: About and FAQ, as
-  they are on the live site for now.
+- **About and FAQ, for his eye**: both ideas were chosen while he slept. And on the devices: About's evening on the iPhone
+  (its drawing's cost), the strip under a finger, the page that falls between two pages in Safari.
+- **All four pages exist** and say all that the live ones say. What is left before they can take the live site's place:
+  moving them from `public/v2/` to its addresses, the 404, the head's titles, canonicals and pictures for sharing, and his
+  word.
 - **The photograph of Training Courses is 1536 px wide** (Youth Exchanges' is 3024): enough for where it stands, not for a full
   window. The offer panels' known debt holds: an activity, people at 0.40 of the height or more, 3:4, 2880 px. He was asked for
   the original.
