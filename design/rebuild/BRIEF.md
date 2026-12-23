@@ -342,6 +342,8 @@ with its sentence, and four paragraphs.
   apart. The page adds these up, so the stage has the evening's light at any moment and the colours of whatever picture is on. The picture falls
   on the sheet from the projector's side, by a map of where its rays land.
 - **At rest nothing is drawn.** A card that is slow draws what moves with fewer px, never what stands.
+- **The words that may move next are painted before they are wanted** (`.is-next`), each on a layer of its own; when they move the browser
+  only carries them. They wait and rest on whole pixels, or a screen of one pixel to a point shows them soft.
 - **On a desktop** the words are at the left, level with the picture, the projector under them; on a phone the words are over the
   picture, the first row's backs under it, and at the last stop the view goes down a little for the footer.
 - **Without it** (no script, no WebGL 2, motion reduced, a file missing) five stills one under another, each going over
@@ -460,11 +462,11 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **Home to Contact (23 Dec), headless Chromium and WebKitGTK.** Frame by frame in seven windows from 375 x 553 to 1695 x
   992: one movement, on and back. The press takes 9 ms of the page's thread, a frame 0.4 (3.8 at worst; on a processor
   four times slower 27, 1.7 and 14). With Contact's files half a second late it leaves after 1.4 s.
-- **About (23 Dec).** The words against what is behind them, at rest, ten windows from 320 x 568 to 1920 x 1080: on the
-  sky 6.7:1 or more, the title 7.7, the bar 7.0, the footer 6.9. Nineteen windows laid out, no word under the ridge in
-  any. A flick, a hard flick, two in half a second, a wheel's notches and keys: one scroll is one step. The page's own
-  part of a frame 0.3 ms (0.5 to 1.3 on a processor four times slower). 1.4 MB on an iPhone, 0.6 of it before it stands;
-  2.6 on a MacBook. A phone turned round takes the other cut of the valley. WebKit plays it whole, GL error 0.
+- **About (23 Dec, as it is since noon).** The words against what is behind them, at rest: 7.0:1 or more, the footer 7.8. Fourteen windows
+  laid out, from 320 x 568 to 2560 x 1300, no word under the ridge in any. A flick, a hard flick, two in half a second, a wheel's
+  notches and keys: one scroll is one step. 1.4 MB on a MacBook before it stands, 0.65 on an iPhone. In a turn the browser paints 6 pieces of
+  the page (390 before the words had layers of their own), on a phone 2. FAQ paints as an answer sets off and as it comes to rest, not
+  between; Contact's letter 80 pieces in all from the press to its return. WebKit plays it whole, GL error 0.
 - **FAQ (23 Dec).** On ten windows from 375 x 553 to 2560 x 1080: the title 4.8:1 or more, its sentence 4.6 (3.7 on the
   widest, where it is 26 px), the bar 6.0, a question 10.4, an answer 5.4, the footer 7.3. By mouse, keys and finger,
   pressed twice on the way, pressed while it falls, at the page's foot, in a phone that is turned: no jump, nothing left
