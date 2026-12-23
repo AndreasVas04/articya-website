@@ -19,7 +19,6 @@ div.contact { position: absolute; inset: 0 0 auto; z-index: 4; background: none;
 div.contact.is-under { z-index: -1; }
 /* there each piece is on the layer it is to move on already, painted: painted when they set off, they set off late */
 div.contact :is(.view, .view__air, .view__dark, .plane, .foot) { will-change: opacity; }
-div.contact .plane { display: block !important; opacity: 0; }
 div.contact .view--near .view__frame { will-change: transform; }
 div.contact :is(.words__title, .words__lead) { will-change: transform, opacity; }
 

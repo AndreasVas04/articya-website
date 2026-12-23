@@ -531,7 +531,8 @@ function engine() {
     // where home's plane hangs (its place in the window, its length, how it points), and its way here from there
     from(p) { if (JSON.stringify(p) !== JSON.stringify(perch)) { perch = p; key = ''; } lay(); return FLY.K.map((k) => ({ ...k, len: k.s * CL })); },
     // (clear: what was drawn on it last is not to be seen again)
-    show(yes) { canvas.style.display = yes ? 'block' : 'none'; last = null; if (yes) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
+    // (under home's last stop its canvas is there all the time, and only not seen: made when they set off, it made them late)
+    show(yes) { const stays = !!canvas.closest('div.contact'); canvas.style.display = yes || stays ? 'block' : 'none'; canvas.style.opacity = stays && !yes ? 0 : ''; last = null; if (yes) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } },
     // its programs, its paper, the letter's face: made while the photograph is on its way, and each thing drawn once
     async load(calm = async () => {}) {
       const built = gl.getExtension('KHR_parallel_shader_compile'), im = new Image(); im.src = new URL('paper.webp', import.meta.url).href;
@@ -568,7 +569,7 @@ function play(way, each) {
       if (plane.lost) return not(new Error('lost'));
       if (pause) { pause = false; was = 0; }              // out of sight, no time went by
       if (was) { t += Math.min(50, now - was) / 1000 / SLOW; behind += Math.max(0, now - was - 50); }
-      if (behind > 350 && !SOFT) { plane.show(false); plane = null; return not(new Error('slow')); }
+      if (behind > 600 && !SOFT) { plane.show(false); plane = null; return not(new Error('slow')); }
       was = now;
       if (each) each(t);
       if (t >= way.end) { plane.draw(way.end, way); return done(); }
@@ -729,7 +730,7 @@ export async function beside(el, calm) {
   });
   return {
     FLY,
-    prime(home) { plane.from(home.perch); plane.draw(.6, FLY); },
+    prime(home) { plane.from(home.perch); plane.show(false); plane.draw(.6, FLY); },
     stand(yes) { finish(); rest(); letter.classList.toggle('is-away', !yes); host.classList.toggle('is-under', !yes); host.inert = !yes; },
     async come(home) {
       busy = true; on = [false, false]; near.hidden = air.hidden = false;
@@ -753,7 +754,7 @@ export async function beside(el, calm) {
       letter.classList.add('is-away'); const way = plane.from(home.perch);
       start(.86, -1.15); on = [true, true]; plane.show(true);
       await run((t) => { t = Math.max(0, t); plane.draw(t, FLY); if (t < FLY.dusk[1] + .06) home.draw(t, way, t < FLY.hand[1] + .02); }, (t) => t <= 0);
-      home.draw(0, way, true); host.classList.add('is-under'); finish(); rest(); letter.classList.add('is-away');
+      home.draw(0, way, true); host.classList.add('is-under'); finish(); rest(); letter.classList.add('is-away'); near.hidden = air.hidden = false;   // painted for the next time
     },
   };
 }
