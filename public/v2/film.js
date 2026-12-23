@@ -758,7 +758,7 @@ void main() {
     vec3 g = dim * vec3(.26, .42, .90) * (.055 + .30 * dusk * (1. - smoothstep(-.035, .17, mu)));
     // The lights. Europe's own, a cool white, until a route reaches a country: then that country's lights turn gold, in a wave
     // that leaves the city the route landed on. The moment each place turns is baked in uArrive.
-    float arr = texture(uArrive, eu).r, tA = arr * 1.2047 - .1, part = em * (1. - smoothstep(.97, .995, arr));
+    vec2 arr = texture(uArrive, eu).rg; float tA = arr.r * 1.2047 - .1, part = em * smoothstep(.30, .62, arr.g);
     float gold = part * smoothstep(tA, tA + .045, uQ.x), wave = part * exp(-pow((uQ.x - tA - .02) / .016, 2.));
     vec3 cool = vec3(.82, .88, 1.) * (lamp * .56 + lamp * lamp * .30) + vec3(.70, .80, 1.) * glow * .20;
     vec3 warm = vec3(1., .68, .30) * (lamp * 3.3 + lamp * lamp * 2.4) + vec3(1., .52, .18) * glow * 1.9;
@@ -777,7 +777,10 @@ void main() {
   // once the view has settled, the edges of the frame fall away a little, so Europe holds the eye and not a corner
   c *= 1. - .36 * uS.z * smoothstep(.70, 1.45, length(vec2(q.x * .92, (q.y + .22) * 1.05)));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;      // against banding in the dark
-  o = vec4(c * A + L * (1. - A) * .6 * min(1., uS.x * 3.5), A);
+  // Over the photograph's own sky it is a light, and a light has to cover as much as it gives: where the canvas gave more (a colour over
+  // its alpha), a Mac's screen, whose colours are not the page's, came back with white specks and a sky of two tones.
+  vec3 P = c * A + L * (1. - A) * .6 * min(1., uS.x * 3.5); float m = max(P.r, max(P.g, P.b)), k = .6 * min(m, A);
+  o = vec4(mix(P, vec3(m), .35 * (1. - A) * smoothstep(0., .3, m - A)), min(1., .5 * (m + A + sqrt((m - A) * (m - A) + k * k))));
 }`;
 
   const VS_ARC = `in vec4 aArc;                              // route, place along it (0..1), side (-1/1), unused
@@ -1559,7 +1562,7 @@ ${coastField.toString()}`;
       // the clouds and the Earth
       ['sea', 'bank'].forEach((n) => later(send(gl, `clouds/${n}${plate}.webp`, { how: 'alpha' }).then(as(n))));
       const lamps = { how: 'lum', sharp: true };
-      const sky2 = Promise.all([send(gl, 'earth/eu-night-m.webp', lamps).then(as('night')), send(gl, 'earth/g-night.webp', lamps).then(as('far2')), send(gl, 'earth/land.webp', { sharp: true }).then(as('dim')), send(gl, 'earth/arrive.webp', { how: 'lum', mips: false }).then(as('arrive'))]).then(() => { lampsAt = performance.now(); drawn = ''; wake(); }); later(sky2);
+      const sky2 = Promise.all([send(gl, 'earth/eu-night-m.webp', lamps).then(as('night')), send(gl, 'earth/g-night.webp', lamps).then(as('far2')), send(gl, 'earth/land.webp', { sharp: true }).then(as('dim')), send(gl, 'earth/arrive.webp', { mips: false }).then(as('arrive'))]).then(() => { lampsAt = performance.now(); drawn = ''; wake(); }); later(sky2);
       // the island, and the two photographs, for the canvas and for the page's own postcards
       later(send(gl, 'evening/isle.json', { how: 'field' }).then(as('isle')));
       [['evening/photo-s.webp', wide ? 'evening/photo-l.webp' : 'evening/photo-m.webp'], ['rooms/course-s.webp', 'rooms/course.webp']].forEach(([little, full], i) => later(twice(gl, little, full, { blob: true, sharp: true }, (t, r) => {

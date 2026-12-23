@@ -186,9 +186,13 @@ T[cy] = -.08 + .05 * (d / d.max()) ** .8
 v = np.full((H, W), 255, np.uint8)
 lit = np.isfinite(T)
 v[lit] = np.clip(np.round(254 * (T[lit] + .1) / 1.2), 0, 254).astype(np.uint8)
-assert cv2.imwrite(DST, v, [cv2.IMWRITE_WEBP_QUALITY, 101])
-back = cv2.imread(DST, cv2.IMREAD_UNCHANGED)
-assert all(np.array_equal(back if back.ndim == 2 else back[..., c], v) for c in range(1 if back.ndim == 2 else 3)), 'not lossless'
+# Red: the moment, carried on into the sea and over the borders from the nearest land that has one, so that between two pixels there is
+# never a moment that is nobody's (read halfway between a shore and the sea it lit a dotted line round every island). Green: what turns.
+near = cv2.distanceTransformWithLabels((~lit).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)[1]
+of = np.zeros(near.max() + 1, np.uint8); of[near[lit]] = v[lit]; far = of[near]
+back = np.dstack([np.zeros_like(v), np.where(lit, 255, 0).astype(np.uint8), far])
+assert np.array_equal(far[lit], v[lit]) and cv2.imwrite(DST, back, [cv2.IMWRITE_WEBP_QUALITY, 101]) and np.array_equal(cv2.imread(DST), back), 'not lossless'
+back = v
 
 print('order  capital        angle   start   land')
 for i, name, ang, start, land in rows:
