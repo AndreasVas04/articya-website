@@ -30,6 +30,8 @@ before anything moves.
 | The transitions (22 Dec, 16:40, from the iPhone) | "Home is fine as a design. I want the emphasis on the transitions." The first "stalls the visitor: someone may not want to wait 3 s for the next section"; it should be "like a normal transition, under 1 s, without losing its magic"; now and then white clouds cover the Earth, and now and then it lags: "on every device 100% smoothly, no matter what". The others stall too: Cyprus under 1 s; the postcard takes "1–2 s to become the paper plane". "I don't want you to simply rush them, I want them as smooth as can be without stalling." So all five were staged anew (below), not sped up. |
 | The next page (22 Dec, 23:19) | "Go on with whichever page you want, and do the whole of it." Contact was taken: every "Contact Us" of home leads there, and it was still the old design. |
 | Contact, and the other pages (23 Dec, 00:46) | "At the last page of home, when I press Contact Us, the plane sticks in the middle of the screen, as if the page has hung, and then it goes to Contact. It does not leave smoothly from there to the Contact page." And: "I'm going to sleep, so go on with the other pages too, and I'll see them in the morning." So the plane flies on in one go (below), and About and FAQ were made the same night, their ideas chosen for him: **not seen by him yet.** |
+| Contact, FAQ, About (23 Dec, 07:44, from the iPhone) | Contact: the title "has to go lower, it touches the logo" (Safari had left the fixed bar 40 px down; the bar lies on the page now, and the title is 12 px lower). FAQ: "I don't like it at all. The titles don't stand out from the questions, all the letters look flat … as a design concept it is nice": titles on cards of their own colour, in cut-out letters; questions printed; answers by pen. And 08:08: the ordinary "&". About: "doesn't excite me at all, as if you put no effort in. You need not have all the pictures I had before"; then, 08:31: **"I kinda liked the concept of the About section, it just needs polishing, more real materials, the photos shown, etc. details"**. So the open-air cinema stays and is made true: see "About, the polish" under Open. |
+| Smoothness (23 Dec, 08:08, from the MacBook) | White pixels with the clouds in the first transition (a light that gave more than it covered: mended). "From Training Courses to What you gain and back the plane sometimes lags, a small delay; the same to the last page and when I press Contact"; "in general the site must be smooth on every kind of device, on all pages." Measured in his own Brave: see "Open". |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
 no generated activities); the device is the gate, not a report.
@@ -463,6 +465,23 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
   here.
 
 ## Open
+
+**About, the polish (asked 23 Dec 08:31, not begun but for this plan).** The cinema stays; what it lacks is matter and detail.
+- The sheet: cloth with more to spare (4 to 5 % wider than its pegs, last night 1.5 %), less smoothing after the simulation, folds from the
+  lower corners, a hem seen against the light. Its picture has to bend with the folds (a map of where the projector's rays fall) and be shaded
+  by them, a little brighter in the middle, soft at its edge.
+- What makes it a cinema: a string of bulbs from pole to pole over the sheet (on at sunset, dimmed when the film begins, up again at the
+  end); one or two rows of canvas folding chairs seen from behind, their canvas in FAQ's four colours, on dry grass; a projector on a crate among them
+  with its light on the way to the sheet; the paper plane left on a chair.
+- How: `tools/about/sheet.py` grown into the whole scene, two pictures (the screen; the floor with the chairs) each in separate lights
+  (sun, sky, bulbs, the screen's own light) and colours, mixed in `about.js` as the sheet is now.
+- Photographs: four, one with each paragraph (team, circle, rocks or game, the hands on the rope for "solidarity"); no reel of seven at the end.
+
+**The small delay as a transition sets off, on the MacBook.** Measured there (Brave, 1710 x 992, M-series): after some seconds of rest the first
+frames of a transition come 80 to 170 ms late, hot they do not. Two causes are gone (the whole window painted for every frame of the last two
+transitions; Contact being prepared under the film while he scrolled). Left to test on his machine, with the window in front for two
+minutes: whether the card has gone to sleep (first frame 4.4 ms of the card's time after 0.3 s of rest, 23 after 3 s, 39 after 9 s), and whether a
+small beat of drawing for some seconds after the last sign of him keeps it awake.
 
 - **All five transitions on the devices**, on and back: the pace is settled on the iPhone; still to be looked at there and on
   the laptop in Brave: the first scroll as soon as the page is there; two quick ones; the way back from each stop; whether
