@@ -5,8 +5,13 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/v2/:path*",
-      "destination": "/:path*",
+      "source": "/v2/(.*)",
+      "destination": "/$1",
+      "permanent": false
+    },
+    {
+      "source": "/v2",
+      "destination": "/",
       "permanent": false
     }
   ]
