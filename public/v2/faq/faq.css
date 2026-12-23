@@ -40,14 +40,14 @@ html.is-pane body { isolation: isolate; }
   .is-pane .glade__view { position: absolute; inset: 0; z-index: 0; height: var(--tall); margin: 0; }
   .is-pane .glade__view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(8, 12, 7, .34), rgba(8, 12, 7, .40) calc(var(--brow) + 60px), rgba(8, 12, 7, .36) calc(var(--brow) + 150px), rgba(8, 12, 7, .24) calc(var(--brow) + 290px), rgba(8, 12, 7, 0) calc(var(--brow) + 420px)); }
   .is-pane .glade__in::before { content: none; }
-  .is-pane .glade__in { padding-bottom: calc(270px + var(--under)); }
+  .is-pane .glade__in { padding-bottom: calc(92px + var(--under)); }
   .is-pane .glade::after { height: calc(230px + var(--under)); background: linear-gradient(to top, rgba(8, 10, 6, .70), rgba(8, 10, 6, .66) var(--under), rgba(8, 10, 6, .52) calc(var(--under) + 60px), rgba(8, 10, 6, .22) calc(var(--under) + 140px), rgba(8, 10, 6, 0)); }
   html.is-pane .foot { bottom: calc(var(--under) + 6px); }
   .is-pane .lid { display: block; position: absolute; inset: 0 0 auto; z-index: 2; height: 78px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 54px, transparent); mask-image: linear-gradient(#000 54px, transparent); }
 }
 
 /* ── the words ───────────────────────────────────────────────────── */
-.glade__in { position: relative; padding: calc(var(--brow) + var(--nav-h) + .6svh) 0 300px; }
+.glade__in { position: relative; padding: calc(var(--brow) + var(--nav-h) + .6svh) 0 86px; }      /* (under the paper the footer's line, and no more) */
 .words { padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
 .words__title { margin: 0 0 12px -.045em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .92; font-size: min(15.4vw, 9.4svh); }
 .words__title .ln { display: block; }
@@ -150,7 +150,6 @@ html.is-pane body { isolation: isolate; }
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) and (max-width: 999px) {
   .words__title { font-size: min(6.5vw, 16svh); white-space: nowrap; }
   .words__title .ln { display: inline; }
-  .glade__in { padding-bottom: 170px; }
 }
 /* ── the words beside it ─────────────────────────────────────────── */
 /* At the page's head row 3270 of the photograph is at the window's foot, both cows in the window; under it there is the rest of its ground. */
