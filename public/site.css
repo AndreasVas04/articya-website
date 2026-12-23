@@ -164,7 +164,10 @@ html.is-whole .nav { position: absolute; }
   align-content: start;
   justify-items: start;
   padding: calc(var(--nav-h) + 1svh) var(--gutter) calc(100vw * 1.333 * .64);
-  background: var(--sky) url(planes/still.webp) 50% 100% / 100% auto no-repeat;
+  /* the photograph (3:4, on the stage's foot) is not as high as a phone: its sky goes over into the colour above it */
+  background: var(--sky) 50% 100% no-repeat;
+  background-image: linear-gradient(var(--sky) 2px, rgb(169 190 227 / .84) 7vw, rgb(169 190 227 / .5) 14vw, rgb(169 190 227 / .16) 21vw, rgb(169 190 227 / 0) 28vw), url(planes/still.webp);
+  background-size: 100% calc(100vw * 1.3334 + 2px), 100% auto;
 }
 .orbit {
   position: relative;
@@ -177,7 +180,7 @@ html.is-whole .nav { position: absolute; }
   color: var(--cloud);
 }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
-  .hero { padding-bottom: 0; background-position: 50% 0; background-size: cover; }
+  .hero { padding-bottom: 0; background-image: url(planes/still.webp); background-position: 50% 0; background-size: cover; }
   .orbit { background-image: url(earth/still-d.webp); }
 }
 
