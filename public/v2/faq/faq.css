@@ -5,9 +5,10 @@
    scrolls, down the strip and down the photograph with it.
    Each question is a <details>: without script it opens as the browser opens it. The bar, the type, the hand and the footer are v2.css's. */
 
+html.is-faq { --brow: 0px; }                                  /* how much of the page stands over what is seen first: an iPhone's alone (further down) */
 html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under the tree: what is under the page, and Safari's lower bar */
 .faq { color: var(--cloud); }
-.faq .nav { position: absolute; color: var(--cloud); }
+.faq .nav { position: absolute; top: var(--brow); color: var(--cloud); }
 .faq .nav ul a::after { background: var(--cloud); }
 .faq :focus-visible { outline-color: var(--cloud); }
 
@@ -23,15 +24,21 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .glade__in::before { top: 0; height: 210px; background: linear-gradient(rgba(8, 12, 7, .50), rgba(8, 12, 7, .39) 34%, rgba(8, 12, 7, .13) 72%, rgba(8, 12, 7, 0)); }
 @media (min-aspect-ratio: 2/1) and (min-width: 1000px) { .glade__in::before { background: linear-gradient(rgba(8, 12, 7, .62), rgba(8, 12, 7, .52) 34%, rgba(8, 12, 7, .17) 72%, rgba(8, 12, 7, 0)); } }
 .glade::after { bottom: 0; height: 150px; background: linear-gradient(to top, rgba(8, 10, 6, .74), rgba(8, 10, 6, .55) 34%, rgba(8, 10, 6, .18) 72%, rgba(8, 10, 6, 0)); }
-/* On an iPhone the strip where the clock is, and what is under the page's end, are the body's colour and no more (v2.css): the shade under the tree
-   goes over into it, and the ground at the foot too, so that no line is seen. */
+/* On an iPhone what is under the page's end is the body's colour and no more (v2.css): the ground at the foot goes over into it, so that no line is seen.
+   And over the page, behind the clock, Safari draws a page only once it is scrolled. So this one begins --brow higher, with that much more of the
+   tree, and opens scrolled by as much (its head's script): what is seen is the page as it is everywhere, and the tree goes on up behind the clock.
+   Pulled down to its very beginning it comes out of the body's colour there, and goes back to its place by itself. */
 @supports (-webkit-touch-callout: none) { @media (max-width: 599px), (max-height: 480px) {
-  .glade__in::before { height: 360px; background: linear-gradient(#1A1F16, rgba(25, 30, 21, .97) 10px, rgba(23, 28, 19, .86) 28px, rgba(20, 25, 16, .70) 52px, rgba(15, 20, 12, .54) 84px, rgba(9, 13, 8, .36) 124px, rgba(8, 12, 7, .20) 180px, rgba(8, 12, 7, .15) 290px, rgba(8, 12, 7, 0)); }
   .glade::after { height: 190px; background: linear-gradient(to top, #1A1F16, rgba(25, 30, 21, .97) 6%, rgba(20, 25, 16, .86) 20%, rgba(12, 16, 9, .64) 42%, rgba(8, 10, 6, .22) 74%, rgba(8, 10, 6, 0)); }
+} }
+@supports (-webkit-touch-callout: none) { @media (max-width: 599px) and (max-aspect-ratio: 9/10) {
+  html.js.is-faq { --brow: 96px; }
+  .glade { --ww: calc(max(202vw, 104lvh) + .9363 * var(--brow)); }
+  .glade__in::before { height: calc(360px + var(--brow)); background: linear-gradient(#1A1F16, rgba(26, 31, 22, .86) 9px, rgba(26, 31, 22, .5) 18px, rgba(26, 31, 22, .14) 28px, rgba(26, 31, 22, 0) 36px), linear-gradient(rgba(8, 12, 7, .46), rgba(8, 12, 7, .52) var(--brow), rgba(8, 12, 7, .42) calc(var(--brow) + 80px), rgba(8, 12, 7, .24) calc(var(--brow) + 170px), rgba(8, 12, 7, .15) calc(var(--brow) + 290px), rgba(8, 12, 7, 0)); }
 } }
 
 /* ── the words ───────────────────────────────────────────────────── */
-.glade__in { position: relative; padding: calc(var(--nav-h) + .6svh) 0 300px; }
+.glade__in { position: relative; padding: calc(var(--brow) + var(--nav-h) + .6svh) 0 300px; }
 .words { padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); }
 .words__title { margin: 0 0 12px -.045em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .92; font-size: min(15.4vw, 9.4svh); }
 .words__title .ln { display: block; }

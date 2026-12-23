@@ -36,7 +36,7 @@
       <source media="(min-width: 1000px) and (min-aspect-ratio: 27/20)" srcset="oak-w-1440.webp 1440w, oak-w-2048.webp 2048w, oak-w-3024.webp 3024w" sizes="100vw" width="3024" height="3032">
       <source media="(min-width: 1000px) and (min-aspect-ratio: 1/1)" srcset="oak-d-1440.webp 1440w, oak-d-2048.webp 2048w, oak-d-3024.webp 3024w" sizes="100vw" width="3024" height="4032">
       <source media="(min-width: 600px), (min-aspect-ratio: 1/1)" srcset="oak-d-1440.webp 1440w, oak-d-2048.webp 2048w, oak-d-3024.webp 3024w" sizes="150vw" width="3024" height="4032">
-      <img src="oak-m-1200.webp" srcset="oak-m-800.webp 800w, oak-m-1200.webp 1200w, oak-m-1512.webp 1512w" sizes="101vw" width="1512" height="3230" alt="" decoding="async" fetchpriority="high" draggable="false" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')">
+      <img src="oak-m-1200.webp" srcset="oak-m-800.webp 800w, oak-m-1200.webp 1200w, oak-m-1512.webp 1512w" sizes="113vw" width="1512" height="3230" alt="" decoding="async" fetchpriority="high" draggable="false" onload="this.classList.add('is-in')" onerror="this.classList.add('is-in')">
     </picture>
   </div>
   <main class="glade__in">
@@ -76,7 +76,22 @@
       <div class="pegs" aria-hidden="true"><i></i><i></i></div>
     </div>
   </main>
-  <footer class="foot">
+  <script>/* On an iPhone the page opens --brow down, and that is its head (faq.css): behind the clock Safari draws only what has been scrolled there. It asks for it
+   before anything is seen, so it is no movement; and pulled over it, the page goes back by itself when the finger is off it. */
+(function () {
+  var root = document.documentElement, down = false, own = false, t = 0;
+  function brow() { return parseFloat(getComputedStyle(root).getPropertyValue('--brow')) || 0; }
+  function still() { return !down && !(window.visualViewport && visualViewport.scale > 1.01); }
+  function open() { var b = brow(); if (b && !own && still() && scrollY < b - 1) scrollTo(0, b); }
+  if (!brow() && !matchMedia('(orientation: landscape)').matches) return;
+  open(); document.addEventListener('DOMContentLoaded', open); addEventListener('pageshow', function () { open(); requestAnimationFrame(open); });
+  function back() { clearTimeout(t); t = setTimeout(function () { var b = brow(); if (b && still() && scrollY >= 0 && scrollY < b - 1) scrollTo({ top: b, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }, 90); }
+  addEventListener('touchstart', function () { down = own = true; clearTimeout(t); }, { passive: true });
+  ['touchend', 'touchcancel'].forEach(function (n) { addEventListener(n, function (e) { down = e.touches.length > 0; back(); }, { passive: true }); });
+  addEventListener('scroll', back, { passive: true }); addEventListener('resize', back);
+})();</script>
+
+<footer class="foot">
     <p>© 2026 ArtiCYa | All Rights Reserved</p>
     <ul class="foot__links">
       <li><a href="https://www.facebook.com/p/Articya-61560558245829/" target="_blank" rel="noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li>
