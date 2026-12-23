@@ -34,7 +34,7 @@ export default function steps({ can, step, resting }) {
   window.addEventListener('touchstart', (ev) => { touchY = ev.touches.length === 1 ? ev.touches[0].clientY : null; touchDir = 0; }, { passive: true });
   window.addEventListener('touchmove', (ev) => {
     if (touchY == null || ev.touches.length !== 1 || zoomed() || (window.isPicking && window.isPicking())) return;      // (isPicking: pages.js)
-    const y = ev.touches[0].clientY, dy = touchY - y, dir = dy > 9 ? 1 : dy < -9 ? -1 : 0, to = dir || Math.sign(dy);   // up the screen: on
+    const y = ev.touches[0].clientY, dy = touchY - y, dir = dy > 6 ? 1 : dy < -6 ? -1 : 0, to = dir || Math.sign(dy);   // up the screen: on
     if (!to || (!touchDir && !can(to))) return;
     if (ev.cancelable) ev.preventDefault();                 // (no rubber band and no pull to refresh)
     if (dir && dir !== touchDir) { push(dir); touchDir = dir; touchY = y; } else if (dir) touchY = y;

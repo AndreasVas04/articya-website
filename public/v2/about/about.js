@@ -6,14 +6,15 @@
  * pole. The title, the screen and the first sheet are all there, whole, from the first.
  *
  * Each scroll lets the uppermost sheet fall, and the next has hung under it; the dusk goes through its colours, the lamps of the villages come
- * on and the stars rise from behind the mountains, the reels go round and the film is pulled on to its next picture. A scroll up plays it all back.
+ * on and the stars rise from behind the mountains, the reels go round and the film is pulled on to its next picture. A scroll up brings it all back.
+ * What is under the finger, the sheet and the photograph, answers it in the same frame, on and back; the sky comes after them at its own pace.
  *
  * It is one canvas under the words: the sky, the valley (IMG_4619 cut along its ridge; its evening and its night are worked out here from its
  * day), the lamps at its own houses (a phone has a plain sky in their place), and the set (design/rebuild/tools/about), which is a picture of it in no light but the sky's, and what
  * each light gives by itself, so that the page can light it by any hour and any photograph. At rest nothing is drawn.
  *
  * Lengths are css px of the window, places in the photograph its own px (6048 x 4838), and on the set metres: from the middle of the screen,
- * and up from the grass. ?t=1.3 holds the evening there, ?slow=4, ?still=2 the picture a still is made of, ?dpr=1.
+ * and up from the grass. ?t=1.3 holds the evening there (between its second stop and its third), ?slow=4, ?debug=about what the device itself measures, ?still=2 the picture a still is made of, ?dpr=1.
  */
 import steps from '../steps.js';
 
@@ -32,9 +33,12 @@ const query = new URLSearchParams(location.search), num = (k) => (query.has(k) ?
 const DESK = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px)');
 
 /* ── the evening ──────────────────────────────────────────────────── */
-// Two ways through it. stops: where it rests, and at: what hour of the evening that is; films: the photograph that is on there.
-const WAY = { stops: [0, 1.25, 2.45, 3.65], at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'road'] };
-const PULL = [0, .42], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
+// at: what hour of the evening it is at each of its stops; films: the photograph that is on there.
+const WAY = { at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'road'] }, LAST = WAY.at.length - 1;
+const LIT = 2.8;                                            // how strong the picture's light is on what is before it
+// How things move, each on its own. film, back, sky: springs that do not swing, how stiff (the film is .94 of its way there in .3 s, a sheet that comes back
+// too; the sky in a second). A sheet let go falls: off, how fast it is as it leaves, and pull, its weight, both of the window's height, in a second and in a second squared.
+const MOVE = { film: 15, back: 15, sky: 4.7, off: .55, pull: 4.8 };
 // what the hour does
 const KEYS = {
   sun: [[.04, 0], [.80, 1]],                               // how far up the hills it has gone
@@ -143,16 +147,16 @@ void main() {
   o = vec4(scr(k) + (hash(gl_FragCoord.xy) - .5) * .004, 1) * c.a;
 }`;
 // The photograph on the canvas: light that falls on cotton, so it has the cloth's threads and its hollows, and its edge is a light's, a little soft, its
-// corners a little round. Pulled on, it runs. cloth: where it lies in the picture of the set; size: its own, m. small: all but the first in one file, one
+// corners a little round. Pulled on, it runs (run: how much of it goes by while a frame is open). cloth: where it lies in the picture of the set; size: its own, m. small: all but the first in one file, one
 // under another; fine: how much of A's and of B's own file there is, and which of the four each is.
-const FS_FILM = `in vec2 uv; uniform sampler2D A, B, small, set_; uniform vec4 fine; uniform float pull, on; uniform vec3 set; uniform vec4 cloth; uniform vec2 size; out vec4 o;
+const FS_FILM = `in vec2 uv; uniform sampler2D A, B, small, set_; uniform vec4 fine; uniform float pull, run, on; uniform vec3 set; uniform vec4 cloth; uniform vec2 size; out vec4 o;
 vec3 low(vec2 q, float i) { if (i < 0.) return vec3(.012); return textureLod(small, vec2(q.x, (i * 300. + clamp(q.y * 300., .5, 299.5)) / 900.), 0.).rgb; }
 vec3 one(vec2 q, float b) { return fine.x < 1. ? mix(low(q, fine.z), texture(A, q, b).rgb, fine.x) : texture(A, q, b).rgb; }
 vec3 two(vec2 q, float b) { return fine.y < 1. ? mix(low(q, fine.w), texture(B, q, b).rgb, fine.y) : texture(B, q, b).rgb; }
 vec3 film(vec2 q, float b) { float y = q.y * .955 + pull; return y < .955 ? one(vec2(q.x, y / .955), b) : y < 1. ? vec3(.012) : two(vec2(q.x, (y - 1.) / .955), b); }
 void main() {
-  float run = .052 * sin(3.14159 * pull); vec3 f = vec3(0);
-  if (run < .003) f = pull > .5 ? two(uv, -.6) : one(uv, -.6); else { for (int i = 0; i < 10; i++) { vec2 z = uv; z.y = clamp(z.y + ((float(i) + hash(gl_FragCoord.xy + 3.)) / 10. - .5) * run, 0., 1.); f += lin(film(z, 0.)) / 10.; } f = pow(f, vec3(1. / 2.2)); }
+  vec3 f = vec3(0);
+  if (pull < .0005 || pull > .9995) f = pull > .5 ? two(uv, -.6) : one(uv, -.6); else { float sharp = -.6 * (1. - smoothstep(0., .02, run)); for (int i = 0; i < 10; i++) { vec2 z = uv; z.y = clamp(z.y + ((float(i) + hash(gl_FragCoord.xy + 3.)) / 10. - .5) * run, 0., 1.); f += lin(film(z, sharp)) / 10.; } f = pow(f, vec3(1. / 2.2)); }
   vec2 w = uv - .5; f *= 1. - .16 * dot(w, w); float cotton = dot(texture(set_, cloth.xy + uv * cloth.zw, -.4).rgb, LUM) / .845; f *= mix(1., cotton, .72); f = pow(pow(f, vec3(2.2)) * on + set * .022, vec3(1. / 2.2));
   vec2 e = abs(w) * size - size * .5 + .022; float far = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - .022, a = smoothstep(.001, -.007, far);
   o = vec4(f + (hash(gl_FragCoord.xy) - .5) * .004, 1) * a;
@@ -263,10 +267,10 @@ function engine() {
     if (desk) top = Math.max(top, H + 2 - (PIC.h + PIC.foot - CROP.d[2]) * m);      // (the meadow goes down past the window's foot)
     // (its picture on whole px of the screen, that it be as sharp as it is)
     const px = (v) => Math.round(v * dpr) / dpr, bx = px(cx - PIC.w / 2 * m), by = px(top), X = (x) => cx + x * m, Z = (z) => by + (PIC.foot + PIC.h - z) * m;
-    S = { m, calm: B0 + 4, low: 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
+    S = { m, sy: 0, sw, calm: B0 + 4, low: 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
     // The line: on a phone it is the foot of the screen, that the sheets are pegged to; on a desktop twine, round the near pole and out of the window.
     const sx = desk ? title.offsetLeft : px((W - sw) / 2), sy = desk ? px(B0 + clamp((Z(.94) - B0 - hm) * .5, .045 * H, .085 * H)) : S.box[3] + GRIP;
-    line.style.setProperty('--sx', sx.toFixed(2) + 'px'); line.style.setProperty('--sy', sy.toFixed(2) + 'px'); if (desk) twine(sx, sy, sw, [X(-POLE.x) + .042 * m, sy - .012 * W], .112 * m); sheets.forEach(ink);
+    S.sy = sy; line.style.setProperty('--sx', sx.toFixed(2) + 'px'); line.style.setProperty('--sy', sy.toFixed(2) + 'px'); if (desk) twine(sx, sy, sw, [X(-POLE.x) + .042 * m, sy - .012 * W], .112 * m); sheets.forEach(ink);
     // The valley: its ridge under the title, all the width of it that has houses in it (the villages in the open, left of the screen; what is past the
     // photograph's right edge is behind it). A phone has none.
     if (desk) { const over = 3290, head = Math.max(low ? .58 * H : .47 * H, B0 + 16), from = 1500, s = Math.max(W / 4600, (H - head) / (LAND.y + LAND.h - over)); L = { s, x: -from * s, y: head - over * s }; foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => L.y + ridgeAt((i / 24 * W - L.x) / s) * s)); }
@@ -280,9 +284,9 @@ function engine() {
   const bind = (u, name, i, t) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[name], i); };
   const quad = (u, a, b, c, d) => { gl.uniform4f(u.qa, ...a, ...b); gl.uniform4f(u.qb, ...c, ...d); gl.bindVertexArray(one); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
   const box = (u, x, y, w, h) => quad(u, [x, y], [x + w, y], [x, y + h], [x + w, y + h]);
-  // T: the evening. film: { a, b, pull }, the two pictures and how far on it is pulled. enter: how much of it has come up into its place.
+  // sky: how far the evening has gone, in stops. film: { a, b, pull, run, at }, the two pictures, how far on it is pulled, how fast it goes, and all it has gone. enter: how much of it has come up into its place.
   // q: with how many of its px; dry: not to be seen, only to be timed
-  function draw(T, film, enter, q = 1, dry = false) {
+  function draw(sky, film, enter, q = 1, dry = false) {
     const cw = Math.round(canvas.width * q), ch = Math.round(canvas.height * q);
     if (q < 1 || dry) {
       if (!big) { big = { t: gl.createTexture(), f: gl.createFramebuffer(), w: 0 }; }
@@ -290,7 +294,7 @@ function engine() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, big.f);
     } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cw, ch);
-    const hour = hourOf(T), k = Object.fromEntries(Object.entries(KEYS).map(([n, v]) => [n, at(hour, v)])), up = 1 - enter, y2 = up * .09 * H, y3 = up * .15 * H;
+    const hour = hourOf(sky), k = Object.fromEntries(Object.entries(KEYS).map(([n, v]) => [n, at(hour, v)])), up = 1 - enter, y2 = up * .09 * H, y3 = up * .15 * H;
     // The projector starts as the page comes: the light flutters, then stands. A little of that each time the film is pulled on.
     const on = ss(span(enter, .30, .85)) * (1 - .16 * Math.sin(Math.PI * film.pull)), pull = (i) => MEAN[film.a][i].map((v, j) => mix(v, MEAN[film.b][i][j], film.pull)), ML = pull(0), MR = pull(1), mean = ML.map((v, i) => (v + MR[i]) / 2);
     const light = (u) => { gl.uniform3f(u.amb, ...k.amb); gl.uniform4f(u.haze, ...k.haze); gl.uniform1f(u.sun, k.sun); };
@@ -320,14 +324,14 @@ function engine() {
     }
     if (desk && tx.machine && tx['machine-lights']) {
       u = use(pr.machine); gl.uniform4f(u.part, 0, 1, 0, 0); bind(u, 'a', 0, tx.machine); bind(u, 'b', 1, tx['machine-lights']); gl.uniform3f(u.set, ...k.set); gl.uniform3f(u.left, ...much(soft(mean), 1.6 * LIT * on)); gl.uniform3f(u.right, ...warm); gl.uniform3f(u.warm, ...much([2.2, 1.35, .66], on)); gl.uniform4f(u.crop, ...CROP.machine);
-      gl.uniform4fv(u['at[0]'], REELS.flatMap((r) => [...r.at, ...r.along])); gl.uniform2fv(u['by[0]'], REELS.flatMap((r) => [r.up, 2.6 * r.goes * reeled(T)])); layer(u, CROP.machine, y3 + S.low);
+      gl.uniform4fv(u['at[0]'], REELS.flatMap((r) => [...r.at, ...r.along])); gl.uniform2fv(u['by[0]'], REELS.flatMap((r) => [r.up, 2.6 * r.goes * film.at])); layer(u, CROP.machine, y3 + S.low);
     }
     // On a phone the meadow ends under the sheets: it goes on, turned about, into the dark before the screen.
     if (!desk && tx.set && tx['set-lights']) { const foot = S.Z(CROP.m[2]) + y2 - 1; if (foot < H) { u = use(pr.set); bind(u, 'a', 0, tx.set); bind(u, 'b', 1, tx['set-lights']); gl.uniform4f(u.part, 0, 1, 0, 0); const h = (CROP.m[3] - CROP.m[2]) * S.m, x0 = S.X(CROP.m[0]), w = (CROP.m[1] - CROP.m[0]) * S.m; quad(u, [x0, foot + h], [x0 + w, foot + h], [x0, foot], [x0 + w, foot]); }
-      const dark = mix(.35, 1, ss(span(T, .1, 1.0))), y0 = S.Z(.1); if (dark > 0) { u = use(pr.shade); gl.uniform1f(u.a, .80 * dark); box(u, 0, y0, W, H - y0); } }
-    const end = ss(span(T, WAY.stops[LAST] - .9, WAY.stops[LAST] - .05)); if (end > 0) { u = use(pr.shade); gl.uniform1f(u.a, (desk ? .66 : .84) * end); box(u, 0, F - 150, W, H - F + 150); }       // the foot of it all goes into shade, for the footer that lies there
+      const dark = mix(.35, 1, ss(span(sky, .08, .8))), y0 = S.Z(.1); if (dark > 0) { u = use(pr.shade); gl.uniform1f(u.a, .80 * dark); box(u, 0, y0, W, H - y0); } }
+    const end = ss(span(sky, LAST - .72, LAST - .08)); if (end > 0) { u = use(pr.shade); gl.uniform1f(u.a, (desk ? .66 : .84) * end); box(u, 0, F - 150, W, H - F + 150); }       // the foot of it all goes into shade, for the footer that lies there
     if (tx.set) {
-      const a = tx[film.a] || tx.small, b = tx[film.b] || tx.small || a, k_ = (n) => (tx[n] ? (n in fine ? fine[n] : 1) : 0), had = tx[film.b] || tx.small; if (a) { const c = CROP[cut]; u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); bind(u, 'set_', 2, tx.set); bind(u, 'small', 3, tx.small || a); gl.uniform4f(u.fine, tx.small ? k_(film.a) : 1, tx.small ? k_(film.b) : 1, ORDER.indexOf(film.a), ORDER.indexOf(film.b)); gl.uniform4f(u.cloth, (-PIC.w / 2 - c[0]) / (c[1] - c[0]), (c[3] - PIC.foot - PIC.h) / (c[3] - c[2]), PIC.w / (c[1] - c[0]), PIC.h / (c[3] - c[2])); gl.uniform2f(u.size, PIC.w, PIC.h); gl.uniform1f(u.pull, had ? film.pull : 0); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
+      const a = tx[film.a] || tx.small, b = tx[film.b] || tx.small || a, k_ = (n) => (tx[n] ? (n in fine ? fine[n] : 1) : 0), had = tx[film.b] || tx.small; if (a) { const c = CROP[cut]; u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); bind(u, 'set_', 2, tx.set); bind(u, 'small', 3, tx.small || a); gl.uniform4f(u.fine, tx.small ? k_(film.a) : 1, tx.small ? k_(film.b) : 1, ORDER.indexOf(film.a), ORDER.indexOf(film.b)); gl.uniform4f(u.cloth, (-PIC.w / 2 - c[0]) / (c[1] - c[0]), (c[3] - PIC.foot - PIC.h) / (c[3] - c[2]), PIC.w / (c[1] - c[0]), PIC.h / (c[3] - c[2])); gl.uniform2f(u.size, PIC.w, PIC.h); gl.uniform1f(u.pull, had ? film.pull : 0); gl.uniform1f(u.run, film.run); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
     }
     if (q < 1 && !dry) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); u = use(pr.copy); bind(u, 't', 0, big.t); gl.uniform2f(u.f, q, q); box(u, 0, 0, W, H); }
     gl.bindVertexArray(null);
@@ -336,7 +340,7 @@ function engine() {
     lay, draw, picture, photo, land, tx, tone: () => (desk ? null : tone), cut: () => cut, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
     async ready() { const built = gl.getExtension('KHR_parallel_shader_compile'); if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await frames(1); Object.values(pr).forEach(settle); },
     // how long the card takes over all of it, ms
-    async cost() { const t = performance.now(); draw(WAY.stops[1] + .4, { a: 'team', b: 'team', pull: .5 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
+    async cost() { const t = performance.now(); draw(1.3, { a: 'team', b: 'team', pull: .5, run: .05, at: 1 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
     state: () => ({ W, H, F, dpr, desk, L, S, foot: foot_, gl }),
   };
 }
@@ -345,9 +349,12 @@ function engine() {
 // fine: how much of each photograph's own file is shown, 1 all of it. One that comes while it is looked at takes the small one's place in a third of a
 // second. ORDER: as they are in the small file.
 const fine = {}, ORDER = ['circle', 'rope', 'road'];
-let E = null, T = 0, goal = 0, raf = 0, last = 0, enterAt = 0, enter = 0, q = 1, moving = false, held = num('t');
-const LAST = WAY.stops.length - 1, GRIP = 8;               // GRIP: how far under the picture a sheet's edge is, that hangs from the screen
-const hourOf = (T) => { const { stops: s, at: a } = WAY; let i = 0; while (i < s.length - 2 && T > s[i + 1]) i++; return mix(a[i], a[i + 1], span(T, s[i], s[i + 1])); };
+// P, Pv: where the film is, in stops, and how fast it goes; hung: how far each sheet has fallen, 0 on the line to 1 out of the window; sky: how far the evening has gone.
+// acts: something he has moved is still on its way; moving: that, or the page's own coming.
+let P = 0, Pv = 0, sky = 0, skyV = 0, acts = false; const hung = sheets.map(() => ({ f: 0, v: 0 }));
+let E = null, goal = 0, raf = 0, last = 0, enterAt = 0, enter = 0, q = 1, moving = false, held = num('t');
+const GRIP = 8;                                             // how far under the picture a sheet's edge is, that hangs from the screen
+const hourOf = (x) => { const i = clamp(Math.floor(x), 0, LAST - 1); return mix(WAY.at[i], WAY.at[i + 1], clamp(x - i)); };
 /* ── what is written ─────────────────────────────────────────────── */
 // The twine: from out of the window to the first peg, over the sheet to the other, and up to the pole, and a few turns round that.
 function twine(sx, sy, sw, [px, py], thick) {
@@ -370,47 +377,65 @@ const wake = () => { if (!raf && E) raf = requestAnimationFrame(tick); };
 
 // which two photographs, and how far between them
 function film() {
-  const { stops, films } = WAY; for (let j = stops.length - 2; j >= 0; j--) if (T > stops[j]) return { a: films[j], b: films[j + 1], pull: films[j] === films[j + 1] ? 0 : ss(span(T, stops[j] + PULL[0], stops[j] + PULL[1])) };
-  return { a: films[0], b: films[0], pull: 0 };
+  const i = clamp(Math.floor(P), 0, LAST - 1), pull = clamp(P - i), { films } = WAY, run = Math.min(.055, Math.abs(Pv) * .0095 / SLOW);
+  return pull < .0008 ? { a: films[i], b: films[i], pull: 0, run: 0, at: P } : { a: films[i], b: films[i + 1], pull: pull > .9992 ? 1 : pull, run, at: P };
 }
-
-// how far the film has gone, one for each picture: what the projector's reels go round by
-const reeled = (T) => WAY.stops.slice(0, -1).reduce((r, a) => r + ss(span(T, a, a + .66)), 0);
-
 // how each sheet hangs, degrees, and which way it goes as it falls
 const HANG = [-.7, .5, -.4, .6], FALL = [1, -1, 1];
+const drop = () => { const { H, S } = E.state(); return H - S.sy + .11 * S.sw + 12; };      // how far it is until nothing of it is seen
 function words() {
-  const { stops } = WAY, { H, W } = E.state(), up = (1 - enter) * .09 * H;
+  const { H, W } = E.state(), up = (1 - enter) * .09 * H, D = drop();
   line.style.transform = up ? `translateY(${up.toFixed(1)}px)` : ''; line.classList.toggle('is-near', enter > 0);
   // each scroll lets the uppermost sheet fall: the next has hung under it
   sheets.forEach((el, i) => {
-    const a = stops[i], f = i < LAST ? span(T, a + .04, a + .62) : 0, g = f * f, side = FALL[i] || 1;
-    const at = f < 1 ? `translate(${(side * .05 * W * g).toFixed(1)}px, ${(g * H * 1.15).toFixed(1)}px) rotate(${(HANG[i] + side * 13 * f * (.35 + .65 * f)).toFixed(3)}deg)` : `translate(0, ${(H * 1.4).toFixed(0)}px)`; if (el.style.transform !== at) el.style.transform = at;
-    el.classList.toggle('is-next', enter >= 1 || Math.abs(i - goal) < 2 || (f > 0 && f < 1)); el.classList.toggle('is-here', Math.abs(T - a) < 1e-3);
+    const { f } = hung[i], side = FALL[i] || 1;
+    const at = f < 1 ? `translate(${(side * .05 * W * f).toFixed(1)}px, ${(f * D).toFixed(1)}px) rotate(${(HANG[i] + side * 11 * f * (.45 + .55 * f)).toFixed(3)}deg)` : `translate(0, ${(H * 1.4).toFixed(0)}px)`; if (el.style.transform !== at) el.style.transform = at;
+    el.classList.toggle('is-next', enter >= 1 || Math.abs(i - goal) < 2 || (f > 0 && f < 1)); el.classList.toggle('is-here', !acts && i === goal);
   });
-  const end = T > stops[LAST] - .02; foot.classList.toggle('is-in', end); foot.inert = !end; cinema.classList.toggle('is-last', end); body.classList.toggle('is-night', T > .5);
+  const end = goal === LAST && sky > LAST - .35; foot.classList.toggle('is-in', end); foot.inert = !end; cinema.classList.toggle('is-last', end); body.classList.toggle('is-night', sky > .4);
 }
+// A spring that does not swing, over dt: exact, whatever dt is.
+const spring = (x, v, to, w, dt) => { const d = x - to, b = v + w * d, e = Math.exp(-w * dt); return [to + (d + b * dt) * e, (v - w * b * dt) * e]; };
+function goOn(dt) {
+  acts = false; const { H } = E.state(), D = drop();
+  if (P !== goal || Pv) { [P, Pv] = spring(P, Pv, goal, MOVE.film, dt); if (Math.abs(P - goal) < .0008 && Math.abs(Pv) < .02) { P = goal; Pv = 0; } else acts = true; }
+  hung.forEach((h, i) => {
+    if (i < goal) { if (h.f >= 1) return; if (h.v < MOVE.off * H / D) h.v = MOVE.off * H / D; const a = MOVE.pull * H / D; h.f += h.v * dt + a * dt * dt / 2; h.v += a * dt; if (h.f >= 1) { h.f = 1; h.v = 0; } else acts = true; }
+    else if (h.f || h.v) { [h.f, h.v] = spring(h.f, h.v, 0, MOVE.back, dt); if (h.f < .0008 && Math.abs(h.v) < .02) h.f = h.v = 0; else acts = true; }
+  });
+  if (sky !== goal || skyV) { [sky, skyV] = spring(sky, skyV, goal, MOVE.sky, dt); if (Math.abs(sky - goal) < .0015 && Math.abs(skyV) < .01) { sky = goal; skyV = 0; } }
+}
+// where all of it is at a moment that is held (?t=)
+const hold = (x) => { P = sky = x; Pv = skyV = 0; acts = false; goal = clamp(Math.round(x), 0, LAST); hung.forEach((h, i) => { h.f = i < LAST ? clamp(x - i) ** 2 : 0; h.v = 0; }); };
 function tick(now) {
   raf = 0; if (!E) return; if (last && moving) beats.push(now - last);
   const dt = last ? Math.min(.05, (now - last) / 1000) / SLOW : 1 / 60; last = now;
   if (E.lost) return;
-  if (held != null) { T = held; enter = 1; } else {
+  if (held != null) { hold(held); enter = 1; } else {
     if (enterAt && enter < 1) enter = eOut(span(now, enterAt, enterAt + 1250 * SLOW), 3);
-    const to = WAY.stops[goal], d = to - T, hurry = Math.abs(d) > 1.6 ? 1.5 : 1;
-    if (d) T = Math.abs(d) <= dt * hurry * PACE ? to : T + Math.sign(d) * dt * hurry * PACE;
+    goOn(dt);
   }
-  const f = film(), was = moving; moving = held == null && (T !== WAY.stops[goal] || (enterAt > 0 && enter < 1)); words();
+  const f = film(), was = moving; moving = held == null && (acts || (enterAt > 0 && enter < 1)); const later = held == null && sky !== goal; words();
   let clears = false; if (E.tx.small) for (const n of ORDER) { if (!E.tx[n]) fine[n] = 0; else if (fine[n] < 1) { fine[n] = held == null && enter > 0 && ((n === f.a && f.pull < 1) || (n === f.b && f.pull > 0)) ? Math.min(1, fine[n] + dt / .32) : 1; clears = clears || fine[n] < 1; } }
-  if (enter > 0 || held != null) { E.draw(T, f, enter, moving ? q : 1); canvas.classList.add('is-drawn'); }
+  if (enter > 0 || held != null) { E.draw(sky, f, enter, moving ? q : 1); canvas.classList.add('is-drawn'); }
   // the strip over the page, where an iPhone's clock is, has the body's colour: the sky's, in the same frame
   if (SAFARI) { const c = E.tone(), v = c ? `rgb(${c.map((x) => Math.round(x * 255)).join(' ')})` : ''; if (v !== over) body.style.backgroundColor = over = v; }
-  if (moving || clears) raf = requestAnimationFrame(tick); else last = 0;
+  if (DEBUG) DEBUG.frame(now, dt);
+  if (moving || later || clears) raf = requestAnimationFrame(tick); else last = 0;
   if (was && !moving) judge();
 }
 
 // Is the card quick enough for all its px while something moves? What has just moved says so: only where its frames were late is it asked how long one takes,
 // at rest (asking costs it a third of a second, and used to fall on the first scroll).
 const beats = []; let judged = false;
+// ?debug=about: from the finger to the first frame that shows it, and how the frames of that step went
+const DEBUG = query.get('debug') === 'about' ? (() => {
+  const el = document.createElement('pre'), lines = []; el.style.cssText = 'position:absolute;left:8px;top:8px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.82);color:#fff;font:11px/1.4 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none'; body.append(el);
+  let touch = 0, ask = 0, first = 0, was = 0, gaps = []; addEventListener('touchstart', () => { touch = performance.now(); }, { passive: true, capture: true });
+  const say = () => { const s = E ? E.state() : {}; el.textContent = `${s.W}x${s.H} @${s.dpr} q ${q.toFixed(2)} ${Object.keys(E ? E.tx : {}).join(' ')}\n` + lines.slice(-7).join('\n'); };
+  return { asked() { ask = performance.now(); first = 0; gaps = []; was = 0; }, frame(now) { if (!ask) { say(); return; } if (!first) first = performance.now(); if (was) gaps.push(now - was); was = now;
+    if (!acts) { const g = gaps.sort((a, b) => a - b), at = (k) => (g.length ? g[Math.min(g.length - 1, Math.floor(g.length * k))].toFixed(0) : '-'); lines.push(`to ${goal}: finger ${(ask - touch).toFixed(0)} ms, then drawn ${(first - ask).toFixed(0)}, there ${(performance.now() - ask).toFixed(0)}; frames ${g.length}, ${at(.5)} / ${at(.95)} / ${at(1)} ms`); ask = 0; say(); } } };
+})() : null;
 async function judge() {
   const b = beats.splice(0).sort((x, y) => x - y); if (judged || b.length < 4 || b[Math.floor(b.length * .6)] < 24) return; judged = true;
   let ms = Infinity; for (let i = 0; i < 3; i++) { await idle(); if (!E) return; ms = Math.min(ms, await E.cost()); } q = ms < 11 ? 1 : Math.max(.45, Math.sqrt(11 / ms)); wake();
@@ -423,13 +448,13 @@ const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove
   try {
     E = engine(); html.classList.add('is-act'); html.classList.remove('is-due');
     if (document.fonts && document.fonts.load) await Promise.race([Promise.all(['740 60px Archivo', '460 17px "Atkinson Hyperlegible Next"', '500 23px "Caveat Lines"'].map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1200))]);
-    E.lay(); if (query.has('still')) held = WAY.stops[num('still')]; words();
+    E.lay(); if (query.has('still')) held = num('still'); words();
     const reel = [1080, 1536].find((w) => w >= E.wide() * .90) || 1536, pics = [...new Set(WAY.films)], file = (n) => `reel-${n}-${reel}.webp`, pic = (n) => (E.tx[n] ? 0 : E.picture(n, file(n)));
     const first = Promise.all([E.land(), pic(pics[0]), ...(E.desk ? machine() : [])]); if (held == null) { E.picture('small', 'reels-small.webp').catch(() => {}); if (!E.desk) E.photo(pics[1], file(pics[1])).catch(() => {}); first.then(rest).catch(() => {}); }
     // the other photographs, as soon as what is seen first has come: the one he is at or is going to, then those nearest to it
     async function rest() { for (let n; (n = pics.filter((x) => !E.tx[x]).sort((a, b) => Math.abs(pics.indexOf(a) - goal - .1) - Math.abs(pics.indexOf(b) - goal - .1))[0]);) await E.photo(n, file(n)); }
     await Promise.all([E.ready(), first]);
-    if (held != null) { await Promise.all(pics.map(pic)); wake(); await frames(4); html.classList.add('is-set'); window.__about = { E, get STOPS() { return WAY.stops; }, seek(x, e = 1) { T = x; enter = e; words(); E.draw(T, film(), e); } }; return; }
+    if (held != null) { await Promise.all(pics.map(pic)); wake(); await frames(4); html.classList.add('is-set'); window.__about = { E, STOPS: [0, 1, 2, 3], seek(x, e = 1) { hold(x); enter = e; words(); E.draw(sky, film(), e); } }; return; }
     enterAt = performance.now(); wake(); html.classList.add('is-set');
     more = async () => { if (E.desk) await Promise.all(machine()); };
   } catch (e) { console.info(e.message); still(); }
@@ -437,9 +462,9 @@ const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove
 
 /* ── a scroll ─────────────────────────────────────────────────────── */
 if (held == null && !reduce) {
-  steps({ can: (dir) => !!E && html.classList.contains('is-act') && goal + dir >= 0 && goal + dir <= LAST, resting: () => !moving, step(dir) { const s = getSelection(); if (s && !s.isCollapsed && line.contains(s.anchorNode)) s.removeAllRanges(); goal = clamp(goal + dir, 0, LAST); wake(); }      // (what was selected falls with its sheet)
+  steps({ can: (dir) => !!E && html.classList.contains('is-act') && goal + dir >= 0 && goal + dir <= LAST, resting: () => !moving, step(dir) { const s = getSelection(); if (s && !s.isCollapsed && line.contains(s.anchorNode)) s.removeAllRanges(); goal = clamp(goal + dir, 0, LAST); if (DEBUG) DEBUG.asked(); wake(); }      // (what was selected falls with its sheet)
   });
   let later = 0; new ResizeObserver(() => { if (!E || !html.classList.contains('is-act')) return; clearTimeout(later); later = setTimeout(() => { if (!E || !E.lay()) return; words(); wake(); if (E.cut() !== (E.desk ? 'd' : 'm')) E.land().then(more).catch(() => {}); }, 60); }).observe(cinema);
   document.addEventListener('visibilitychange', () => { last = 0; wake(); });
 }
-window.__about = window.__about || { get E() { return E; }, get STOPS() { return WAY.stops; }, state: () => ({ T, goal, moving, enter, q }) };
+window.__about = window.__about || { get E() { return E; }, STOPS: [0, 1, 2, 3], state: () => ({ T: P, sky, hung: hung.map((h) => h.f), goal, moving, enter, q }) };
