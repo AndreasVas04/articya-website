@@ -20,8 +20,8 @@ ao = np.clip(L['sky'], .10, 1) ** .6
 MAX = {'left': 1.0, 'right': 1.0, 'bulbs': 2.2, 'lamp': 1.0}                  # what white stands for in each
 for k in MAX: L[k] = L[k] / ao; print(k, 'at most %.2f, 99.5%% %.2f' % (L[k].max(), np.percentile(L[k], 99.5)))
 zz, xx = np.mgrid[0:1620, 0:2880].astype(np.float32) * (7.9 / 2880); zz, xx = 3.394 - zz, xx - 6
-# The hem of the canvas has the light of the picture beside it: strongest at its foot, and from the half it is next to.
-hem = (np.abs(xx) < 1.462) & (zz > .39) & (zz < 2.862); side = np.clip(xx / 1.46 * .5 + .5, 0, 1); up_ = .40 - .10 * np.clip((zz - .5) / 2.25, 0, 1)
+# What of the canvas is round the picture has the light that is thrown on the picture, strongest beside it, and from the half it is next to.
+hem = (np.abs(xx) < 1.462) & (zz > .39) & (zz < 2.862); side = np.clip(xx / 1.46 * .5 + .5, 0, 1); off = np.hypot(np.clip(np.abs(xx) - 1.35, 0, None), np.clip(np.maximum(.5 - zz, zz - 2.75), 0, None)); up_ = .15 + .30 * np.exp(-off / .034)
 L['left'] = np.where(hem, up_ * (1 - .72 * side), L['left']); L['right'] = np.where(hem, up_ * (1 - .72 * (1 - side)), L['right'])
 # The reels go round, and the light on them does not: one light to a reel, as if it had no holes.
 for (x0, z0), (ax, az), up in (((-2.9838, .6716), (1.2939, .1455), 1.5846), ((-3.4366, .5872), (1.4487, .1689), 1.6775)):

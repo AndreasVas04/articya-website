@@ -37,6 +37,7 @@ before anything moves.
 | About's words (23 Dec, 14:24 and 14:39, from the iPhone) | "The letters have to be bigger, as they are you do not give them any importance. Also you broke it into too many small texts, try to put some together. And do something so the letters are not like a background thing." So: whole paragraphs on a phone as well, larger, in the title's letters, in the light of the bulbs. A first try had only each paragraph's beginning bold: "I don't think I like the first sentence that is bolder. Maybe make the whole text like that." All of it is |
 | About's words again (23 Dec, 15:17) | Of the large bold text in the bulbs' colour: "I still don't like the text. The colour is not good, the size, it's too big, and it's different from the other pages." Put beside the other pages it was plain: in all of them the sky has only a title and two or three small lines, and whatever is long is written by hand on paper. So it is here: four sheets, pegged like the photographs of "What you gain" and FAQ's strip |
 | About's first screen (23 Dec, 16:02, from the iPhone) | "The text under it (A Cyprus-based…) should go away completely and only the note stay below. And the whole note should be seen from the beginning." So the title's sentence is gone from the page (the live one still has it), the title is one line, and it, the screen and the first sheet stand whole in the first window. Four stops; the title no longer sets |
+| About's background and canvas (23 Dec, 16:18, from the iPhone) | With the strip of hills behind the title ringed in red: "Here it looks as if something went wrong, the user doesn't know there is a mountain behind. Make the whole background one uniform colour. Also the canvas looks fake now with the black frame you put, make it more realistic." On a phone the sky is one colour from top to grass (blue at dusk, dark blue after), with no hills and no village; a laptop, where the valley is seen whole, keeps the one he chose at 13:11. The black frame is gone and the canvas is cotton |
 | The iPhone's bars (23 Dec, 11:22, from the iPhone) | "When I scroll, the menu is hidden at the top; it should not move", and "in FAQ a horizontal green line stays when I scroll": one cause, a strip of 4 px that was fixed to the window's head to colour Safari's upper bar. Nothing on these pages is fixed any more, and a page that is one screen does not scroll. |
 
 Standing from before and still in force: the visible text is frozen; nothing is invented (no generated people,
@@ -324,11 +325,11 @@ its own frame, so nothing is added to what the browser puts together. The pictur
 `public/v2/about/` (what its pictures are: `design/rebuild/tools/about/README.md`). The words are the live page's: a title
 (its sentence went on 23 Dec, at his word) and four paragraphs.
 
-- **The idea.** One evening at an open-air cinema. On a meadow over a valley just after sunset (IMG_4619, 30 July 2026, 20:13) a white canvas with a
-  black edge is laced through brass eyes to a frame of lashed poles, a wire of bulbs over it; an old projector runs on a fruit crate, and home's paper
+- **The idea.** One evening at an open-air cinema. On a meadow over a valley just after sunset (IMG_4619, 30 July 2026, 20:13; on a phone under a plain sky) a white
+  cotton canvas is laced through brass eyes to a frame of lashed poles, a wire of bulbs over it; an old projector runs on a fruit crate, and home's paper
   plane has come down in the grass. No chairs. What the organisation says of itself is said in the sky, and what it did is shown on the screen.
-- **The photograph is the brightest thing there, from the first screen**: as it is, on whole px, 1:1 with the screen's own; nothing over it, nothing
-  before it. `reel-*` are cut at 6 : 5, .625 of the frame or more.
+- **The photograph is the brightest thing there, from the first screen**: on whole px, 1:1 with the screen's own, thrown on the cotton as light: the cloth's threads and hollows are
+  in it (a few hundredths), its edge is soft over 2 px and has no frame. `reel-*` are cut at 6 : 5, .625 of the frame or more.
 - **In the sky only the title; what is long is written by hand on paper.** Four sheets one over another, in the postcards' hand and Contact's ink
   (Caveat 20 px on an iPhone 14 Pro, 34 on his MacBook), two strokes of the pen under one thing on each. On a phone they are pegged to the foot of the
   screen, so picture and words are one thing; on a desktop they hang from a twine wound round the near pole.
@@ -460,10 +461,10 @@ Headless Chromium, software GL — good for geometry and colour, worthless for f
 - **Home to Contact (23 Dec), headless Chromium and WebKitGTK.** Frame by frame in seven windows from 375 x 553 to 1695 x
   992: one movement, on and back. The press takes 9 ms of the page's thread, a frame 0.4 (3.8 at worst; on a processor
   four times slower 27, 1.7 and 14). With Contact's files half a second late it leaves after 1.4 s.
-- **About (23 Dec, as it is since 16:15).** At rest: the title 4.7:1 or more, the ink on its paper 4.8 or more, the bar 4.9, the footer 9.0. Laid out in
-  eleven windows, from 320 x 568 to 1920 x 1080, the first sheet whole in all of them. Swipes and keys: one is one step; a phone turned and turned back keeps
-  its sheet. Before it stands 1.2 MB on an iPhone, 2.0 on a MacBook. WebKit plays it, GL error 0. What the drawing costs an iPhone's or a MacBook's card is
-  not known.
+- **About (23 Dec, as it is since 16:35).** At rest: the title 5.3:1 or more (7.5 on a phone), the ink on its paper 4.8 or more, the bar 5.0, the footer 9.3.
+  Laid out in eleven windows, from 320 x 568 to 1920 x 1080, the first sheet whole in all of them. Swipes and keys: one is one step; a phone turned and turned
+  back keeps its sheet. Before it stands 0.95 MB on an iPhone, 1.9 on a MacBook. WebKit plays it, GL error 0. What the drawing costs an iPhone's or a
+  MacBook's card is not known.
 - **FAQ (23 Dec).** On ten windows from 375 x 553 to 2560 x 1080: the title 4.8:1 or more, its sentence 4.6 (3.7 on the
   widest, where it is 26 px), the bar 6.0, a question 10.4, an answer 5.4, the footer 7.3. By mouse, keys and finger,
   pressed twice on the way, pressed while it falls, at the page's foot, in a phone that is turned: no jump, nothing left

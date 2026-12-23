@@ -9,7 +9,7 @@
  * on and the stars rise from behind the mountains, the reels go round and the film is pulled on to its next picture. A scroll up plays it all back.
  *
  * It is one canvas under the words: the sky, the valley (IMG_4619 cut along its ridge; its evening and its night are worked out here from its
- * day), the lamps at its own houses, and the set (design/rebuild/tools/about), which is a picture of it in no light but the sky's, and what
+ * day), the lamps at its own houses (a phone has a plain sky in their place), and the set (design/rebuild/tools/about), which is a picture of it in no light but the sky's, and what
  * each light gives by itself, so that the page can light it by any hour and any photograph. At rest nothing is drawn.
  *
  * Lengths are css px of the window, places in the photograph its own px (6048 x 4838), and on the set metres: from the middle of the screen,
@@ -57,7 +57,7 @@ const MEAN = {
 };
 
 /* ── the places ───────────────────────────────────────────────────── */
-const LAND = { d: { x: 0, w: 4900 }, m: { x: 3350, w: 1550 }, y: 3230, h: 1608 }, SKY = 3700;
+const LAND = { x: 0, w: 4900, y: 3230, h: 1608 }, SKY = 3700;
 const RIDGE = '1716161411100w0v0u0y0w0w0y131718161c1l1v1y1w1t1w1y262c2h2n2l2n2p2o2q2y35322s2o2p2l2j2q2s2u2y31333638363c3d3f3e3e3g3i3h3m3s3z43484b4f4c4g4k4l4h4h4l4i4j4n4p4m4k4k4l4m4t4v4y504y4t4o4m4n4o4r4o4n4i4f4f4f4a'.match(/../g).map((c) => 3200 + 2 * parseInt(c, 36));     // every 50 px (design/rebuild/tools/about/valley.py)
 const ridgeAt = (x) => { const i = clamp(x / 50, 0, RIDGE.length - 1.001), k = Math.floor(i); return mix(RIDGE[k], RIDGE[k + 1], i - k); };
 const LAMPS = 'a81g6k69t1i6y89d1j4am991k368a01l5cq9i1l6qbai1l7ie921m6rmaw1n4me9n1r4eob01z3989d226h4ak224p49y226sl96233ci91265ana9285gca2287iyaw2a7hyar2b57g9k2c7h9cj2o8uybz2q7pfdg2q58xcr2s6g1cy2u88te42u6q5c32z87ven304jjbn304j3bu309o0cd3k7i6b23o5jbcu3y5e9d33y9isbr408vqc743au9bc458g9di48b5teu497uuci497v8b74a7opbx4bbkicq4b66gf44c98yds4dampg34eah8dn4i9oofs4kc71bk4m7l4e04m6akc54o76kcv4pbiveh4sc9eeo4sdnoe54ubqscl4v7nkdb4w9wmcf4wdt2ex4yac6d4518lhaw538dobw59dnub25aap0b95fa8ads5fbs8dm5gbsmfb5kdbbe15mem4bp5neydf45udhjd564bnrb964bdvfe66fsbcp679t9e66fgfjeg6hchd3y6jcid0n6m7av466nhjid16z9mk0s7gfpxgf7pa8dh97rbta0y7siemef7sclwhp7tflfgw7werq8c7w9mghz7xe8i8r7yij71r7yauc1b839kkgk849bi0r86amlfu88het9z89i53fm89jo6hf8ajr0g18aeipey8dasnc28ffgk8l8ici3ag8jcx1fc8jfjog88jflwhn8kavmgt8lhsli98pj5w6w8qg659l8rfvehu8tlok848ug69dy8wa6t8d8wafubn8wjefdb8xjeb6a8xiordr8ycgi7d90e5q7490jaqf192gctg293luf0c95jqde896ah6en97d7g7v98bsd7n9acgv6k9ac6tfl9bgmb629cl40cq9cjk8fb9djapdh9emo6ef9kblhat9mc6pbw9nlm8dv9qgdney9seqy8y9ygse84a3n356na3nbpa8a5kkq71a7muxcga7jpk8da8ocrf7a8jdae6a9ji95oa9msldqaccsq66aed9q5xafb4c9iagfde6faglgvahahce7b4ahorgbpajcpketajmlb7balkuacyamknkdbanlkt3ianhxwaraoft57oapf76ekapgd0fqardnr7wathjya2auifg51axiltfhaxojmaaazjfag2b2hst37b3cjv2xb5h5b73b5hhl28b6cfx82b8qvt4sb9jmvdtbbjvq45bbqdx2hbcmk03vbdfrjdhbdobs95bflme4dbhpmj7bbhoo9egbhpmg7mbikmv9ubjoba8bbjj9ke7bjmop1zblpb49jblib3avbmijxgabqqux5dbqgmdi0bspnr6kbslu06sbummr68bwfpmibbxr6lepbydrlhrc0mw819c1gl2ezc1nrw81c2ek18mc2q3v43c4j9pbic8s9j6ycbhjo4ecdgeg3tcelq5alceolwbrcgswx5pcgp9k2ycghu62dchq7o7rciepa1mcjtjf9jcjkav2pcmhel7fcqej1gkcslbq3dctnb477cune68jczgco9bczn5625d2pry6ed5eid2id6diu49d7en14mdalodftdgmg72wdillb3zdkprv38dlgai1xdlp867cdmul45sdnh4e5jdsk8p6qdvkqc1cdvktv1mdwumo72dxilfhldxu7l2edxo7ua5dyt5x4zdzfms4ce7n7h3qeahmgfkegrmnc0ehtqm3gemkia9reprlfd8eqp90h3esnhc37etxuthdethgg1zetmj6gqewkvg2rexgixa2eyv35ckeyl9e4xf1hnl58f2m625nf3hm92hf3nli7gf3wkbg2f5qai1if6vmrfcf6mb8ftfakcpaufcpes3nfjiga18fky5d6xfnld8bffpr6leufpx9r9wfqk6ah7fuvo49dg1qvwgig3v6m4ug3wth3vg5mexahgbieq5wgcnmh2rgcrb1drgdoorbyggjm2c9gjwcpclgmsbba2gogsj28gszimbegsnmx'.match(/.{7}/g).map((c) => [parseInt(c.slice(0, 2), 36) * 8, 3600 + parseInt(c.slice(2, 4), 36) * 2, ...[4, 5, 6].map((i) => parseInt(c[i], 36) / 35)]);
@@ -75,23 +75,32 @@ const COMMON = `const vec3 LUM = vec3(.2126, .7152, .0722);
 vec3 lin(vec3 c) { return pow(max(c, 0.), vec3(2.2)); }
 vec3 scr(vec3 c) { c = mix(c, .72 + .28 * tanh((c - .72) / .28), step(.72, c)); return pow(max(c, 0.), vec3(1. / 2.2)); }
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`;
-const FS_SKY = `in vec2 uv, px; uniform sampler2D day; uniform vec4 map; uniform vec2 win; uniform float foot, bar, calm, dusk, nite, glow, star, turn, dpr; out vec4 o;
-void main() {
-  vec2 q = map.xy + px * map.zw; float g = clamp(px.y / foot, 0., 1.);
-  vec3 c = texture(day, q).rgb; float cloud = clamp((dot(c, LUM) - dot(textureLod(day, vec2(.5, q.y), 6.).rgb, LUM)) * 2.2, -.5, .5);
-  vec3 d = mix(mix(vec3(.205, .270, .490), vec3(.455, .395, .600), smoothstep(.05 + bar * .8, max(.54, bar + .34), g)), mix(mix(vec3(.572, .313, .403), vec3(.880, .545, .485), smoothstep(calm, calm + .085, g)), vec3(.985, .715, .480), smoothstep(calm + .05, 1.03, g)), smoothstep(max(.36, bar + .10), calm, g));      // (calm: down to where there are words, and no brighter than they allow)
-  d += cloud * mix(vec3(.10, .10, .16), vec3(.26, .10, .08), g);
-  vec3 n = mix(mix(vec3(.040, .062, .160), vec3(.078, .118, .262), smoothstep(0., .62, g)), vec3(.150, .186, .345), smoothstep(.50, 1.05, g)) + cloud * .035;
-  n = mix(n, vec3(.62, .40, .42), glow * .62 * smoothstep(.62, 1.06, g));
-  c = mix(mix(c, d, dusk), n, nite);
-  // stars, as few and as unlike as they are: most only just there, dimmer in the thicker air low down
+// stars, as few and as unlike as they are: most only just there, dimmer in the thicker air low down
+const STARS = `uniform float star, turn, dpr;
+vec3 stars(vec2 px, float g) {
+  vec3 c = vec3(0);
   if (star > 0.) for (int k = 0; k < 2; k++) {
     float cell = k == 0 ? 23. : 61.; vec2 p = vec2(px.x, px.y + turn) / cell + float(k) * 17.3, id = floor(p); float h = hash(id + 3.1), m = hash(id + 9.7);
     if (h < (k == 0 ? .40 : .30)) { vec2 a = (fract(p) - (.16 + .68 * vec2(hash(id + 1.3), hash(id + 5.9)))) * cell; float r = k == 0 ? mix(.42, .72, m) : mix(.70, 1.15, m * m); r = max(r, .62 / dpr);
       float b = (k == 0 ? mix(.16, .62, m * m * m) : mix(.55, 1., m)) * exp(-dot(a, a) / (r * r)); c += b * star * (1. - .85 * g * g) * mix(vec3(1., .90, .78), vec3(.80, .89, 1.), hash(id + 2.2)); }
   }
+  return c;
+}`;
+const FS_SKY = STARS + `in vec2 uv, px; uniform sampler2D day; uniform vec4 map; uniform vec2 win; uniform float foot, calm, dusk, nite, glow; out vec4 o;
+void main() {
+  vec2 q = map.xy + px * map.zw; float g = clamp(px.y / foot, 0., 1.);
+  vec3 c = texture(day, q).rgb; float cloud = clamp((dot(c, LUM) - dot(textureLod(day, vec2(.5, q.y), 6.).rgb, LUM)) * 2.2, -.5, .5);
+  vec3 d = mix(mix(vec3(.205, .270, .490), vec3(.455, .395, .600), smoothstep(.05, .54, g)), mix(mix(vec3(.572, .313, .403), vec3(.880, .545, .485), smoothstep(calm, calm + .085, g)), vec3(.985, .715, .480), smoothstep(calm + .05, 1.03, g)), smoothstep(.36, calm, g));      // (calm: down to where there are words, and no brighter than they allow)
+  d += cloud * mix(vec3(.10, .10, .16), vec3(.26, .10, .08), g);
+  vec3 n = mix(mix(vec3(.040, .062, .160), vec3(.078, .118, .262), smoothstep(0., .62, g)), vec3(.150, .186, .345), smoothstep(.50, 1.05, g)) + cloud * .035;
+  n = mix(n, vec3(.62, .40, .42), glow * .62 * smoothstep(.62, 1.06, g));
+  c = mix(mix(c, d, dusk), n, nite);
+  c += stars(px, g);
   o = vec4(c + (hash(gl_FragCoord.xy) + hash(gl_FragCoord.yx + 7.) - 1.) * .0042, 1);
 }`;
+// On a phone, where there is room for no valley, it is one colour from its top to the grass: a strip of hills behind the title was taken for a mistake.
+const FS_EVEN = STARS + `in vec2 uv, px; uniform vec3 tone; uniform vec2 win; out vec4 o;
+void main() { o = vec4(tone + stars(px, px.y / win.y), 1); }`, EVEN = [[.2078, .2745, .4902], [.0706, .1020, .2235]];
 // The land in any light: what is of the photograph's own sun in it goes, from the valley up; then the air's colour over it.
 const LIGHTS = `uniform vec3 amb; uniform vec4 haze; uniform float sun;
 vec3 inlight(vec3 c, float far) {
@@ -133,14 +142,16 @@ void main() {
   vec3 l = lin(c.rgb / c.a), k = l * (set + grey(0.) * left + grey(1.) * right + grey(2.) * warm);
   o = vec4(scr(k) + (hash(gl_FragCoord.xy) - .5) * .004, 1) * c.a;
 }`;
-// The photograph on the screen: as it is, a little less at its corners; pulled on, it runs.
-const FS_FILM = `in vec2 uv; uniform sampler2D A, B; uniform float pull, on; uniform vec3 set; out vec4 o;
+// The photograph on the canvas: light that falls on cotton, so it has the cloth's threads and its hollows, and its edge is a light's, a little soft, its
+// corners a little round. Pulled on, it runs. cloth: where it lies in the picture of the set; size: its own, m.
+const FS_FILM = `in vec2 uv; uniform sampler2D A, B, set_; uniform float pull, on; uniform vec3 set; uniform vec4 cloth; uniform vec2 size; out vec4 o;
 vec3 film(vec2 q, float b) { float y = q.y * .955 + pull; return y < .955 ? texture(A, vec2(q.x, y / .955), b).rgb : y < 1. ? vec3(.012) : texture(B, vec2(q.x, (y - 1.) / .955), b).rgb; }
 void main() {
   float run = .052 * sin(3.14159 * pull); vec3 f = vec3(0);
   if (run < .003) f = pull > .5 ? texture(B, uv, -.6).rgb : texture(A, uv, -.6).rgb; else { for (int i = 0; i < 10; i++) { vec2 z = uv; z.y = clamp(z.y + ((float(i) + hash(gl_FragCoord.xy + 3.)) / 10. - .5) * run, 0., 1.); f += lin(film(z, 0.)) / 10.; } f = pow(f, vec3(1. / 2.2)); }
-  vec2 w = uv - .5; f *= 1. - .16 * dot(w, w); f = pow(pow(f, vec3(2.2)) * on + set * .022, vec3(1. / 2.2));
-  o = vec4(f + (hash(gl_FragCoord.xy) - .5) * .004, 1);
+  vec2 w = uv - .5; f *= 1. - .16 * dot(w, w); float cotton = dot(texture(set_, cloth.xy + uv * cloth.zw, -.4).rgb, LUM) / .845; f *= mix(1., cotton, .72); f = pow(pow(f, vec3(2.2)) * on + set * .022, vec3(1. / 2.2));
+  vec2 e = abs(w) * size - size * .5 + .022; float far = length(max(e, 0.)) + min(max(e.x, e.y), 0.) - .022, a = smoothstep(.001, -.007, far);
+  o = vec4(f + (hash(gl_FragCoord.xy) - .5) * .004, 1) * a;
 }`;
 // a bulb that is on: the opal glass, and the air round it. r: its glass, px; on: how much
 const FS_BULB = `in vec2 px; uniform vec2 at; uniform float r, on; out vec4 o;
@@ -165,7 +176,7 @@ function engine() {
     const p = gl.createProgram(), sh = [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].map(([type, src]) => { const s = gl.createShader(type); gl.shaderSource(s, '#version 300 es\nprecision highp float;\n' + src); gl.compileShader(s); gl.attachShader(p, s); return s; });
     gl.linkProgram(p); return { p, sh, u: {} };
   };
-  const pr = { sky: link(VS, COMMON + FS_SKY), land: link(VS, COMMON + LIGHTS + FS_LAND), lamp: link(VS_LAMP, COMMON + FS_LAMP), set: link(VS, COMMON + FS_SET), machine: link(VS, '#define REELS\n' + COMMON + FS_SET), film: link(VS, COMMON + FS_FILM), bulb: link(VS, FS_BULB), halo: link(VS, FS_HALO), beam: link(VS, FS_BEAM), shade: link(VS, 'in vec2 uv, px; uniform float a; out vec4 o; void main() { o = vec4(0, 0, 0, a * uv.y * uv.y * (3. - 2. * uv.y)); }'), copy: link(VS, 'in vec2 uv, px; uniform sampler2D t; uniform vec2 f; out vec4 o; void main() { o = texture(t, vec2(uv.x, 1. - uv.y) * f); }') };
+  const pr = { sky: link(VS, COMMON + FS_SKY), land: link(VS, COMMON + LIGHTS + FS_LAND), lamp: link(VS_LAMP, COMMON + FS_LAMP), set: link(VS, COMMON + FS_SET), machine: link(VS, '#define REELS\n' + COMMON + FS_SET), film: link(VS, COMMON + FS_FILM), even: link(VS, COMMON + FS_EVEN), bulb: link(VS, FS_BULB), halo: link(VS, FS_HALO), beam: link(VS, FS_BEAM), shade: link(VS, 'in vec2 uv, px; uniform float a; out vec4 o; void main() { o = vec4(0, 0, 0, a * uv.y * uv.y * (3. - 2. * uv.y)); }'), copy: link(VS, 'in vec2 uv, px; uniform sampler2D t; uniform vec2 f; out vec4 o; void main() { o = texture(t, vec2(uv.x, 1. - uv.y) * f); }') };
   function settle(q) {                                      // asked only once it has had time to be built: asking sooner waits for it
     if (!gl.getProgramParameter(q.p, gl.LINK_STATUS)) throw new Error('about: ' + q.sh.map((s) => gl.getShaderInfoLog(s)).join(' '));
     for (let i = 0; i < gl.getProgramParameter(q.p, gl.ACTIVE_UNIFORMS); i++) { const { name } = gl.getActiveUniform(q.p, i); q.u[name] = gl.getUniformLocation(q.p, name); }
@@ -193,8 +204,8 @@ function engine() {
   // the sky, the valley and the set as this window needs them: all at once, so that nothing is ever drawn half of one cut and half of the other
   // (a phone that is turned)
   async function land() {
-    const to = desk ? 'd' : 'm', big = (list, need) => list.find((w) => w >= need * dpr * .90) || list[list.length - 1], c = CROP[to], w = big(desk ? [1900, 2800, 3800] : [1100, 1550], part_()), v = big(desk ? [2560, 3840] : [1610, 2140], (c[1] - c[0]) * S.m);
-    const got = await Promise.all([['sky', `sky-${to}.webp`], ['land', `land-${to}-${w}.webp`], ['set', `set-${to}-${v}.webp`], ['set-lights', `set-${to}-lights.webp`]].map(([n, url]) => picture(n, url, true).then((t) => [n, t])));
+    const to = desk ? 'd' : 'm', big = (list, need) => list.find((w) => w >= need * dpr * .90) || list[list.length - 1], c = CROP[to], w = big([1900, 2800, 3800], LAND.w * (L ? L.s : 0)), v = big(desk ? [2560, 3840] : [1610, 2140], (c[1] - c[0]) * S.m);
+    const got = await Promise.all([...(desk ? [['sky', 'sky-d.webp'], ['land', `land-d-${w}.webp`]] : []), ['set', `set-${to}-${v}.webp`], ['set-lights', `set-${to}-lights.webp`]].map(([n, url]) => picture(n, url, true).then((t) => [n, t])));
     for (const [n, t] of got) { if (tx[n]) gl.deleteTexture(tx[n]); tx[n] = t; } cut = to; wake();
   }
 
@@ -219,17 +230,13 @@ function engine() {
     if (desk) top = Math.max(top, H + 2 - (PIC.h + PIC.foot - CROP.d[2]) * m);      // (the meadow goes down past the window's foot)
     // (its picture on whole px of the screen, that it be as sharp as it is)
     const px = (v) => Math.round(v * dpr) / dpr, bx = px(cx - PIC.w / 2 * m), by = px(top), X = (x) => cx + x * m, Z = (z) => by + (PIC.foot + PIC.h - z) * m;
-    S = { m, bar: desk ? 0 : bar / Z(POLE.top), calm: B0 + (desk ? 4 : Math.max(18, W * .035)), low: 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
+    S = { m, calm: B0 + 4, low: 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
     // The line: on a phone it is the foot of the screen, that the sheets are pegged to; on a desktop twine, round the near pole and out of the window.
     const sx = desk ? title.offsetLeft : px((W - sw) / 2), sy = desk ? px(B0 + clamp((Z(.94) - B0 - hm) * .5, .045 * H, .085 * H)) : S.box[3] + GRIP;
     line.style.setProperty('--sx', sx.toFixed(2) + 'px'); line.style.setProperty('--sy', sy.toFixed(2) + 'px'); if (desk) twine(sx, sy, sw, [X(-POLE.x) + .042 * m, sy - .012 * W], .112 * m); sheets.forEach(ink);
-    // The valley: its ridge under the title, all the width of it that has houses in it; on a phone the part of it where the ridge is nearest to level.
-    const part = desk ? LAND.d : LAND.m, at = desk ? B0 : Z(POLE.top) - 22;
-    let s, x0, y;
-    if (desk) { const over = 3290, top = Math.max(low ? .58 * H : .47 * H, B0 + 16), from = 1500; s = Math.max(W / 4600, (H - top) / (LAND.y + LAND.h - over)); x0 = from; y = top - over * s; }      // (the villages in the open, left of the screen; what is past the cut's right edge is behind it)
-    else { x0 = part.x + 40; const hi = () => Math.min(...RIDGE.slice(Math.floor(x0 / 50), Math.ceil((x0 + W / s) / 50) + 1)); s = W / (part.w - 90); for (let i = 0; i < 3; i++) s = Math.max(W / (part.w - 90), (F - 34 - at - 14) / (LAND.y + LAND.h - hi())); y = at + 14 - hi() * s; }
-    L = { s, x: -x0 * s, y, part };
-    foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => L.y + ridgeAt((i / 24 * W - L.x) / s) * s));
+    // The valley: its ridge under the title, all the width of it that has houses in it (the villages in the open, left of the screen; what is past the
+    // photograph's right edge is behind it). A phone has none.
+    if (desk) { const over = 3290, head = Math.max(low ? .58 * H : .47 * H, B0 + 16), from = 1500, s = Math.max(W / 4600, (H - head) / (LAND.y + LAND.h - over)); L = { s, x: -from * s, y: head - over * s }; foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => L.y + ridgeAt((i / 24 * W - L.x) / s) * s)); }
     return true;
   }
 
@@ -249,15 +256,18 @@ function engine() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, big.f);
     } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cw, ch);
-    const hour = hourOf(T), k = Object.fromEntries(Object.entries(KEYS).map(([n, v]) => [n, at(hour, v)])), up = 1 - enter, { s, x: lx } = L, part = LAND[cut], ly = L.y, y1 = ly + up * .04 * H, y2 = up * .09 * H, y3 = up * .15 * H;
+    const hour = hourOf(T), k = Object.fromEntries(Object.entries(KEYS).map(([n, v]) => [n, at(hour, v)])), up = 1 - enter, y2 = up * .09 * H, y3 = up * .15 * H;
     // The projector starts as the page comes: the light flutters, then stands. A little of that each time the film is pulled on.
     const on = ss(span(enter, .30, .85)) * (1 - .16 * Math.sin(Math.PI * film.pull)), pull = (i) => MEAN[film.a][i].map((v, j) => mix(v, MEAN[film.b][i][j], film.pull)), ML = pull(0), MR = pull(1), mean = ML.map((v, i) => (v + MR[i]) / 2);
     const light = (u) => { gl.uniform3f(u.amb, ...k.amb); gl.uniform4f(u.haze, ...k.haze); gl.uniform1f(u.sun, k.sun); };
+    if (!desk) k.set = k.set.map((v, i) => v * mix([.86, 1.12, 1.08][i], 1, span(hour, .55, 1.5)));      // (under a blue sky, not a rose one)
     gl.disable(gl.BLEND);
-    let u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - part.x) / part.w, -ly / s / SKY, 1 / s / part.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_); gl.uniform1f(u.bar, S.bar); gl.uniform1f(u.calm, clamp(S.calm / foot_, .6, .97)); for (const n of ['dusk', 'nite', 'glow', 'star']) gl.uniform1f(u[n], k[n]); gl.uniform1f(u.turn, k.turn * H); gl.uniform1f(u.dpr, dpr * q); box(u, 0, 0, W, H);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const place = cut === (desk ? 'd' : 'm') ? [lx + part.x * s, y1 + LAND.y * s, part.w * s, LAND.h * s] : [0, y1 + LAND.y * s, W, LAND.h * s];      // (turned a moment ago: the other cut is on its way)
-    if (tx.land) {
+    let u; const wide = desk && tx.sky && tx.land, night = (u) => { gl.uniform1f(u.star, k.star); gl.uniform1f(u.turn, k.turn * H); gl.uniform1f(u.dpr, dpr * q); };
+    if (!wide) { u = use(pr.even); const t = ss(span(hour, .55, 1.7)); gl.uniform3f(u.tone, ...EVEN[0].map((v, i) => mix(v, EVEN[1][i], t))); night(u); box(u, 0, 0, W, H); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
+    else {
+      const { s, x: lx, y: ly } = L, y1 = ly + up * .04 * H, place = [lx + LAND.x * s, y1 + LAND.y * s, LAND.w * s, LAND.h * s];
+      u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - LAND.x) / LAND.w, -ly / s / SKY, 1 / s / LAND.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_); gl.uniform1f(u.calm, clamp(S.calm / foot_, .6, .97)); for (const n of ['dusk', 'nite', 'glow']) gl.uniform1f(u[n], k[n]); night(u); box(u, 0, 0, W, H);
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       u = use(pr.land); light(u); bind(u, 't', 0, tx.land); gl.uniform1f(u.deep, 1.25); box(u, place[0], place[1], place[2], place[3] * 1.25); if (place[0] + place[2] < W) box(u, place[0] + 2 * place[2], place[1], -place[2], place[3] * 1.25);
       if (hour > .56) { gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); u = use(pr.lamp); bind(u, 't', 0, tx.land); gl.uniform4f(u.map, lx, y1, s, s); gl.uniform4f(u.tex, ...place); gl.uniform1f(u.now, hour); gl.uniform1f(u.big, Math.max(.50, s / .33)); gl.bindVertexArray(many); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, LAMPS.length); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); }
     }
@@ -283,7 +293,7 @@ function engine() {
       const dark = mix(.35, 1, ss(span(T, .1, 1.0))), y0 = S.Z(.1); if (dark > 0) { u = use(pr.shade); gl.uniform1f(u.a, .80 * dark); box(u, 0, y0, W, H - y0); } }
     const end = ss(span(T, WAY.stops[LAST] - .9, WAY.stops[LAST] - .05)); if (end > 0) { u = use(pr.shade); gl.uniform1f(u.a, (desk ? .66 : .84) * end); box(u, 0, F - 150, W, H - F + 150); }       // the foot of it all goes into shade, for the footer that lies there
     if (tx.set) {
-      const a = tx[film.a], b = tx[film.b] || a; if (a) { u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); gl.uniform1f(u.pull, tx[film.b] ? film.pull : 0); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
+      const a = tx[film.a], b = tx[film.b] || a; if (a) { const c = CROP[cut]; u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); bind(u, 'set_', 2, tx.set); gl.uniform4f(u.cloth, (-PIC.w / 2 - c[0]) / (c[1] - c[0]), (c[3] - PIC.foot - PIC.h) / (c[3] - c[2]), PIC.w / (c[1] - c[0]), PIC.h / (c[3] - c[2])); gl.uniform2f(u.size, PIC.w, PIC.h); gl.uniform1f(u.pull, tx[film.b] ? film.pull : 0); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
     }
     if (q < 1 && !dry) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.disable(gl.BLEND); u = use(pr.copy); bind(u, 't', 0, big.t); gl.uniform2f(u.f, q, q); box(u, 0, 0, W, H); }
     gl.bindVertexArray(null);
@@ -295,7 +305,6 @@ function engine() {
     async cost() { const t = performance.now(); draw(WAY.stops[1] + .4, { a: 'team', b: 'team', pull: .5 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
     state: () => ({ W, H, F, dpr, desk, L, S, foot: foot_, gl }),
   };
-  function part_() { return L.part.w * L.s; }
 }
 
 /* ── the evening goes by ──────────────────────────────────────────── */

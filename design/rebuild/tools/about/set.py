@@ -41,14 +41,13 @@ def lash(cx, cz):
             rope(pts, .0062)
 for cx in (-HX, HX):
     for cz in (ZT, ZB): lash(cx, cz)
-# ── the canvas: white, its edge black, a white hem with brass eyes ──
+# ── the canvas, as far as the light is asked: flat, with its brass eyes. What it looks like is cloth.py's. ──
 def flat(name, w, h, z, y, mat):
     me = bpy.data.meshes.new(name); me.from_pydata([(-w / 2, y, up(z)), (w / 2, y, up(z)), (w / 2, y, up(z + h)), (-w / 2, y, up(z + h))], [], [(0, 1, 2, 3)]); ob = bpy.data.objects.new(name, me); s.collection.objects.link(ob); me.materials.append(mat); rig.append(ob); return ob
 white, nt, b = node_mat('white'); b.inputs['Base Color'].default_value = (.80, .79, .76, 1); b.inputs['Roughness'].default_value = .95
-black, nt, b = node_mat('black'); b.inputs['Base Color'].default_value = (.012, .012, .014, 1); b.inputs['Roughness'].default_value = .9
 shine, nt, b = node_mat('shine'); b.inputs['Base Color'].default_value = (.82, .82, .80, 1); b.inputs['Roughness'].default_value = .95
 YC = YB + .012
-flat('hem', PIC['w'] + 2 * (BORDER + HEM), PIC['h'] + 2 * (BORDER + HEM), PIC['foot'] - BORDER - HEM, YC, white); flat('border', PIC['w'] + 2 * BORDER, PIC['h'] + 2 * BORDER, PIC['foot'] - BORDER, YC - .0012, black); pic = flat('picture', PIC['w'], PIC['h'], PIC['foot'], YC - .0024, shine)
+flat('hem', PIC['w'] + 2 * (BORDER + HEM), PIC['h'] + 2 * (BORDER + HEM), PIC['foot'] - BORDER - HEM, YC, white); pic = flat('picture', PIC['w'], PIC['h'], PIC['foot'], YC - .0024, shine); cloth = rig[-2:]
 brass, nt, b = node_mat('brass'); b.inputs['Base Color'].default_value = (.70, .47, .17, 1); b.inputs['Metallic'].default_value = 1; b.inputs['Roughness'].default_value = .28
 def eye(x, z):
     me = bpy.data.meshes.new('eye'); bm = bmesh.new(); N1, N2, r1, r2 = 24, 8, .0125, .0045
@@ -126,8 +125,9 @@ if light in ('sky', 'left', 'right', 'bulbs', 'lamp', 'obj'):
     elif light == 'obj':
         ground.visible_camera = False; bg.inputs[1].default_value = 1; c.max_bounces = 0
         if len(a) > 8:
-            keep = {'rig': rig, 'plane': plane, 'proj': proj}[a[8]]
+            keep = {'rig': rig, 'bare': [o for o in rig if o not in cloth], 'plane': plane, 'proj': proj}[a[8]]
             for o in rig + plane + proj: o.visible_camera = o in keep
+            for o in cloth: o.hide_render = a[8] == 'bare'
 elif light == 'day': bg.inputs[0].default_value = (.92, .96, 1, 1); bg.inputs[1].default_value = 1.05
 else:
     bg.inputs[0].default_value = (.20, .28, .62, 1); bg.inputs[1].default_value = .035

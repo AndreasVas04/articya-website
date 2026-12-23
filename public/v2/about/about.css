@@ -58,16 +58,16 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* ── as stills ───────────────────────────────────────────────────── */
 /* Each as wide as the window, its head and foot clear, so that one goes over into the next (--a, --b: the night it stands in at its head, and
    the next one's). The title lies on the first. On a phone the sheet hangs from the screen there too, on a desktop it stands beside it. */
-.hour { --a: #0E1531; --b: #0A1029; position: relative; min-height: 203.6vw; padding: 124vw 0 12vw; background: url(still-1-m.webp) 50% 0 / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
-.hour:nth-of-type(1) { --a: #35467D; --b: #0E1531; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); }
-.hour:nth-of-type(3) { --a: #0A1029; --b: #0A1029; background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
-.hour:nth-of-type(4) { --a: #0A1029; --b: #0C0C09; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
+.hour { --a: #121A39; --b: #121A39; position: relative; min-height: 203.6vw; padding: 124vw 0 12vw; background: url(still-1-m.webp) 50% 0 / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(1) { --a: #35467D; --b: #121A39; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); }
+.hour:nth-of-type(3) { background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(4) { --b: #0C0C09; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour .sheet { margin: 0 auto; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
-  .hour { min-height: max(100svh, 58.5vw); padding: 17.6vw var(--gutter) 12vw; background-position: 50% 100%, 0 0; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
-  .hour:nth-of-type(1) { background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
-  .hour:nth-of-type(3) { background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
-  .hour:nth-of-type(4) { --b: #191812; background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour { --a: #0E1531; --b: #0A1029; min-height: max(100svh, 58.5vw); padding: 17.6vw var(--gutter) 12vw; background-position: 50% 100%, 0 0; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(1) { --b: #0E1531; background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
+  .hour:nth-of-type(3) { --a: #0A1029; background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(4) { --a: #0A1029; --b: #191812; background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour .sheet { margin: 0; }
   .cinema__sky { padding-top: calc(var(--nav-h) + 3.4svh); }
   .title { font-size: min(5.9vw, 12.6svh); }
@@ -87,7 +87,8 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* until its script is there the title stands alone in the sky, and none of the stills is asked for (nothing that is not shown is) */
 .is-due .line, .is-due .foot { display: none; }
 .is-due .cinema { height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
-:is(.is-due, .is-act) .cinema { background: linear-gradient(#35467D, #5F5C90 20%, #736596 30%, #997491 40%, #CB888A 50%, #6E5560 62%, #3A3236 82%, #241F22); }
+:is(.is-due, .is-act) .cinema { background: #35467D; }     /* (a phone's sky is this one colour) */
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { :is(.is-due, .is-act) .cinema { background: linear-gradient(#35467D, #5F5C90 20%, #736596 30%, #997491 40%, #CB888A 50%, #6E5560 62%, #3A3236 82%, #241F22); } }
 .is-act .cinema { position: relative; height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
 .is-act .cinema__view { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .28s ease; -webkit-user-select: none; user-select: none; }
 .is-act .cinema__view.is-drawn { opacity: 1; }
