@@ -22,6 +22,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const asks = $$('.ask', strip).map((el) => ({ el, row: rows.indexOf(el), sum: $('summary', el), ans: $('.ask__a', el), u: 0, v: 0, to: 0, p: 0, pv: 0, pto: 0, L: 0, fold: null }));
 let give = 0, giveV = 0;                                    // how much every fold under what moves gives, px
 let run = null, falling = null;
+// what goes by under the window: the page, or on an iPhone the pane the page is in (index.html)
+const pane = $('.pane'), own = () => !!pane && getComputedStyle(pane).overflowY === 'auto', upTo = () => Math.round(own() ? pane.scrollTop + pane.clientHeight : window.scrollY + window.innerHeight);      // upTo: how far down it is seen
 
 // the fold at u: its angle from flat, and how long it is seen to be
 const angle = (u) => (1 - u) * HALF;
@@ -98,16 +100,16 @@ let carry = 0;
 function grow(change) { const y = foot.offsetTop, h = strip.offsetHeight; change(); const d = strip.offsetHeight - h; if (d) carry = clamp((foot.offsetTop - y) / d); }
 // A page that gets shorter under the window would jump: it keeps what is in the window until the window has gone up from it.
 let held = 0;
-function hold() { const need = Math.round(window.scrollY + window.innerHeight); if (glade.offsetHeight - 1 <= need || held) { held = Math.max(held, need); glade.style.minHeight = held + 'px'; } }
-window.addEventListener('scroll', () => { if (!held || run) return; const need = Math.round(window.scrollY + window.innerHeight); if (need >= held) return; held = need; glade.style.minHeight = held + 'px'; if (glade.offsetHeight > held + 1) { held = 0; glade.style.minHeight = ''; } }, { passive: true });
+function hold() { const need = upTo(); if (glade.offsetHeight - 1 <= need || held) { held = Math.max(held, need); glade.style.minHeight = held + 'px'; } }
+for (const el of pane ? [window, pane] : [window]) el.addEventListener('scroll', () => { if (!held || run) return; const need = upTo(); if (need >= held) return; held = need; glade.style.minHeight = held + 'px'; if (glade.offsetHeight > held + 1) { held = 0; glade.style.minHeight = ''; } }, { passive: true });
 
 /* ── pressed ──────────────────────────────────────────────────────── */
 function press(q) {
   if (falling) land(); now();
-  if (!q.to) { if (!q.el.open) { grow(() => { q.el.open = true; }); q.L = q.ans.offsetHeight; q.u = unlength(q.p, q.L); q.v = 0; } q.to = 1; q.p = q.pv = q.pto = 0; } else { const h = glade.offsetHeight; carry = clamp((h - Math.max(window.scrollY + window.innerHeight, h - q.L)) / q.L); q.to = 0; }
+  if (!q.to) { if (!q.el.open) { grow(() => { q.el.open = true; }); q.L = q.ans.offsetHeight; q.u = unlength(q.p, q.L); q.v = 0; } q.to = 1; q.p = q.pv = q.pto = 0; } else { const h = glade.offsetHeight; carry = clamp((h - Math.max(upTo(), h - q.L)) / q.L); q.to = 0; }
   q.el.classList.toggle('is-shut', !q.to); play();
   // an answer that would open under the window's foot is brought up into it, as far as its question stays in the window
-  if (q.to) { const top = q.sum.getBoundingClientRect(), under = top.bottom + q.L + 18 - window.innerHeight; if (under > 0) window.scrollBy({ top: Math.min(under, top.top - 14), behavior: 'smooth' }); }
+  if (q.to) { const top = q.sum.getBoundingClientRect(), under = top.bottom + q.L + 18 - window.innerHeight; if (under > 0) (own() ? pane : window).scrollBy({ top: Math.min(under, top.top - 14), behavior: 'smooth' }); }
 }
 asks.forEach((q) => {
   q.sum.addEventListener('click', (ev) => {

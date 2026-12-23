@@ -5,7 +5,7 @@
    scrolls, down the strip and down the photograph with it.
    Each question is a <details>: without script it opens as the browser opens it. The bar, the type, the hand and the footer are v2.css's. */
 
-html.is-faq { --brow: 0px; }                                  /* how much of the page stands over what is seen first: an iPhone's alone (further down) */
+html.is-faq { --brow: 0px; }                                  /* how much of the page is over what is seen first: an iPhone's alone (further down) */
 html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under the tree: what is under the page, and Safari's lower bar */
 .faq { color: var(--cloud); }
 .faq .nav { position: absolute; top: var(--brow); color: var(--cloud); }
@@ -15,7 +15,8 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 /* ── the glade ───────────────────────────────────────────────────── */
 /* .glade__view is what is seen of the photograph from the page's head to its foot. It goes by with the page until its foot is at the window's,
    and stays there while a long strip goes on. --ww is how wide the whole width of the photograph is, its right side on the window's. */
-.glade { --ww: max(202vw, 104lvh); --vh: calc(1.0681 * var(--ww)); position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; overflow: clip; overflow-anchor: none; }
+.faq { --ww: max(202vw, 104lvh); --vh: calc(1.0681 * var(--ww)); }
+.glade { position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; overflow: clip; overflow-anchor: none; }
 .glade__view { position: sticky; top: min(0px, calc(var(--full) - var(--vh))); z-index: -1; overflow: hidden; height: var(--vh); margin-bottom: calc(-1 * var(--vh)); }
 .glade__view img { position: absolute; right: 0; bottom: 0; width: calc(.5 * var(--ww)); height: auto; max-width: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 
@@ -24,18 +25,26 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .glade__in::before { top: 0; height: 210px; background: linear-gradient(rgba(8, 12, 7, .50), rgba(8, 12, 7, .39) 34%, rgba(8, 12, 7, .13) 72%, rgba(8, 12, 7, 0)); }
 @media (min-aspect-ratio: 2/1) and (min-width: 1000px) { .glade__in::before { background: linear-gradient(rgba(8, 12, 7, .62), rgba(8, 12, 7, .52) 34%, rgba(8, 12, 7, .17) 72%, rgba(8, 12, 7, 0)); } }
 .glade::after { bottom: 0; height: 150px; background: linear-gradient(to top, rgba(8, 10, 6, .74), rgba(8, 10, 6, .55) 34%, rgba(8, 10, 6, .18) 72%, rgba(8, 10, 6, 0)); }
-/* On an iPhone what is under the page's end is the body's colour and no more (v2.css): the ground at the foot goes over into it, so that no line is seen.
-   And over the page, behind the clock, Safari draws a page only once it is scrolled. So this one begins --brow higher, with that much more of the
-   tree, and opens scrolled by as much (its head's script): what is seen is the page as it is everywhere, and the tree goes on up behind the clock.
-   Pulled down to its very beginning it comes out of the body's colour there, and goes back to its place by itself. */
-@supports (-webkit-touch-callout: none) { @media (max-width: 599px), (max-height: 480px) {
-  .glade::after { height: 190px; background: linear-gradient(to top, #1A1F16, rgba(25, 30, 21, .97) 6%, rgba(20, 25, 16, .86) 20%, rgba(12, 16, 9, .64) 42%, rgba(8, 10, 6, .22) 74%, rgba(8, 10, 6, 0)); }
-} }
-@supports (-webkit-touch-callout: none) { @media (max-width: 599px) and (max-aspect-ratio: 9/10) {
-  html.js.is-faq { --brow: 96px; }
-  .glade { --ww: calc(max(202vw, 104lvh) + .9363 * var(--brow)); }
-  .glade__in::before { height: calc(360px + var(--brow)); background: linear-gradient(#1A1F16, rgba(26, 31, 22, .86) 9px, rgba(26, 31, 22, .5) 18px, rgba(26, 31, 22, .14) 28px, rgba(26, 31, 22, 0) 36px), linear-gradient(rgba(8, 12, 7, .46), rgba(8, 12, 7, .52) var(--brow), rgba(8, 12, 7, .42) calc(var(--brow) + 80px), rgba(8, 12, 7, .24) calc(var(--brow) + 170px), rgba(8, 12, 7, .15) calc(var(--brow) + 290px), rgba(8, 12, 7, 0)); }
-} }
+/* On an iPhone (is-pane: the script at the page's foot) it is one screen, as the other pages are: the photograph stands still, from the glass's upper edge to its
+   lower one, and what is on it goes by over it in a pane of its own. Safari draws a page behind the clock only once that is scrolled, and nothing at all of
+   it past its end; so the page itself is the glass and --brow, opens scrolled by --brow, and stays there. What goes up goes out of sight behind the
+   leaves (.lid, the photograph's own head once more) before it comes to the clock. On its side a phone has no clock: there it is the page as it is elsewhere. */
+html.is-pane body { isolation: isolate; }
+.pane__in { position: relative; }
+.lid { display: none; }
+@media (max-width: 599px) and (max-aspect-ratio: 9/10) {
+  html.is-pane { --brow: 64px; --tall: calc(var(--brow) + var(--full)); --under: calc(var(--full) - 100svh); }      /* --under: what of the glass is under Safari's lower bar */
+  html.is-pane, html.is-pane body { background: #262B26; }                        /* the leaves' own mean: Safari's haze behind the clock has it */
+  html.is-pane body { --ww: max(202vw, .9364 * var(--tall)); position: relative; height: var(--tall); overflow: hidden; overflow: clip; }
+  .is-pane .pane { position: absolute; inset: 0; z-index: 1; overflow: hidden auto; overscroll-behavior: contain; }
+  .is-pane .glade__view { position: absolute; inset: 0; z-index: 0; height: var(--tall); margin: 0; }
+  .is-pane .glade__view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(8, 12, 7, .34), rgba(8, 12, 7, .40) calc(var(--brow) + 60px), rgba(8, 12, 7, .36) calc(var(--brow) + 150px), rgba(8, 12, 7, .24) calc(var(--brow) + 290px), rgba(8, 12, 7, 0) calc(var(--brow) + 420px)); }
+  .is-pane .glade__in::before { content: none; }
+  .is-pane .glade__in { padding-bottom: calc(270px + var(--under)); }
+  .is-pane .glade::after { height: calc(230px + var(--under)); background: linear-gradient(to top, rgba(8, 10, 6, .70), rgba(8, 10, 6, .66) var(--under), rgba(8, 10, 6, .52) calc(var(--under) + 60px), rgba(8, 10, 6, .22) calc(var(--under) + 140px), rgba(8, 10, 6, 0)); }
+  .is-pane .foot { bottom: calc(var(--under) + 6px); }
+  .is-pane .lid { display: block; position: absolute; inset: 0 0 auto; z-index: 2; height: 78px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 54px, transparent); mask-image: linear-gradient(#000 54px, transparent); }
+}
 
 /* ── the words ───────────────────────────────────────────────────── */
 .glade__in { position: relative; padding: calc(var(--brow) + var(--nav-h) + .6svh) 0 300px; }
@@ -135,7 +144,7 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 .faq .foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; opacity: 1; visibility: visible; min-height: 50px; margin: 0; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 8px max(var(--gutter), env(safe-area-inset-left)); }
 
 /* ── wider windows: the whole width of the photograph ────────────── */
-@media (min-width: 600px), (min-aspect-ratio: 1/1) { .glade { --ww: max(100vw, 104lvh); } .glade__view img { width: var(--ww); } }
+@media (min-width: 600px), (min-aspect-ratio: 1/1) { .faq { --ww: max(100vw, 104lvh); } .glade__view img { width: var(--ww); } }
 @media (min-width: 600px) and (max-width: 999px), (min-width: 600px) and (max-aspect-ratio: 1/1) { .glade__view img { bottom: calc(-.2652 * var(--ww)); } }
 /* a phone on its side */
 @media (max-height: 480px) and (min-aspect-ratio: 1/1) and (max-width: 999px) {
@@ -146,7 +155,7 @@ html.is-faq, html.is-faq body { background: #1A1F16; }        /* the shade under
 /* ── the words beside it ─────────────────────────────────────────── */
 /* At the page's head row 3270 of the photograph is at the window's foot, both cows in the window; under it there is the rest of its ground. */
 @media (min-width: 1000px) and (min-aspect-ratio: 1/1) {
-  .glade { --ww: 100vw; --vh: calc(100lvh + .252 * var(--ww)); }
+  .faq { --ww: 100vw; --vh: calc(100lvh + .252 * var(--ww)); }
   .glade__in { padding-bottom: 0; }
   .hung { --sw: 36vw; --peg: clamp(50px, 4vw, 70px); position: relative; margin: 0 16.5vw 0 auto; top: 22px; padding-bottom: 60px; }
   .strip { --q: calc(var(--body) * 1.05); --a: calc(var(--body) * 1.27); --h: calc(var(--body) * 1.58); --rp: clamp(7px, 1.2svh, 14px); --sx: calc(var(--body) * 1.3); }
