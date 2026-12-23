@@ -1,14 +1,12 @@
 /* ArtiCYa v2, About: one evening at an open-air cinema.
  *
  * On a meadow over a valley a canvas is laced to a frame of poles, with a wire of bulbs over it; an old projector runs on its crate and a
- * paper plane has come down in the grass. The sun has just gone and the film is on. A scroll, and the title sets behind the ridge as the
- * dusk goes through its colours, the lamps of the villages come on, and the first stars rise from behind the mountains.
- * Each scroll after that turns the sky a little further: it is darker, there are more stars and
- * lamps, the reels go round and the film is pulled on to its next picture. A scroll up plays it all back.
+ * paper plane has come down in the grass. The sun has just gone and the film is on. What is said is written by hand on four sheets, one over
+ * another, as on the site's other papers: on a phone they are pegged to the foot of the screen, on a desktop to a twine that goes round its near
+ * pole. The title, the screen and the first sheet are all there, whole, from the first.
  *
- * What is said is written by hand on four sheets, one over another, as on the site's other papers: on a phone they are pegged to the foot of
- * the screen and come up with it; on a desktop they hang from a twine that is thrown to the near pole, and are drawn along it. The first
- * scroll brings them, each after that lets the uppermost fall.
+ * Each scroll lets the uppermost sheet fall, and the next has hung under it; the dusk goes through its colours, the lamps of the villages come
+ * on and the stars rise from behind the mountains, the reels go round and the film is pulled on to its next picture. A scroll up plays it all back.
  *
  * It is one canvas under the words: the sky, the valley (IMG_4619 cut along its ridge; its evening and its night are worked out here from its
  * day), the lamps at its own houses, and the set (design/rebuild/tools/about), which is a picture of it in no light but the sky's, and what
@@ -29,13 +27,13 @@ const frames = (n) => new Promise((r) => { const f = () => (n-- > 0 ? requestAni
 const at = (T, keys) => { let i = 0; while (i < keys.length - 2 && T > keys[i + 1][0]) i++; const [a, u] = keys[i], [b, v] = keys[i + 1], k = ss(span(T, a, b)); return Array.isArray(u) ? u.map((x, j) => mix(x, v[j], k)) : mix(u, v, k); };
 
 const html = document.documentElement, body = document.body, $ = (s, el = document) => el.querySelector(s);
-const cinema = $('.cinema'), canvas = $('.cinema__view'), air = $('.cinema__sky'), title = $('.hour--title'), line = $('.line'), sheets = [...document.querySelectorAll('.sheet')], foot = $('.foot');
+const cinema = $('.cinema'), canvas = $('.cinema__view'), title = $('.title'), line = $('.line'), sheets = [...document.querySelectorAll('.sheet')], foot = $('.foot');
 const query = new URLSearchParams(location.search), num = (k) => (query.has(k) ? +query.get(k) : null), SLOW = num('slow') || 1;
 const DESK = matchMedia('(min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px)');
 
 /* ── the evening ──────────────────────────────────────────────────── */
 // Two ways through it. stops: where it rests, and at: what hour of the evening that is; films: the photograph that is on there.
-const WAY = { stops: [0, 1.3, 2.5, 3.7, 4.9], at: [.55, 1.5, 2.7, 3.9, 5.1], films: ['team', 'team', 'circle', 'rope', 'lake'] };
+const WAY = { stops: [0, 1.25, 2.45, 3.65], at: [.55, 1.9, 3.4, 5.1], films: ['team', 'circle', 'rope', 'lake'] };
 const PULL = [.22, .60], PACE = 1.1, LIT = 2.8;                       // PULL: when in a turn of the sky the film is pulled on; PACE: how much of this goes by in a second; LIT: how strong the picture's light is on what is before it
 // what the hour does
 const KEYS = {
@@ -77,11 +75,11 @@ const COMMON = `const vec3 LUM = vec3(.2126, .7152, .0722);
 vec3 lin(vec3 c) { return pow(max(c, 0.), vec3(2.2)); }
 vec3 scr(vec3 c) { c = mix(c, .72 + .28 * tanh((c - .72) / .28), step(.72, c)); return pow(max(c, 0.), vec3(1. / 2.2)); }
 float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`;
-const FS_SKY = `in vec2 uv, px; uniform sampler2D day; uniform vec4 map; uniform vec2 win; uniform float foot, calm, dusk, nite, glow, star, turn, dpr; out vec4 o;
+const FS_SKY = `in vec2 uv, px; uniform sampler2D day; uniform vec4 map; uniform vec2 win; uniform float foot, bar, calm, dusk, nite, glow, star, turn, dpr; out vec4 o;
 void main() {
   vec2 q = map.xy + px * map.zw; float g = clamp(px.y / foot, 0., 1.);
   vec3 c = texture(day, q).rgb; float cloud = clamp((dot(c, LUM) - dot(textureLod(day, vec2(.5, q.y), 6.).rgb, LUM)) * 2.2, -.5, .5);
-  vec3 d = mix(mix(vec3(.205, .270, .490), vec3(.455, .395, .600), smoothstep(.05, .54, g)), mix(mix(vec3(.572, .313, .403), vec3(.880, .545, .485), smoothstep(calm, calm + .085, g)), vec3(.985, .715, .480), smoothstep(calm + .05, 1.03, g)), smoothstep(.36, calm, g));      // (calm: down to where there are words, and no brighter than they allow)
+  vec3 d = mix(mix(vec3(.205, .270, .490), vec3(.455, .395, .600), smoothstep(.05 + bar * .8, max(.54, bar + .34), g)), mix(mix(vec3(.572, .313, .403), vec3(.880, .545, .485), smoothstep(calm, calm + .085, g)), vec3(.985, .715, .480), smoothstep(calm + .05, 1.03, g)), smoothstep(max(.36, bar + .10), calm, g));      // (calm: down to where there are words, and no brighter than they allow)
   d += cloud * mix(vec3(.10, .10, .16), vec3(.26, .10, .08), g);
   vec3 n = mix(mix(vec3(.040, .062, .160), vec3(.078, .118, .262), smoothstep(0., .62, g)), vec3(.150, .186, .345), smoothstep(.50, 1.05, g)) + cloud * .035;
   n = mix(n, vec3(.62, .40, .42), glow * .62 * smoothstep(.62, 1.06, g));
@@ -201,46 +199,37 @@ function engine() {
   }
 
   /* ── where everything is, in this window ───────────────────────── */
-  let W = 0, H = 0, F = 0, dpr = 1, desk = false, L = null, S = null, foot_ = 0, DOWN = 0, FAR = 0, IN = 0, key = '', lost = false;
+  let W = 0, H = 0, F = 0, dpr = 1, desk = false, L = null, S = null, foot_ = 0, key = '', lost = false;
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => location.reload());
   function lay() {
     W = cinema.clientWidth; H = cinema.clientHeight; desk = DESK.matches; dpr = num('dpr') || Math.min(W < 720 ? 3 : 2, window.devicePixelRatio || 1);
     F = foot.offsetTop + foot.offsetHeight + 2;
     // The sheets, all but the last of one height: what is under the one that is read does not show. How high they are says how wide the screen can be.
     line.style.setProperty('--sh', '0px'); const hs = sheets.map((el) => el.offsetHeight), hm = Math.max(...hs.slice(0, -1)), sw = sheets[0].offsetWidth; line.style.setProperty('--sh', hm + 'px');
-    const p = $('p', title), B0 = p.offsetTop + p.offsetHeight, a = $('.nav ul a').getBoundingClientRect(), bar = a.bottom + scrollY, now = [W, H, F, dpr, B0, hs, sw].join();
+    const B0 = title.offsetTop + title.offsetHeight, a = $('.nav ul a').getBoundingClientRect(), bar = a.bottom + scrollY, now = [W, H, F, dpr, B0, hs, sw].join();
     if (now === key) return false; key = now;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     const low = H < 480;
     // The set: on a desktop at the right, its far pole at the window's edge and the bulbs' wire clear of the menu's words; on a phone from side to
-    // side, under the bar, with the sheets hanging from it. What room is left over goes over and under it.
+    // side, under the title, with the sheets hanging from it: all three whole in the window, from the first. What room is left goes over and under them.
+    // (In Safari on an iPhone there is page under the foot of what is counted as the window.)
     const over = POLE.top - PIC.foot - PIC.h, tall = POLE.top - PIC.foot; let m, cx, top;
     if (desk) { const under = bar + (low ? -4 : 2), below = low ? .34 : .62; m = Math.min((F - under) / (tall + below), W * .505 / (2 * POLE.x)); cx = W - POLE.x * m; top = under + over * m + Math.max(0, F - under - (tall + below) * m) * .42; }
-    else { const from = bar + 5, gap = GRIP + 6; m = clamp((F - from - hm - gap) / tall, W / 4.38, Math.min(W / (2 * POLE.x - .03), (F - B0 - 9) / (POLE.top - .42))); cx = W / 2; top = from + Math.max(0, F - from - hm - gap - tall * m) * .40 + over * m; }
+    else { const from = B0 + 6, end = F + (W < 600 && CSS.supports('-webkit-touch-callout', 'none') ? 6 : -10), all = hm + GRIP; m = clamp((end - from - all) / tall, W / 4.38, W / (2 * POLE.x - .03)); cx = W / 2; top = from + Math.max(0, end - from - all - tall * m) * .42 + over * m; }
     if (desk) top = Math.max(top, H + 2 - (PIC.h + PIC.foot - CROP.d[2]) * m);      // (the meadow goes down past the window's foot)
     // (its picture on whole px of the screen, that it be as sharp as it is)
     const px = (v) => Math.round(v * dpr) / dpr, bx = px(cx - PIC.w / 2 * m), by = px(top), X = (x) => cx + x * m, Z = (z) => by + (PIC.foot + PIC.h - z) * m;
-    S = { m, calm: B0 + (desk ? 4 : Math.max(18, W * .035)), low: desk ? Math.max(0, B0 + 14 - Z(.94)) : 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
-    // On a phone all of it stands lower under the title, and comes up with the first scroll; the valley, which is farther, not as much.
-    DOWN = desk ? 0 : Math.max(0, Math.round(B0 + 9 - Z(POLE.top))); FAR = desk ? 0 : Math.round(.42 * m);
-    // The line: on a phone it is the foot of the screen, that the sheets are pegged to; on a desktop twine, from the lashing of the near pole out of the window.
-    const sx = desk ? p.offsetLeft : px((W - sw) / 2), tie = [X(-POLE.x) + .04 * m, Z(3.02)], sy = desk ? px(clamp(S.box[1] + .02 * H, tie[1] + 20, Math.max(tie[1] + 20, H * .56 - hm / 2))) : S.box[3] + GRIP;
-    for (const [k, v] of Object.entries({ sx, sy, tx: tie[0], ty: tie[1] })) line.style.setProperty('--' + k, v.toFixed(2) + 'px'); IN = -(sx + sw + 90);
-    rope = { sx, sy, sw, tie }; if (desk) twine(); sheets.forEach(ink);
-    // The valley: its ridge under the last of the words, all the width of it that has houses in it. On a phone the part of it
-    // where the ridge is nearest to level: the words set behind it, over the bulbs and not in front of them.
+    S = { m, bar: desk ? 0 : bar / Z(POLE.top), calm: B0 + (desk ? 4 : Math.max(18, W * .035)), low: 0, box: [bx, by, px(cx + PIC.w / 2 * m), px(by + PIC.h * m)], X, Z };
+    // The line: on a phone it is the foot of the screen, that the sheets are pegged to; on a desktop twine, round the near pole and out of the window.
+    const sx = desk ? title.offsetLeft : px((W - sw) / 2), sy = desk ? px(B0 + clamp((Z(.94) - B0 - hm) * .5, .045 * H, .085 * H)) : S.box[3] + GRIP;
+    line.style.setProperty('--sx', sx.toFixed(2) + 'px'); line.style.setProperty('--sy', sy.toFixed(2) + 'px'); if (desk) twine(sx, sy, sw, [X(-POLE.x) + .042 * m, sy - .012 * W], .112 * m); sheets.forEach(ink);
+    // The valley: its ridge under the title, all the width of it that has houses in it; on a phone the part of it where the ridge is nearest to level.
     const part = desk ? LAND.d : LAND.m, at = desk ? B0 : Z(POLE.top) - 22;
     let s, x0, y;
     if (desk) { const over = 3290, top = Math.max(low ? .58 * H : .47 * H, B0 + 16), from = 1500; s = Math.max(W / 4600, (H - top) / (LAND.y + LAND.h - over)); x0 = from; y = top - over * s; }      // (the villages in the open, left of the screen; what is past the cut's right edge is behind it)
     else { x0 = part.x + 40; const hi = () => Math.min(...RIDGE.slice(Math.floor(x0 / 50), Math.ceil((x0 + W / s) / 50) + 1)); s = W / (part.w - 90); for (let i = 0; i < 3; i++) s = Math.max(W / (part.w - 90), (F - 34 - at - 14) / (LAND.y + LAND.h - hi())); y = at + 14 - hi() * s; }
     L = { s, x: -x0 * s, y, part };
-    // The words' sky ends at the ridge.
-    // (it begins as far over the window as all of it comes down: Safari shows nothing of what stands over its own box)
-    const lift = DOWN && DOWN + 10; cinema.style.setProperty('--lift', lift + 'px');
-    const at_ = (x) => L.y + ridgeAt((x - L.x) / s) * s, pts = []; for (let i = 0; i <= 48; i++) pts.push(`${(i / 48 * W).toFixed(1)}px ${(at_(i / 48 * W) + lift).toFixed(1)}px`);
-    air.style.clipPath = `polygon(0 0, ${W}px 0, ${pts.reverse().join(', ')})`; foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => at_(i / 24 * W)));
-    // how far the title goes down to be behind it, whole
-    let lo = 0; for (let X = Math.max(0, p.offsetLeft - 8); X <= Math.min(W, p.offsetLeft + p.offsetWidth); X += 12) lo = Math.max(lo, at_(X)); under = Math.round(lo - $('h1', title).offsetTop + 8);
+    foot_ = Math.max(...Array.from({ length: 25 }, (_, i) => L.y + ridgeAt((i / 24 * W - L.x) / s) * s));
     return true;
   }
 
@@ -260,12 +249,12 @@ function engine() {
       gl.bindFramebuffer(gl.FRAMEBUFFER, big.f);
     } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cw, ch);
-    const hour = hourOf(T), k = Object.fromEntries(Object.entries(KEYS).map(([n, v]) => [n, at(hour, v)])), up = 1 - enter, { s, x: lx } = L, part = LAND[cut], down = shift(T), far = down + farther(T), ly = L.y + far, y1 = ly + up * .04 * H, y2 = down + up * .09 * H, y3 = down + up * .15 * H;
+    const hour = hourOf(T), k = Object.fromEntries(Object.entries(KEYS).map(([n, v]) => [n, at(hour, v)])), up = 1 - enter, { s, x: lx } = L, part = LAND[cut], ly = L.y, y1 = ly + up * .04 * H, y2 = up * .09 * H, y3 = up * .15 * H;
     // The projector starts as the page comes: the light flutters, then stands. A little of that each time the film is pulled on.
     const on = ss(span(enter, .30, .85)) * (1 - .16 * Math.sin(Math.PI * film.pull)), pull = (i) => MEAN[film.a][i].map((v, j) => mix(v, MEAN[film.b][i][j], film.pull)), ML = pull(0), MR = pull(1), mean = ML.map((v, i) => (v + MR[i]) / 2);
     const light = (u) => { gl.uniform3f(u.amb, ...k.amb); gl.uniform4f(u.haze, ...k.haze); gl.uniform1f(u.sun, k.sun); };
     gl.disable(gl.BLEND);
-    let u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - part.x) / part.w, -ly / s / SKY, 1 / s / part.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_ + far); gl.uniform1f(u.calm, clamp(S.calm / (foot_ + DOWN), .6, .97)); for (const n of ['dusk', 'nite', 'glow', 'star']) gl.uniform1f(u[n], k[n]); gl.uniform1f(u.turn, k.turn * H); gl.uniform1f(u.dpr, dpr * q); box(u, 0, 0, W, H);
+    let u = use(pr.sky); bind(u, 'day', 0, tx.sky); gl.uniform4f(u.map, (-lx / s - part.x) / part.w, -ly / s / SKY, 1 / s / part.w, 1 / s / SKY); gl.uniform1f(u.foot, foot_); gl.uniform1f(u.bar, S.bar); gl.uniform1f(u.calm, clamp(S.calm / foot_, .6, .97)); for (const n of ['dusk', 'nite', 'glow', 'star']) gl.uniform1f(u[n], k[n]); gl.uniform1f(u.turn, k.turn * H); gl.uniform1f(u.dpr, dpr * q); box(u, 0, 0, W, H);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     const place = cut === (desk ? 'd' : 'm') ? [lx + part.x * s, y1 + LAND.y * s, part.w * s, LAND.h * s] : [0, y1 + LAND.y * s, W, LAND.h * s];      // (turned a moment ago: the other cut is on its way)
     if (tx.land) {
@@ -291,8 +280,8 @@ function engine() {
     }
     // On a phone the meadow ends under the sheets: it goes on, turned about, into the dark before the screen.
     if (!desk && tx.set && tx['set-lights']) { const foot = S.Z(CROP.m[2]) + y2 - 1; if (foot < H) { u = use(pr.set); bind(u, 'a', 0, tx.set); bind(u, 'b', 1, tx['set-lights']); gl.uniform4f(u.part, 0, 1, 0, 0); const h = (CROP.m[3] - CROP.m[2]) * S.m, x0 = S.X(CROP.m[0]), w = (CROP.m[1] - CROP.m[0]) * S.m; quad(u, [x0, foot + h], [x0 + w, foot + h], [x0, foot], [x0 + w, foot]); }
-      const dark = ss(span(T, .5, 1.2)), y0 = S.Z(.1); if (dark > 0) { u = use(pr.shade); gl.uniform1f(u.a, .80 * dark); box(u, 0, y0, W, H - y0); } }
-    const end = ss(span(T, WAY.stops[4] - .9, WAY.stops[4] - .05)); if (end > 0) { u = use(pr.shade); gl.uniform1f(u.a, (desk ? .66 : .84) * end); box(u, 0, F - 150, W, H - F + 150); }       // the foot of it all goes into shade, for the footer that lies there
+      const dark = mix(.35, 1, ss(span(T, .1, 1.0))), y0 = S.Z(.1); if (dark > 0) { u = use(pr.shade); gl.uniform1f(u.a, .80 * dark); box(u, 0, y0, W, H - y0); } }
+    const end = ss(span(T, WAY.stops[LAST] - .9, WAY.stops[LAST] - .05)); if (end > 0) { u = use(pr.shade); gl.uniform1f(u.a, (desk ? .66 : .84) * end); box(u, 0, F - 150, W, H - F + 150); }       // the foot of it all goes into shade, for the footer that lies there
     if (tx.set) {
       const a = tx[film.a], b = tx[film.b] || a; if (a) { u = use(pr.film); bind(u, 'A', 0, a); bind(u, 'B', 1, b); gl.uniform1f(u.pull, tx[film.b] ? film.pull : 0); gl.uniform1f(u.on, on); gl.uniform3f(u.set, ...k.set); box(u, shown[0], shown[1], shown[2] - shown[0], shown[3] - shown[1]); }
     }
@@ -300,7 +289,7 @@ function engine() {
     gl.bindVertexArray(null);
   }
   return {
-    lay, draw, picture, land, tx, cut: () => cut, down: () => DOWN, far: () => FAR, in: () => IN, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
+    lay, draw, picture, land, tx, cut: () => cut, get lost() { return lost; }, get desk() { return desk; }, wide: () => (S.box[2] - S.box[0]) * dpr,
     async ready() { const built = gl.getExtension('KHR_parallel_shader_compile'); if (built) while (Object.values(pr).some((q) => !gl.getProgramParameter(q.p, built.COMPLETION_STATUS_KHR))) await frames(1); Object.values(pr).forEach(settle); },
     // how long the card takes over all of it, ms
     async cost() { const t = performance.now(); draw(WAY.stops[1] + .4, { a: 'team', b: 'team', pull: .5 }, 1, 1, true); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t < 200) await new Promise((r) => setTimeout(r, 1)); gl.deleteSync(f); return performance.now() - t; },
@@ -310,17 +299,15 @@ function engine() {
 }
 
 /* ── the evening goes by ──────────────────────────────────────────── */
-let E = null, T = 0, goal = 0, raf = 0, last = 0, enterAt = 0, enter = 0, q = 1, moving = false, under = 0, drawn = -1, held = num('t');
+let E = null, T = 0, goal = 0, raf = 0, last = 0, enterAt = 0, enter = 0, q = 1, moving = false, held = num('t');
 const LAST = WAY.stops.length - 1, GRIP = 8;               // GRIP: how far under the picture a sheet's edge is, that hangs from the screen
 const hourOf = (T) => { const { stops: s, at: a } = WAY; let i = 0; while (i < s.length - 2 && T > s[i + 1]) i++; return mix(a[i], a[i + 1], span(T, s[i], s[i + 1])); };
-const shift = (T) => (E ? E.down() * (1 - ss(span(T, .04, 1.1))) : 0), farther = (T) => (E ? E.far() * ss(span(T, .54, 1.15)) : 0);
 /* ── what is written ─────────────────────────────────────────────── */
-// The twine: from out of the window to the first peg, over the sheet to the other, and up to the pole. As it comes its end goes first, thrown
-// across to the pole (tip: how far it is), and then the sheet along it (x: how far that has to go yet).
-let rope = null;
-function twine(x = 0, tip = 1) {
-  const { sx, sy, sw, tie } = rope, end = [mix(-60, tie[0], tip) - x, mix(sy, tie[1], tip) - 46 * Math.sin(Math.PI * tip)], at = [[-60 - Math.max(0, x), sy - .03 * sw], [sx + .09 * sw, sy], [sx + .91 * sw, sy], end];
-  [...line.querySelectorAll('.line__twine i')].forEach((el, i) => { const [x0, y0] = at[i], dx = at[i + 1][0] - x0, dy = at[i + 1][1] - y0; el.style.width = (dx > 0 ? Math.hypot(dx, dy) : 0).toFixed(1) + 'px'; el.style.transform = `translate(${x0.toFixed(1)}px, ${y0.toFixed(1)}px) rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`; });
+// The twine: from out of the window to the first peg, over the sheet to the other, and up to the pole, and a few turns round that.
+function twine(sx, sy, sw, [px, py], thick) {
+  const at = [[-20, sy - .02 * sw], [sx + .09 * sw, sy], [sx + .91 * sw, sy], [px, py]];
+  [...line.querySelectorAll('.line__twine i')].forEach((el, i) => { const [x, y] = at[i], dx = at[i + 1][0] - x, dy = at[i + 1][1] - y; el.style.width = Math.hypot(dx, dy).toFixed(1) + 'px'; el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`; });
+  const b = $('.line__twine b'); b.style.width = thick.toFixed(1) + 'px'; b.style.transform = `translate(${(px - thick * .5).toFixed(1)}px, ${py.toFixed(1)}px) translateY(-50%) rotate(-4deg)`;
 }
 // Two strokes of the pen under what matters most on a sheet, as on the postcards; without this the type's own underline stands.
 function ink(sheet) {
@@ -346,18 +333,13 @@ const reeled = (T) => WAY.stops.slice(0, -1).reduce((r, a) => r + ss(span(T, a +
 // how each sheet hangs, degrees, and which way it goes as it falls
 const HANG = [-.7, .5, -.4, .6], FALL = [1, -1, 1];
 function words() {
-  const down = shift(T), { stops } = WAY, { H, W } = E.state(), desk = E.desk;
-  // the title: down behind the ridge, with the sun
-  const u = span(T, .02, .54), y = under * u ** 2.1; air.style.transform = down ? `translateY(${down.toFixed(1)}px)` : ''; title.style.transform = y - down ? `translateY(${(y - down).toFixed(1)}px)` : '';
-  title.classList.toggle('is-near', u < 1); title.classList.toggle('is-next', goal < 2 || u < 1); title.classList.toggle('is-here', T < 1e-3);
-  // the line: on a phone it comes up with the screen; on a desktop it is drawn across from the left, and its sheets swing as it stops
-  const tip = eOut(span(T, .30, .66), 2.2), come = span(T, .50, 1.26), x = desk ? E.in() * (1 - eOut(come, 3)) : 0, swing = desk ? 5.5 * Math.sin(come * 9) * (1 - come) ** 2 : 0;
-  line.style.transform = x || down ? `translate(${x.toFixed(1)}px, ${down.toFixed(1)}px)` : ''; line.classList.toggle('is-near', desk ? tip > 0 : enter > 0); if (desk && T < 1.4 && drawn !== T) twine(x, tip); drawn = T;
-  // and each scroll lets the uppermost sheet fall: the next has hung under it
+  const { stops } = WAY, { H, W } = E.state(), up = (1 - enter) * .09 * H;
+  line.style.transform = up ? `translateY(${up.toFixed(1)}px)` : ''; line.classList.toggle('is-near', enter > 0);
+  // each scroll lets the uppermost sheet fall: the next has hung under it
   sheets.forEach((el, i) => {
-    const a = stops[i + 1], f = i < sheets.length - 1 ? span(T, a + .04, a + .62) : 0, g = f * f, side = FALL[i] || 1;
-    const at = f < 1 ? `translate(${(side * .05 * W * g).toFixed(1)}px, ${(g * H * 1.15).toFixed(1)}px) rotate(${(HANG[i] + (i < 2 ? swing : 0) + side * 13 * f * (.35 + .65 * f)).toFixed(3)}deg)` : `translate(0, ${(H * 1.4).toFixed(0)}px)`; if (el.style.transform !== at) el.style.transform = at;
-    el.classList.toggle('is-next', Math.abs(i + 1 - goal) < 2 || (f > 0 && f < 1)); el.classList.toggle('is-here', Math.abs(T - a) < 1e-3);
+    const a = stops[i], f = i < LAST ? span(T, a + .04, a + .62) : 0, g = f * f, side = FALL[i] || 1;
+    const at = f < 1 ? `translate(${(side * .05 * W * g).toFixed(1)}px, ${(g * H * 1.15).toFixed(1)}px) rotate(${(HANG[i] + side * 13 * f * (.35 + .65 * f)).toFixed(3)}deg)` : `translate(0, ${(H * 1.4).toFixed(0)}px)`; if (el.style.transform !== at) el.style.transform = at;
+    el.classList.toggle('is-next', Math.abs(i - goal) < 2 || (f > 0 && f < 1)); el.classList.toggle('is-here', Math.abs(T - a) < 1e-3);
   });
   const end = T > stops[LAST] - .02; foot.classList.toggle('is-in', end); foot.inert = !end; cinema.classList.toggle('is-last', end); body.classList.toggle('is-night', T > .5);
 }
@@ -377,7 +359,7 @@ function tick(now) {
 
 const machine = () => ['', '-lights'].filter((n) => !E.tx['machine' + n]).map((n) => E.picture('machine' + n, `machine${n}.webp`)); let more = async () => {};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const still = () => { sheets.forEach((el) => { el.style.transform = ''; el.classList.remove('is-next', 'is-here'); }); title.classList.remove('is-next', 'is-near', 'is-here'); title.style.transform = line.style.transform = ''; E = null; cancelAnimationFrame(raf); html.classList.remove('is-due', 'is-act'); foot.classList.remove('is-in'); cinema.classList.remove('is-last'); cinema.removeAttribute('style'); body.classList.remove('is-night'); foot.inert = false; air.style.clipPath = air.style.transform = ''; };
+const still = () => { E = null; cancelAnimationFrame(raf); html.classList.remove('is-due', 'is-act'); foot.classList.remove('is-in'); cinema.classList.remove('is-last'); cinema.removeAttribute('style'); line.removeAttribute('style'); body.classList.remove('is-night'); foot.inert = false; sheets.forEach((el) => { el.style.transform = ''; el.classList.remove('is-next', 'is-here'); }); };
 (async () => {
   if (reduce && held == null) return still();
   try {

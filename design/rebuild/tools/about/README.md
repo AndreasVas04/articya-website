@@ -9,7 +9,7 @@ projector on its crate, and the organisation's own photographs shown. How the pa
 | `land-d-*`, `land-m-*`, `sky-d`, `sky-m` | `valley.py` | IMG_4619, cut along its ridge, its columns 0 to 4900 (`d`, a desktop) or 3350 to 4900 (`m`, a phone: there the ridge is nearest to level, so the words set behind it over the bulbs). Nothing in it is changed; the sky's colour only goes on under the ridge, where the land stands before it |
 | `set-*`, `machine*` | `set.py`, `align.py`, `compose.py`, `pack.py` | the set, below |
 | `reel-*` | `reels.py` | four of the organisation's photographs, 6 : 5, each .625 of its frame or more |
-| `still-*` | `stills.mjs`, `stills.py` | what the page itself draws at five of its stops, for who has no script, no WebGL 2, or asks for less motion |
+| `still-*` | `stills.mjs`, `stills.py` | what the page itself draws at its four stops, for who has no script, no WebGL 2, or asks for less motion |
 
 **The set** is laid out in Blender (`pip install bpy`; metres, x from the middle of the screen, up from the grass): `set.py`, with `projector.py`,
 `extras.py` and `parts.py`. Its materials are photographs that never were: that layout in flat grey light (`ref/set-day.jpg`) was given to two

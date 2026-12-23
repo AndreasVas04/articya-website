@@ -6,9 +6,9 @@ import os, sys, cv2, numpy as np
 from PIL import Image
 RAW, OUT = sys.argv[1:3]
 for k in 'dm':
-    for i in range(5):
+    for i in range(4):
         a = cv2.imread(f'{RAW}/raw-{i}-{k}.png'); h, w = a.shape[:2]; y = np.arange(h) / h
-        up = np.clip(y / .10, 0, 1); dn = np.clip((1 - y) / (.09 if k == 'd' else .055), 0, 1); al = (up * up * (3 - 2 * up)) * (dn * dn * (3 - 2 * dn) if i < 4 else 1)
+        up = np.clip(y / .10, 0, 1); dn = np.clip((1 - y) / (.09 if k == 'd' else .055), 0, 1); al = (up * up * (3 - 2 * up)) * (dn * dn * (3 - 2 * dn) if i < 3 else 1)
         if i == 4: al = up * up * (3 - 2 * up)
         im = np.dstack([a[..., ::-1], np.repeat((al * 255)[:, None], w, 1).round().astype(np.uint8)])
         p = f'{OUT}/still-{i}-{k}.webp'; Image.fromarray(im.astype(np.uint8), 'RGBA').save(p, 'WEBP', quality=60, alpha_quality=90, method=6)

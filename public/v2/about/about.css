@@ -19,9 +19,8 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* ── the words ───────────────────────────────────────────────────── */
 .cinema { position: relative; }
 .cinema__view { display: none; }
-.hour__title { margin: 0 0 12px -.045em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .9; font-size: min(20.6vw, 12.6svh); }
-.hour__title .ln { display: block; }
-.hour--title p { margin: 0; max-width: 44ch; font-weight: 460; text-wrap: pretty; }
+.cinema__sky { position: absolute; inset: 0 0 auto; z-index: 1; padding: calc(var(--nav-h) + .6svh) max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left)); pointer-events: none; }
+.title { width: fit-content; margin: 0 0 0 -.03em; font-family: var(--display); font-weight: 740; font-stretch: 114%; letter-spacing: -.045em; line-height: .96; font-size: min(12vw, 15svh); white-space: nowrap; pointer-events: auto; }
 .nb { white-space: nowrap; }
 .hour__shown { position: absolute; inset: auto 0 0; height: 45%; pointer-events: none; }     /* what the picture shows, for who cannot see it */
 @media (max-width: 374px) { .about { --body: 16px; } }
@@ -29,90 +28,84 @@ html.is-about, html.is-about body { background: #16203F; }     /* what is under 
 /* ── the sheets ──────────────────────────────────────────────────── */
 /* What is long is written by hand on paper, as on the postcards, the letter and the concertina: here on sheets one over another, pegged on a
    phone to the foot of the screen and on a desktop to a twine. --sw a sheet's width, --pen the size of the hand. */
-.line { --sw: min(100vw - 26px, 560px); --pen: clamp(18.5px, 3.1svh, 23px); --peg: 46px; }
+.line { --sw: min(100vw - 26px, 560px); --pen: clamp(17px, 2.92svh, 23px); --peg: 44px; }
 .sheet {
   position: relative;
   width: var(--sw);
   min-height: var(--sh, 0px);
-  padding: calc(var(--peg) * .55) calc(var(--pen) * .72) calc(var(--pen) * .62);
+  padding: calc(var(--peg) * .52) calc(var(--pen) * .72) calc(var(--pen) * .52);
   border-radius: 2px;
   background: linear-gradient(rgba(255, 250, 236, .34), rgba(255, 250, 236, 0) 46%, rgba(70, 48, 20, .10)), url(../faq/paper.webp) 0 0 / 360px, #EAE2D0;
   box-shadow: 0 26px 50px -18px rgba(0, 0, 0, .62), 0 5px 16px rgba(0, 0, 0, .34);
   color: #5E420F;                                          /* the postcards' ink, a shade deeper, as on Contact's letter: this paper is in the evening's shade */
   font: 500 var(--pen)/1.05 var(--hand);
 }
-.sheet p { margin: 0; text-wrap: pretty; transform: rotate(-.5deg); }
+.sheet p { margin: 0; text-wrap: wrap; transform: rotate(-.5deg); }
 .sheet em { position: relative; font-style: normal; white-space: nowrap; color: var(--sepia-deep); text-decoration: underline 1.5px rgba(53, 37, 9, .75); text-underline-offset: .18em; }
+@media (max-width: 599px) { .sheet :is(em, .nb) { white-space: normal; } }     /* (a line less on a phone is a larger photograph) */
 .sheet.is-hand em { text-decoration: none; }
 .sheet__ink { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
 .sheet ::selection { background: var(--pick); color: var(--sepia-deep); }
 .line__twine { display: none; }
+.line__twine b { position: absolute; left: 0; top: 0; height: 24px; border-radius: 3px; background: linear-gradient(90deg, rgba(20, 12, 4, .55), rgba(20, 12, 4, 0) 34%, rgba(20, 12, 4, 0) 62%, rgba(20, 12, 4, .6)) 0 50% / 100% 17px no-repeat, url(../gain/twine.webp) 0 0 / auto 12px repeat-x, url(../gain/twine.webp) -70px 6px / auto 12px repeat-x, url(../gain/twine.webp) -190px 12px / auto 12px repeat-x; filter: drop-shadow(0 2px 2px rgba(20, 12, 4, .45)); }
+.is-night .line__twine { filter: brightness(.74); }
 .line__twine i { position: absolute; left: 0; top: -6px; height: 12px; background: url(../gain/twine.webp) 0 50% / auto 100% repeat-x; transform-origin: 0 50%; }
 .line__pegs i { position: absolute; top: calc(var(--peg) * -.46); left: 9%; width: calc(var(--peg) * .3232); height: var(--peg); margin-left: calc(var(--peg) * -.16); background: url(../gain/pegs.webp) 0 0 / 400% 100% no-repeat; transform: rotate(-1.5deg); filter: drop-shadow(1px 3px 2px rgba(20, 12, 4, .42)); }
 .line__pegs i:nth-child(2) { left: 91%; background-position: 66.667% 0; transform: rotate(2deg); }
-@media (min-width: 600px) and (max-aspect-ratio: 9/10) { .line { --sw: min(76vw, 720px); --pen: clamp(24px, 2.9svh, 34px); --peg: 66px; } }
+@media (min-width: 600px) and (max-aspect-ratio: 9/10) { .line { --sw: min(76vw, 720px); --pen: clamp(21px, 2.45svh, 30px); --peg: 60px; } }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .line { --sw: min(38.5vw, 760px); --pen: clamp(18px, min(1.98vw, 3.5svh), 40px); --peg: clamp(44px, 3.7vw, 72px); } }
 
 /* ── as stills ───────────────────────────────────────────────────── */
 /* Each as wide as the window, its head and foot clear, so that one goes over into the next (--a, --b: the night it stands in at its head, and
-   the next one's). On a phone the sheet hangs from the screen there too, on a desktop it stands beside it. */
-.hour { --a: #131A3A; --b: #0E1430; position: relative; min-height: 100svh; background: url(still-1-m.webp) 50% 0 / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
-.hour--title { --a: #35467D; --b: #131A3A; padding: calc(var(--nav-h) + .8svh) max(var(--gutter), env(safe-area-inset-right)) 127vw max(var(--gutter), env(safe-area-inset-left)); background: url(still-0-m.webp) 50% 100% / 100% auto no-repeat, linear-gradient(var(--a) 42%, var(--b)); }
-.line .hour { min-height: 203.6vw; padding: 113vw 0 12vw; }
-.line .hour:nth-of-type(2) { --a: #0E1430; --b: #0A1029; background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
-.line .hour:nth-of-type(3) { --a: #0A1029; --b: #0A1029; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
-.line .hour:nth-of-type(4) { --a: #0A1029; --b: #0C0C09; background-image: url(still-4-m.webp), linear-gradient(var(--a), var(--b)); }
+   the next one's). The title lies on the first. On a phone the sheet hangs from the screen there too, on a desktop it stands beside it. */
+.hour { --a: #0E1531; --b: #0A1029; position: relative; min-height: 203.6vw; padding: 124vw 0 12vw; background: url(still-1-m.webp) 50% 0 / 100% auto no-repeat, linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(1) { --a: #35467D; --b: #0E1531; background-image: url(still-0-m.webp), linear-gradient(var(--a) 42%, var(--b)); }
+.hour:nth-of-type(3) { --a: #0A1029; --b: #0A1029; background-image: url(still-2-m.webp), linear-gradient(var(--a), var(--b)); }
+.hour:nth-of-type(4) { --a: #0A1029; --b: #0C0C09; background-image: url(still-3-m.webp), linear-gradient(var(--a), var(--b)); }
 .hour .sheet { margin: 0 auto; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) {
-  .hour, .line .hour { min-height: max(100svh, 58.5vw); padding: 10vw var(--gutter) 20.5vw; background-position: 50% 100%, 0 0; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
-  .hour__title { font-size: min(8.6vw, 16.4svh); margin-bottom: 2.2svh; }
-  .hour--title { padding-top: calc(var(--nav-h) + 3.4svh); background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
-  .hour--title p { max-width: min(34ch, 38vw); }
-  .line .hour:nth-of-type(2) { background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
-  .line .hour:nth-of-type(3) { background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
-  .line .hour:nth-of-type(4) { --b: #191812; background-image: url(still-4-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour { min-height: max(100svh, 58.5vw); padding: 17.6vw var(--gutter) 12vw; background-position: 50% 100%, 0 0; background-image: url(still-1-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(1) { background-image: url(still-0-d.webp), linear-gradient(var(--a) 42%, var(--b)); }
+  .hour:nth-of-type(3) { background-image: url(still-2-d.webp), linear-gradient(var(--a), var(--b)); }
+  .hour:nth-of-type(4) { --b: #191812; background-image: url(still-3-d.webp), linear-gradient(var(--a), var(--b)); }
   .hour .sheet { margin: 0; }
+  .cinema__sky { padding-top: calc(var(--nav-h) + 3.4svh); }
+  .title { font-size: min(5.9vw, 12.6svh); }
 }
 /* a phone on its side */
 @media (max-height: 480px) and (min-width: 560px) and (min-aspect-ratio: 3/2) {
   .line { --sw: 47vw; --pen: clamp(17px, 4.9svh, 21px); --peg: 36px; }
-  .hour--title { padding-top: calc(var(--nav-h) + .5svh); }
-  .hour--title p { font-size: 16px; line-height: 1.4; max-width: 46vw; }
+  .cinema__sky { padding-top: calc(var(--nav-h) - 1svh); }
 }
 .line__pegs { display: none; }
 .sheet::before, .sheet::after { content: ""; position: absolute; top: calc(var(--peg) * -.46); left: 9%; width: calc(var(--peg) * .3232); height: var(--peg); margin-left: calc(var(--peg) * -.16); background: url(../gain/pegs.webp) 0 0 / 400% 100% no-repeat; transform: rotate(-1.5deg); }
 .sheet::after { left: 91%; background-position: 66.667% 0; transform: rotate(2deg); }
-@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .line .hour::before { content: ""; position: absolute; left: -2vw; top: calc(10vw - 6px); width: 54vw; height: 12px; background: url(../gain/twine.webp) 0 50% / auto 100% repeat-x; transform: rotate(-1.2deg); } }
+@media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .hour::before { content: ""; position: absolute; left: -2vw; top: calc(17.6vw - 6px); width: 54vw; height: 12px; background: url(../gain/twine.webp) 0 50% / auto 100% repeat-x; transform: rotate(-1.2deg); } }
 .about .foot { margin-top: -68px; }
 
 /* ── the evening (about.js) ──────────────────────────────────────── */
-/* until its script is there the title stands alone in the sky, and none of the stills is asked for */
-.is-due .hour { background: none; }
+/* until its script is there the title stands alone in the sky, and none of the stills is asked for (nothing that is not shown is) */
 .is-due .line, .is-due .foot { display: none; }
 .is-due .cinema { height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
 :is(.is-due, .is-act) .cinema { background: linear-gradient(#35467D, #5F5C90 20%, #736596 30%, #997491 40%, #CB888A 50%, #6E5560 62%, #3A3236 82%, #241F22); }
 .is-act .cinema { position: relative; height: calc(100lvh + var(--chin, 0px)); overflow: hidden; }
 .is-act .cinema__view { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .28s ease; -webkit-user-select: none; user-select: none; }
 .is-act .cinema__view.is-drawn { opacity: 1; }
-/* the sky the words are in: down to the ridge, which is cut out of its foot (about.js) */
-.is-act .cinema__sky { position: absolute; inset: calc(-1 * var(--lift, 0px)) 0 0; }
-.is-act .hour--title { position: absolute; inset: var(--lift, 0px) 0 auto; min-height: 0; padding-bottom: 0; background: none; opacity: 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
-.is-act .hour--title.is-near { opacity: 1; }
 /* the line, and what hangs from it: from the first sheet's corner (--sx, --sy) */
 .is-act .line { position: absolute; inset: 0 0 auto; height: 0; opacity: 0; will-change: transform; }
 .is-act .line.is-near { opacity: 1; transition: opacity .28s ease; }
-.is-act .line .hour { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); min-height: 0; padding: 0; background: none; }
-.is-act .line .hour:nth-of-type(1) { z-index: 4; }
-.is-act .line .hour:nth-of-type(2) { z-index: 3; }
-.is-act .line .hour:nth-of-type(3) { z-index: 2; }
-.is-act .line .hour:nth-of-type(4) { z-index: 1; }
-.is-act .line .hour:nth-of-type(-n+3) .sheet { min-height: var(--sh, 0px); }
-.is-act :is(.sheet, .line .hour)::before, .is-act .sheet::after { content: none; }
+.is-act .hour { position: absolute; left: var(--sx); top: var(--sy); width: var(--sw); min-height: 0; padding: 0; background: none; }
+.is-act .hour:nth-of-type(1) { z-index: 4; }
+.is-act .hour:nth-of-type(2) { z-index: 3; }
+.is-act .hour:nth-of-type(3) { z-index: 2; }
+.is-act .hour:nth-of-type(4) { z-index: 1; }
+.is-act .hour:nth-of-type(-n+3) .sheet { min-height: var(--sh, 0px); }
+.is-act :is(.sheet, .hour)::before, .is-act .sheet::after { content: none; }
 .is-act .sheet { min-height: 0; margin: 0; transform-origin: 50% 0; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .is-act .line__pegs { display: block; position: absolute; z-index: 5; left: var(--sx); top: var(--sy); width: var(--sw); height: 0; }
 /* What may move next lies on a layer of its own, painted before it is wanted. */
-.is-act :is(.hour--title, .sheet).is-next { will-change: transform; }
-.is-act :is(.hour--title, .sheet).is-here { pointer-events: auto; -webkit-user-select: text; user-select: text; }
+.is-act .sheet.is-next { will-change: transform; }
+.is-act .sheet.is-here { pointer-events: auto; -webkit-user-select: text; user-select: text; }
 @media (min-width: 720px) and (min-aspect-ratio: 9/10), (min-width: 560px) and (min-aspect-ratio: 9/10) and (max-height: 680px) { .is-act .line__twine { display: block; } }
 .is-act .hour__shown { height: 40%; }
 .is-act .foot { position: absolute; left: 0; right: 0; top: calc(100svh - 70px); margin: 0; opacity: 0; visibility: hidden; transition: opacity .16s ease-in, visibility 0s .16s; }
